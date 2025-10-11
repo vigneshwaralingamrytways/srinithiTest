@@ -1,0 +1,2 @@
+"use strict";(self.webpackChunkcosting=self.webpackChunkcosting||[]).push([[3629,7216],{56752:(e,r,m)=>{m.d(r,{A:()=>c});const c={colors:{dg:"#fafafa",dgc:"#f0f0f0",primary:"#007bff",secondary:"#6c757d",cardbody:"#E8F7F2",yllw:"yellow",simcard:"#170462",blk:"black",ttle:"#170462"},margins:{mg0:"0",mg1:"1rem",mg:".5rem .5rem 0 .5rem",mgt:".2rem .0rem"},paddings:{pd0:"0,",pd1:"1rem",pd:"0 1rem 0 1rem",pdc:"0 1.5rem"}}}}]);
+//# sourceMappingURL=3629.06c468dc.chunk.js.map
