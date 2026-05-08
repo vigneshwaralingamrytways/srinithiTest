@@ -1,89 +1,41 @@
-import React from 'react';
-import * as BsIcons from 'react-icons/bs'
-import * as FaIcons from 'react-icons/fa'
-import {AiOutlinePullRequest,AiOutlineReconciliation} from 'react-icons/ai'
-import {FaDailymotion} from 'react-icons/fa';
-import { format, differenceInDays } from 'date-fns';
+import { useState } from 'react';
+import * as FaIcons from 'react-icons/fa';
 
-export const ProductionEntryTable = (showFormHandler,actions) => {
- 
-  
+const useProductionEntryColumns = ({ showFormHandler }) => {
+  const [openMenuRow, setOpenMenuRow] = useState(null);
+
+  const toggleMenu = (appNo) => {
+    setOpenMenuRow(openMenuRow === appNo ? null : appNo);
+  };
+
   return [
     {
-      title: 'Unit',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.unit}</span>;
-      },
+      title: 'Loan No',
+      render: rowData => <span>{rowData.applicationNo}</span>,
     },
     {
-      title: 'MA Date',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.madate}</span>;
-      },
+      title: 'Customer Name',
+      render: rowData => <span>{rowData.groupName}</span>,
     },
     {
-      title: 'MA Number',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.manumber}</span>;
-      },
+      title: 'Loan Type',
+      render: rowData => <span>{rowData.countryName || ''}</span>,
     },
     {
-      title: 'Order Number',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.ordernumber}</span>;
-      },
+      title: 'Sanc Amount',
+      render: rowData => <span>{rowData.limit}</span>,
     },
     {
-      title: 'Product',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.product}</span>;
-      },
+      title: 'Action',
+      align: 'center',
+      render: rowData => (
+        <FaIcons.FaEdit
+          style={{ cursor: 'pointer' }}
+          onClick={() => showFormHandler(rowData, 'edit')}
+        />
+      ),
     },
-    {
-      title: 'GSM',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.gsn}</span>;
-      },
-    },
-    {
-      title: 'Size A',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.sizea}</span>;
-      },
-    },{
-      title: 'Size B',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.sizeb}</span>;
-      },
-    },
-    {
-      title: 'M/C Qty',
-      align:'center',
-      val:"mcqty",
-      render: rowData => { 
-        return   ( 
-           <span onClick={showFormHandler(rowData,actions[0])} style={{ marginLeft: '5px',
-        color:"blue",cursor:"pointer" }}
-          >{rowData.mcqty}</span>)
+  ];
+};
 
-     } }, 
-    
-    
-      
-      
-    
-   
-   
-    ];
-  };
-  
-  export default ProductionEntryTable;
-  
+export default useProductionEntryColumns;

@@ -1,53 +1,76 @@
-import React, { useState, useEffect,useCallback } from 'react';
+// src/Pages/LocationMaster/LocationMaster.jsx
+import React, { useState } from 'react';
 import {
-  SearchCard,SimpleCard,CreateForm,ApprovalForm,Table,alertActions,modalActions,useSelector,useDispatch,api,downloadLink,useFetch,Provider,classes,Row, Button, NavCreateForm
-  } from '../../../Components/CommonImports/CommonImports'
+  NewTable,
+  modalActions,
+  useSelector,
+  useDispatch,
+  classes,
+} from '../../../Components/CommonImports/CommonImports';
 
 import ReckMasterTable from './Table/ReckMasterTable';
-
-
-
-const rowWiseFields = 3;
+import FGform from './FGForm';
+import ViewDocument from './ViewDocument';
+import ApprovalFormPopup from './ApprovalFormPopup';
+import InvoiceDetailsPopup from './InvoiceDetailsPopup';
+import { moduleActions } from "../../../store/module-slice"; // adjust path as needed
 
 function ReckMaster(props) {
-  const { orderItems,  selectedPODate, handleEdit, selectedUnit, quality, range, selectedCategory  } = props;
-  const [defaultValues, setDefaultValues] = useState(props.selectedItem && props.selectedItem.id ? props.selectedItem : {});
-  const [selectedItems, setSelectedItems] = useState([]);
-  const [selectedChecks, setSelectedChecks] = useState(0);
-    const [data, setData] = useState([
-      {
-         "unit": "PM 1",
-        "location": "Location 1",
-        "recknumber": "R1_A",
-        "status":"Active",
-        "available":"Yes",
-      },
-      {
-        "unit": "PM 2",
-        "location": "Location 2",
-        "recknumber": "R1_C",
-        "status":"In-Active",
-        "available":"No",
-      },
-      {
-        "unit": "PM 3",
-        "location": "Location 3",
-        "recknumber": "R1_B",
-        "status":"Active",
-        "available":"Yes",
-        "status":"Active",
-      },
-    ]
-    );
+  const { selectedItem } = props;
 
-  const { get, post, response, loading, error } = useFetch({ data: [] });
-    const [showAlert, alertMessage, alertVariant] = useSelector((state) => [
-    state.alertProps.showAlert,
-    state.alertProps.alertMessage,
-    state.alertProps.alertVariant,
+  const [defaultValues] = useState(
+    selectedItem && selectedItem.id ? selectedItem : {}
+  );
+
+  const [selectedItems, setSelectedItems] = useState([]);
+
+  // Static, bank-style data for the search table
+  const [data, setData] = useState([
+    {
+      id: 1,
+      AppNo: '20230401-00171',
+      clientName: 'Sreshta Premium Developers Private Limited',
+      voucherNo: '20230401-00171',
+      date: '04-04-2023',
+      bankRefNo: 'Bank Ref',
+      received: 133151.0,
+      adjusted: 133151.0,
+      balance: 0.0,
+      tds: 0.0,
+      approvalStatus: 'Verified',
+      approvedBy: 'Magesh',
+    },
+    {
+      id: 2,
+      AppNo: '20230401-00171_TDS',
+      clientName: 'Sreshta Premium Developers Private Limited',
+      voucherNo: '20230401-00171_TDS',
+      date: '04-04-2023',
+      bankRefNo: 'Bank Ref',
+      received: 0.0,
+      adjusted: 14795.0,
+      balance: 0.0,
+      tds: 14795.0,
+      approvalStatus: 'Verified',
+      approvedBy: 'Renuka',
+    },
+    {
+      id: 3,
+      AppNo: '20230401-00172',
+      clientName: 'PRABHU SANKAR',
+      voucherNo: '20230401-00172',
+      date: '06-04-2023',
+      bankRefNo: 'Bank Ref',
+      received: 173803.0,
+      adjusted: 171746.0,
+      balance: 0.0,
+      tds: 0.0,
+      approvalStatus: 'Auto Verified',
+      approvedBy: '',
+    },
   ]);
 
-  const [showModal, selectedForm, selectedData,modalWidth,modalLeft] = useSelector((state) => [
+  const [showModal, selectedForm, selectedData, modalWidth, modalLeft] = useSelector((state) => [
     state.modalProps.showModal,
     state.modalProps.selectedForm,
     state.modalProps.selectedData,
@@ -56,161 +79,177 @@ function ReckMaster(props) {
   ]);
 
   const dispatch = useDispatch();
-  const AlertHandler = (alertContent, alertType) => {
-    dispatch(
-      alertActions.showAlertHandler({
-        showAlert: !showAlert,
-        alertMessage: alertContent,
-        alertVariant: alertType,
-      })
-    );
-  };
-  
+  const actions = ['Add', 'viewDocuments', 'approve', 'allocate'];
+
+  // ================= FILTER STATE =================
+  const [filters, setFilters] = useState({});
+  const [anchorEl, setAnchorEl] = useState(null);
+
+  /* ================= FILTER TEMPLATE ================= */
   const template = {
     fields: [
+      { title: "Client Name", type: "text", name: "clientName" },
+      { title: "Voucher No", type: "text", name: "voucherNo" },
       {
-        
-        title: "Unit",
-        type: "select",
-        name: "unit",
-        contains: "select",
-      options:[
-        {value: "",label:"select"},
-            {value:"PM 1",label:"PM 1"},
-            {value:"PM 2",label:"PM 2"},
-            {value:"PM 3",label:"PM 3"},
-            {value:"PM 4",label:"PM 4"},
-            {value:"PM 5",label:"PM 5"},
-      ]    
+        title: "Approval Status", 
+        type: "select", 
+        name: "approvalStatus", 
+        options: [
+          { value: "Verified", label: "Verified" },
+          { value: "Auto Verified", label: "Auto Verified" }
+        ]
       },
-      {
-        
-        title: "Location",
-        type: "select",
-        name: "location",
-        contains: "select",
-      options:[
-        {value: "",label:"select"},
-            {value:"Location 1",label:"Location 1"},
-            {value:"Location 2",label:"Location 2"},
-            {value:"Location 3",label:"Location 3"},
-            {value:"Location 4",label:"Location 4"},
-            
-      ]
-      },
-      {
-      
-        title: "Rack Number",
-        type: "text",
-        name: "recknumber",
-        contains: "text",
-        inpprops: {          
-        },
-    },   
-    
-        
-    
-  {
-    
-    title: "Status",
-        type: "select",
-        name: "status",
-        contains: "select",
-      options:[
-        {value: "",label:"select"},
-            {value:"Active",label:"Active"},
-            {value:"In-Active",label:"In-Active"},
-           
-      ]    
-      },
-      {
-       
-        title: "Available",
-            type: "select",
-            name: "available",
-            contains: "select",
-          options:[
-            {value: "",label:"select"},
-                {value:"Yes",label:"Yes"},
-                {value:"No",label:"No"},
-               
-          ]    
-          },
-    
-
- 
-
-   ],
+      { title: "Approved By", type: "text", name: "approvedBy" },
+    ]
   };
 
-  const actions = ["Add","Edit","Rejection"];
-  const showFormHandler = (rowData, action) => () => {
-    console.log(action);
-    
-    // if (action == "Edit") {
-    //   dispatch(
-    //     modalActions.showModalHandler({
-    //    selectedData: { ...rowData},
-     
-    //      selectedForm: (
-    //         <FGform
-    //           onCancel={() => dispatch(modalActions.hideModalHandler())}
-    //           selectedItems={[...selectedItems]}
-    //         />
-    //       ),
-    //       showModal: true,
-    //     })
-    //   );
-    // }
-    // if (action == "Rejection") {
-    //   dispatch(
-    //     modalActions.showModalHandler({
-    //    selectedData: { ...rowData},
-      
-    //       selectedForm: (
-    //         <Rejqtyform
-    //           onCancel={() => dispatch(modalActions.hideModalHandler())}
-    //           selectedItems={[...selectedItems]}
-    //         />
-    //       ),
-    //       showModal: true,
-    //     })
-    //   );
-    // }  
+  const handleFilterClick = (event) => setAnchorEl(event.currentTarget);
+  const handleClose = () => setAnchorEl(null);
+
+  const handleFilterChange = (e) => {
+    const { name, value } = e.target;
+    setFilters((prev) => ({ ...prev, [name]: value }));
   };
 
-  function validate(watchValues, errorMethods) {
-    let { errors, setError, clearErrors } = errorMethods;
-  }
+  const handleApplyFilter = () => {
+    const filteredData = data.filter((row) =>
+      Object.entries(filters).every(([key, value]) => {
+        if (!value) return true;
+        return row[key]?.toString().toLowerCase().includes(value.toLowerCase());
+      })
+    );
+    setData(filteredData);
+    handleClose();
+  };
 
-  function onSubmit(values) {
-    console.log(values);  
-  }
- 
+  const handleResetFilters = () => {
+    setFilters({});
+    setData([
+      {
+        id: 1,
+        AppNo: '20230401-00171',
+        clientName: 'Sreshta Premium Developers Private Limited',
+        voucherNo: '20230401-00171',
+        date: '04-04-2023',
+        bankRefNo: 'Bank Ref',
+        received: 133151.0,
+        adjusted: 133151.0,
+        balance: 0.0,
+        tds: 0.0,
+        approvalStatus: 'Verified',
+        approvedBy: 'Magesh',
+      },
+      {
+        id: 2,
+        AppNo: '20230401-00171_TDS',
+        clientName: 'Sreshta Premium Developers Private Limited',
+        voucherNo: '20230401-00171_TDS',
+        date: '04-04-2023',
+        bankRefNo: 'Bank Ref',
+        received: 0.0,
+        adjusted: 14795.0,
+        balance: 0.0,
+        tds: 14795.0,
+        approvalStatus: 'Verified',
+        approvedBy: 'Renuka',
+      },
+      {
+        id: 3,
+        AppNo: '20230401-00172',
+        clientName: 'PRABHU SANKAR',
+        voucherNo: '20230401-00172',
+        date: '06-04-2023',
+        bankRefNo: 'Bank Ref',
+        received: 173803.0,
+        adjusted: 171746.0,
+        balance: 0.0,
+        tds: 0.0,
+        approvalStatus: 'Auto Verified',
+        approvedBy: '',
+      },
+    ]);
+    handleClose();
+  };
+
+  // ================= ADD SLIDER STATE =================
+  const [slider, setSlider] = useState({
+    open: false,
+    action: null,
+    item: null,
+  });
+
+  const openSlider = (item, action) => {
+    setSlider({ open: true, action, item });
+    dispatch(moduleActions.setPopupOpen(true));
+  };
+
+  const closeSlider = () => {
+    setSlider({ open: false, action: null, item: null });
+    dispatch(moduleActions.setPopupOpen(false));
+  };
+
+  const showSliderHandler = (item, action) => () => {
+    openSlider(item, action);
+  };
+
+  const renderSliderContent = () => {
+    switch (slider.action) {
+      case 'Add':
+        return <FGform selectedItem={slider.item} onCancel={closeSlider} />;
+      case 'viewDocuments':
+        return <ViewDocument selectedItem={slider.item} onCancel={closeSlider} />;
+      case 'approve':
+        return <ApprovalFormPopup selectedItem={slider.item} onCancel={closeSlider} />;
+      case 'allocate':
+        return <InvoiceDetailsPopup selectedItem={slider.item} onCancel={closeSlider} />;
+      default:
+        return null;
+    }
+  };
+
   return (
-    <div className={classes.container}>
-       <SearchCard
-        title="Rack Master"
-        buttonName=""
-       
-        bottonShow={true}
-        
-      >
-        <CreateForm
+    <div className={classes.container} style={{ position: 'relative' }}>
+
+      {/* ================= TABLE ================= */}
+      {!slider.open && (
+        <div style={{ width: '98%', margin: '25px auto 0 auto' }}> 
+        <NewTable
+          cols={ReckMasterTable(showSliderHandler, actions)}   // pass slider handler
+          data={data}
+          striped
+          rows={25}
+          title="Approve Loan Receipt"
           template={template}
-          rowwise={rowWiseFields}
-          validate={validate}
-          onSubmit={onSubmit}
-          onCancel={props.onCancel}
-          buttonName="Add"
-          /> </SearchCard>
-     <SimpleCard md={12}> 
-                     
-               <Table cols={ReckMasterTable(showFormHandler, actions)} 
-          data={data} 
-           striped
-          rows={10} />  
-  </SimpleCard> 
+          filters={filters}
+          setFilters={setFilters}
+          handleFilterChange={handleFilterChange}
+          handleApplyFilter={handleApplyFilter}
+          handleResetFilters={handleResetFilters}
+          anchorEl={anchorEl}
+          handleFilterClick={handleFilterClick}
+          handleClose={handleClose}
+          filterColor={Object.values(filters).some(f => f) ? "red" : "green"}
+        />
+        </div>
+      )}
+
+      {/* ================= SLIDER ================= */}
+      <div
+        style={{
+          position: 'fixed',
+          top: '10px',
+          right: slider.open ? '15px' : '-100%',
+          width: '80%',
+          height: '70vh',
+          background: '#fff',
+          boxShadow: '-4px 0 10px rgba(0,0,0,0.15)',
+          transition: 'right 0.35s ease-in-out',
+          zIndex: 1000,
+          overflowY: 'auto',
+        }}
+      >
+        {slider.open && renderSliderContent()}
+      </div>
     </div>
   );
 }

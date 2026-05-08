@@ -1,136 +1,101 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import SearchCard from '../../../UI/cards/SearchCard';
+import React from 'react';
 import CreateForm from '../../../Components/Forms/CreateForm';
 import classes from '../Master.module.css';
-import { useSelector, useDispatch } from "react-redux";
+import { useDispatch } from "react-redux";
 import { alertActions } from '../../../store/alert-slice';
-import { modalActions } from '../../../store/modal-Slice';
-import api, { downloadLink } from '../../../Api';
-import useFetch, { Provider } from "use-http";
 import Popupcard from '../../../UI/cards/Popupcard';
 
-
 const rowWiseFields = 2;
-const rowcolumns = [2, 2, 3, 3, 3];
+
 function NewRegion(props) {
 
+  const dispatch = useDispatch();
+  const isViewMode = props.mode === "VIEW";
 
-    const { get, post, response, loading, error } = useFetch({ data: [] });
-    const [showAlert, alertMessage, alertVariant] = useSelector((state) => [
-        state.alertProps.showAlert,
-        state.alertProps.alertMessage,
-        state.alertProps.alertVariant,
-    ]);
-
-    const [showModal, selectedForm, selectedData, modalWidth, modalLeft] = useSelector((state) => [
-        state.modalProps.showModal,
-        state.modalProps.selectedForm,
-        state.modalProps.selectedData,
-        state.modalProps.modalWidth,
-        state.modalProps.modalLeft,
-    ]);
-
-    const dispatch = useDispatch();
-    const AlertHandler = (alertContent, alertType) => {
-        dispatch(
-            alertActions.showAlertHandler({
-                showAlert: !showAlert,
-                alertMessage: alertContent,
-                alertVariant: alertType,
-            })
-        );
-    };
-
-
-
-
-    const template = {
-        fields: [
-          {
-            title: "Region",
-            type: "text",
-            name: "regionName",
-            contains: "text",
-            inpprops: {
-             
-            },
-          },
-         
-          
-          {
-            title: "Group",
-            type: "text",
-            name: "groupName",
-            contains: "text",
-            inpprops: {
-             
-            },
-          },
-          {
-            title: "State",
-            type: "text",
-            name: "stateName",
-            contains: "text",
-            inpprops: {
-             
-            },
-          },
-          {
-            title: "Country Name",
-            type: "text",
-            name: "countryName",
-            contains: "text",
-            inpprops: {
-             
-            },
-          },
-          {
-            type: "hidden",
-            name: "id",
-            contains: "text",
-            inpprops: {
-              minlength: 0,
-              maxlength: 999999,
-            },
-          },
-         
-        ],
-      };
-      
-    function validate(watchValues, errorMethods) {
-        let { errors, setError, clearErrors } = errorMethods;
-
-
-
-
-    }
-    async function onSubmit(values) {
-        props.regionSave({...values});
-      }
-    
-    return (
-        <div className={classes.container}>
-            <Popupcard
-                title="New Region"
-
-            >
-                <CreateForm
-                    template={template}
-                    rowwise={rowWiseFields}
-                   // rowcolumns={rowcolumns}
-                    validate={validate}
-                    onSubmit={onSubmit}
-                    onCancel={props.onCancel}
-                    defaultValues={props.selectedItem}
-                    buttonName="Save"
-
-                ></CreateForm>
-            </Popupcard>
-
-        </div>
+  const AlertHandler = (alertContent, alertType) => {
+    dispatch(
+      alertActions.showAlertHandler({
+        showAlert: true,
+        alertMessage: alertContent,
+        alertVariant: alertType,
+      })
     );
+  };
+
+  /* ===== FORM TEMPLATE ===== */
+  const template = {
+    fields: [
+      {
+        title: "Application No",
+        type: "text",
+        name: "regionName",
+        inpprops: { disabled: isViewMode },
+      },
+      {
+        title: "Customer Name",
+        type: "text",
+        name: "groupName",
+        inpprops: { disabled: true },
+      },
+      {
+        title: "Remarks",
+        type: "text",
+        name: "remarks",
+        inpprops: {},
+      },
+      {
+        title: "Loan Status",
+        type: "select",
+        name: "loanStatus",
+        contains: "Select",
+        options: [
+          { label: "APPROVED", value: "APPROVED" },
+          { label: "REJECTED", value: "REJECTED" },
+          { label: "PENDING", value: "PENDING" },
+        ],
+        inpprops: { disabled: isViewMode },
+      },
+      {
+        type: "hidden",
+        name: "id",
+      },
+    ],
+  };
+
+  function validate(watchValues, errorMethods) {
+    // optional
+  }
+
+  /* ===== SUBMIT ===== */
+  function onSubmit(values) {
+    if (isViewMode) return;
+
+    try {
+      props.regionSave(values);   // ? updates parent table
+      AlertHandler("Loan Updated Successfully", "success");
+      props.onCancel();
+    } catch (err) {
+      AlertHandler("Failed to update loan", "error");
+    }
+  }
+
+  return (
+    <div className={classes.container}>
+      <Popupcard title={isViewMode ? "View Loan Details" : "Edit Loan"} showBack
+                onBack={props.onCancel}>
+        <CreateForm
+          template={template}
+          rowwise={rowWiseFields}
+          validate={validate}
+          onSubmit={onSubmit}
+          onCancel={props.onCancel}
+          defaultValues={props.selectedItem}
+          buttonName={isViewMode ? "Close" : "Save"}
+          hideSubmit={isViewMode}
+        />
+      </Popupcard>
+    </div>
+  );
 }
 
 export default NewRegion;
-
-

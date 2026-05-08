@@ -16,7 +16,7 @@ import { modalActions } from "../../../store/modal-Slice";
 import { alertActions } from "../../../store/alert-slice";
 import ApprovalForm from './PoStatusForm/ApprovalForm'
 import ViewApproved from './PoStatusForm/ViewApproved'
-
+import NewTable from "../../../Components/NewTable/NewTable";
 import Approval from '../../../pages/ApprovalPageCommon/Approval';
 import CancelForm from './Cancel Po/ApprovalForm';
 import { saveAs } from 'file-saver';
@@ -41,6 +41,7 @@ function ServiceRequestSearch(props) {
 const [pdfUrl, setPdfUrl] = useState(null); // State to hold the PDF URL
 const [unitList, setUnitList] = useState([])
 const [showPdfModal, setShowPdfModal] = useState(false); 
+const activityId = useSelector((state) => state.sideBar.activityId);
  // const [department,setDepartment] = useState([{ value: "0", label: "Select" }])
  const idsArray = localStorage.departmentIds.split(',');
   const namesArray = localStorage.departments.split(',');
@@ -49,7 +50,7 @@ const [showPdfModal, setShowPdfModal] = useState(false);
     label: namesArray[index].trim()
   }))
  const[departments,setDepartments] = useState([{ value: "", label: "Select" },...localDept])
- 
+ const [defaultValues, setdefaultValues] = useState(null);
   const [showAlert, alertMessage, alertVariant] = useSelector((state) => [
     state.alertProps.showAlert,
     state.alertProps.alertMessage,
@@ -88,9 +89,9 @@ const [showPdfModal, setShowPdfModal] = useState(false);
 
     const fromDate = new Date(new Date().setDate(new Date().getDate() - 30)) .toISOString().split('T')[0];
     const date = fromDate;
-   const user = localStorage.roleId== 1 || localStorage.roleId== 15 || localStorage.roleId== 10 || localStorage.roleId== 16 || localStorage.roleId== 19 || localStorage.roleId== 18|| localStorage.userId == 1/* || localStorage.userId == 124 */
+   const user =  activityId == "166" 
    ? 0 :localStorage.userId 
-   const statusToLoad = localStorage.roleId== 15 || localStorage.roleId ==19 || localStorage.roleId ==18 || localStorage.roleId ==10? ["Requested"] : localStorage.roleId ==16 ? ["Verified"] : ["Requested","Verified"]
+   const statusToLoad = ["Requested","Verified","Draft_PR"]
   
     // const { ok } = response // BAD, DO NOT DO THIS
     const initialProds = await post(api + "/materialPr/searchService",{"random":Math.random(),"year":new Date().getFullYear(),
@@ -651,8 +652,7 @@ const handleViewPdf = async (item) => {
     values.department == "" || values.department == undefined ? values.departmentIds=[...localStorage.departmentIds.split(",")] :
     values.departmentIds=[values.department]
     values.unit == "" || values.unit == undefined ? values.unit = localStorage.machineName : values.unit = values.unit
-     values.userId = localStorage.roleId== 1 || localStorage.roleId== 15 || localStorage.roleId== 16 || localStorage.roleId== 10 || localStorage.roleId== 19 || localStorage.roleId== 18 || localStorage.userId == 1/* || (localStorage.userId == 124 && values.department==25) */
-    ? 0 :localStorage.userId 
+     values.userId = localStorage.userId 
     values.status==""||values.status=="Select"|| values.status==undefined ?
     values.statusIn=["Select"] : values.statusIn=[values.status]
     
@@ -667,6 +667,7 @@ const handleViewPdf = async (item) => {
   
     values.fromDate = values.fromDate ? values.fromDate : ["Requested","Verified"].includes(values.status) ? "" : fromDate
     searchDetails(values)
+    setdefaultValues(values)
   }
 
   const searchDetails = async (values) => {
@@ -717,11 +718,36 @@ const handleViewPdf = async (item) => {
     setDefValues({"status":"Select","department":"Select","toDate":"","fromDate":""})
     loadInitialmaterialPRs()
   }
+const exportExcel = () => {
+    // const isAnyFieldFilled = filterFields?.some(field => {
+    //   console.log("file====>",field,defaultValues)
+    //   const val = defaultValues?.[field];
+    //   return val !== undefined || val !== null || val !== "" || val !== "0" || val !== "Select";
+    // });
+    const isAnyFieldFilled = defaultValues ?  Object.values(defaultValues).some(val => {
+      return (
+        val !== undefined ||
+        val !== null ||
+        val !== "" ||
+        val !== "0" ||
+        val !== "Select"
+      );
+    }) : false;
+
+
+    if (!isAnyFieldFilled) {
+      AlertHandler("Please fill all filter fields before exporting Excel.", "danger");
+      return;
+    }
+
+    // Call your existing searchDetails for excel export
+    searchDetails({ ...defaultValues, clicked: "excel" });
+  };
 
   return (
     <div className={classes.container}>
       {waiting && <Spinner />}
-      <SearchCard
+      {/* <SearchCard
         title="Service Purchase Request Search"
         buttonName="New Service PR"
         onHeaderClick={showFormHandler({}, "productForm", [0, 1, 2, 3, 4])}
@@ -764,7 +790,31 @@ const handleViewPdf = async (item) => {
             striped
           />
         
-      </SimpleCard>
+      </SimpleCard> */}
+
+
+      <NewTable
+        cols={PurchaseRequestTable(
+          showFormHandler,
+          actions,activityId
+        )}
+        data={materialPRs}
+        striped
+        rows={25}
+        title="Service Purchase Request Search"
+        showPlusCircle={[166].includes(activityId) ? true : false}
+        handleAddClick={showFormHandler({}, "productForm", [0, 1, 2, 3, 4])}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        buttonName="Search"
+        showExcelIcon={true}
+        handleExcelIcon={exportExcel}
+
+
+      />
     </div>
   );
 }

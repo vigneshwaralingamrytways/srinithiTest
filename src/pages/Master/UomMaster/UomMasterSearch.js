@@ -1,241 +1,206 @@
-import React, { useState, useEffect, useCallback } from 'react';
-
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
+  useDispatch,
+  classes,
+  NewTable
+} from '../../../Components/CommonImports/CommonImports';
+import { moduleActions } from "../../../store/module-slice";
 
-  SearchCard,SimpleCard,CreateForm,Table,alertActions,modalActions,useSelector,useDispatch,api,downloadLink,useFetch,Provider,classes,Row, Button, NavCreateForm
-  } from '../../../Components/CommonImports/CommonImports'
 import UomTable from './Table/UomTable';
 import AddUom from './AddUom';
 
-
-
-
-
-
-
-
-
-const rowWiseFields = 4;
-
-function UomMasterSearch(props) {
-
-  
-  const [data, setData] = useState ([]);
-  const [prevWatchValues, setPrevWatchValues] = useState([]);
- 
-const { get, post, cache,response, loading, error } = useFetch({ data: [] });
-
-  const [showAlert, alertMessage, alertVariant] = useSelector((state) => [
-    state.alertProps.showAlert,
-    state.alertProps.alertMessage,
-    state.alertProps.alertVariant,
-  ]);
-
-  const [showModal, selectedForm, selectedData, modalWidth, modalLeft] = useSelector((state) => [
-    state.modalProps.showModal,
-    state.modalProps.selectedForm,
-    state.modalProps.selectedData,
-    state.modalProps.modalWidth,
-    state.modalProps.modalLeft,
-  ]);
-
+function UomMasterSearch() {
   const dispatch = useDispatch();
-  const AlertHandler = (alertContent, alertType) => {
-    dispatch(
-      alertActions.showAlertHandler({
-        showAlert: !showAlert,
-        alertMessage: alertContent,
-        alertVariant: alertType,
-      })
-    );
-  };
-  const loadInitialData = useCallback(async () => {
-    // const { ok } = response // BAD, DO NOT DO THIS
-    const initData = await post(api + "/uomMaster/listAll",{random:Math.random(),"loadTime":Date().toLocaleString()});
 
-   
-    if (response.ok){
-      
-      
-      if(initData.length > 0){
-        setData(initData)}
-      
+  /* ---------------- TABLE DATA ---------------- */
+  const [originalData] = useState([
+    {
+      uomId: 1,
+      loanno: "LN-001",
+      name: "Arun Kumar",
+      type: "Home Loan",
+      date: "10-10-2024",
+      amount: "25,00,000",
+      loanType: "Floating",
+      maxAmount: "8.5%",
+      tds: "Monthly"
+    },
+    {
+      uomId: 1,
+      loanno: "LN-002",
+      name: "Arul Kumar",
+      type: "Home Loan",
+      date: "10-10-2024",
+      amount: "25,00,000",
+      loanType: "Floating",
+      maxAmount: "8.5%",
+      tds: "Monthly"
     }
-    
-        //  console.log(initialCusts)
-  }, [get, post, response]);
+  ]);
 
-  useEffect(() => {
-    loadInitialData();
- 
-}, []);
+  const [data, setData] = useState([...originalData]);
 
+  /* ---------------- SLIDER STATE ---------------- */
+  const [showSlider, setShowSlider] = useState(false);
+  const [selectedItem, setSelectedItem] = useState(null);
 
-const  saveFunction = async (values)=>{
+  /* ---------------- FILTER STATE ---------------- */
+  const [filters, setFilters] = useState({});
+  const [anchorEl, setAnchorEl] = useState(null);
 
-  const savedUom = await post(api+"/uomMaster/create"  , values)
- 
- if (response.ok) {
+  /* ---------------- SLIDE ANIMATION ---------------- */
+  const slideProps = {
+    initial: { x: '100%' },
+    animate: { x: 0 },
+    exit: { x: '100%' },
+    transition: { duration: 0.35, ease: 'easeInOut' }
+  };
 
+  /* ---------------- SAVE FUNCTION ---------------- */
+  const saveFunction = (values) => {
+    if (values.uomId) {
+      setData(prev =>
+        prev.map(row =>
+          row.uomId === values.uomId ? { ...row, ...values } : row
+        )
+      );
+    } else {
+      setData(prev => [
+        ...prev,
+        {
+          ...values,
+          uomId: prev.length + 1,
+          date: new Date().toLocaleDateString()
+        }
+      ]);
+    }
+    setShowSlider(false);
+    dispatch(moduleActions.setPopupOpen(false));
 
+  };
 
-   
-   
-   if(values.uomId > 0){
-     
+  /* ---------------- OPEN SLIDER ---------------- */
+  const showFormHandler = (item = {}) => () => {
+    setSelectedItem(item);
+    dispatch(moduleActions.setPopupOpen(true));
 
-    setData(data.map((dat) => dat.uomId === values.uomId ? values : dat))
-     dispatch(modalActions.hideModalHandler())
-     AlertHandler("UOM Updated Successfully","success")
-   }else{
-     setData([...data, savedUom])
-     dispatch(modalActions.hideModalHandler())
-     AlertHandler("UOM Created Succesfully","success")
-   }
- }else{
-   dispatch(modalActions.hideModalHandler())
-   AlertHandler("UOM Details Failed To Save","danger")
- } 
+    setShowSlider(true);
+  };
 
-}
-
-const actions = ["Add","Edit"];
-  const showFormHandler = (item, action) => () => {
-    console.log(action);
-     if (action === "Add") {
-        dispatch(
-          modalActions.showModalHandler({
-            selectedData: { ...item },
-            modalWidth: '24%',
-          modalLeft: '38%',
-            selectedForm: (
-              <AddUom
-                onCancel={()=>dispatch(modalActions.hideModalHandler())}
-                selectedItem={{...item}}
-                saveFunction = {saveFunction}
-                              
-              />
-            ),
-            showModal: true,
-          })
-        );
-      }
-     else if (action === "Edit") {
-        dispatch(
-          modalActions.showModalHandler({
-            selectedData: { ...item },
-            modalWidth: '24%',
-          modalLeft: '38%',
-            selectedForm: (
-              <AddUom
-                onCancel={()=>dispatch(modalActions.hideModalHandler())}
-                selectedItem={{...item}}
-                saveFunction = {saveFunction}
-                
-              />
-            ),
-            showModal: true,
-          })
-        );
-      }
-    
-    };
-    
-
+  /* ---------------- FILTER TEMPLATE ---------------- */
   const template = {
-    
     fields: [
-     
+      { title: "Loan No", type: "text", name: "loanno" },
+      { title: "Customer Name", type: "text", name: "name" },
       {
-        title: "UOM",
-        type: "text",
-        name: "uomName",
-        contains: "text",
-        inpprops: {
-        
-        },
+        title: "Loan Type",
+        type: "select",
+        name: "type",
+        options: [
+          { value: "Home Loan", label: "Home Loan" },
+          { value: "Personal Loan", label: "Personal Loan" },
+          { value: "Car Loan", label: "Car Loan" }
+        ]
       }
-    
-    ],
+    ]
   };
 
-  const searchTemplate = {
-    heading: "search",
-    fields: [
-     
-    ],
+  /* ---------------- FILTER HANDLERS ---------------- */
+  const handleFilterChange = (e) => {
+    const { name, value } = e.target;
+    setFilters(prev => ({ ...prev, [name]: value }));
   };
+ const closeSlider = () => {
+  setShowSlider(false);
+  dispatch(moduleActions.setPopupOpen(false)); // ?? show navbar
+};
 
 
-    
-  function validate(watchValues, errorMethods) {
-    let { errors, setError, clearErrors } = errorMethods;
-
-    if (
-      watchValues.some(
-        (value, index) =>
-          value !== prevWatchValues[index] &&
-          value !== "" &&
-          value !== undefined
+  const handleApplyFilter = () => {
+    const filtered = originalData.filter(row =>
+      Object.entries(filters).every(([k, v]) =>
+        !v || row[k]?.toString().toLowerCase().includes(v.toLowerCase())
       )
-    ) {
-    //  validateValues(watchValues[0],watchValues[1]);
-      setPrevWatchValues([...watchValues]);
-    }
-  }
-
-  function onSubmit(values) {
-console.log(values)
-   
-    searchDetails(values);
-  }
-  const searchDetails = async (values) => {
-    if(values.clicked=="Search"){
-      const orderapi = "/uomMaster/searchUom";
-
-    const returnObject = await post(api + orderapi, values);
-    
-        if(returnObject.length>0){
-      setData(returnObject);
-    }else{
-      setData([])
-    }
-  }
-
+    );
+    setData(filtered);
+    setAnchorEl(null);
   };
-  
-  
-  return (
-    <div className={classes.container} >
 
-        <SearchCard
-        title="Search UOM"
-        onHeaderClick={showFormHandler({}, "Add")}
-        buttonName="Add"
-       
-        bottonShow={showModal}
-      >
-        <CreateForm
-          template={template}
-          rowwise={rowWiseFields}
-          validate={validate}
-          onSubmit={onSubmit}
-          onCancel={props.onCancel}
-          buttonName="Search"
-         
-          /> </SearchCard>
-            
-            <SimpleCard md={12}>
-<Table cols={UomTable(showFormHandler, actions)}
-          data={data} 
+  const handleResetFilters = () => {
+    setFilters({});
+    setData([...originalData]);
+    setAnchorEl(null);
+  };
+
+  /* ---------------- RENDER ---------------- */
+  return (
+    <div className={classes.container} style={{ position: 'relative' }}>
+
+      {/* TABLE VIEW */}
+      {!showSlider && (
+        <div
+              
+              style={{
+                position: 'relative',
+                top:'25px',
+                left:'10px',
+                right:'10px',
+                width: '98%',
+                height: '100vh',
+                overflow: 'hidden'
+              }}
+            >
+        <NewTable
+          cols={UomTable(showFormHandler, ['Add', 'Edit'])}
+          data={data}
+          rows={25}
           striped
-          rows={10} /> 
-      </SimpleCard>
+          title="Create Loan Terms"
+          template={template}
+          filters={filters}
+          handleFilterChange={handleFilterChange}
+          handleApplyFilter={handleApplyFilter}
+          handleResetFilters={handleResetFilters}
+          anchorEl={anchorEl}
+          handleFilterClick={(e) => setAnchorEl(e.currentTarget)}
+          handleClose={() => setAnchorEl(null)}
+          filterColor={Object.values(filters).some(f => f) ? "red" : "green"}
+        />
+        </div>
+      )}
+
+      {/* SLIDER POPUP */}
+      <AnimatePresence>
+        {showSlider && (
+          <motion.div
+            {...slideProps}
+            style={{
+              position: 'fixed',
+              top: '25px',
+              right: '120px',
+              height: '100vh',
+              width: '65vw',
+              background: '#fff',
+              zIndex: 1200,
+              boxShadow: '-6px 0 15px rgba(0,0,0,0.2)',
+              display: 'flex',
+              overflow: 'hidden'
+            }}
+          >
+
+            <AddUom
+              selectedItem={selectedItem}
+              saveFunction={saveFunction}
+              onCancel={closeSlider}
+            />
+
+          </motion.div>
+        )}
+      </AnimatePresence>
+
     </div>
   );
 }
 
 export default UomMasterSearch;
-
-
-

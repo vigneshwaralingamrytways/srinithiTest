@@ -25,6 +25,9 @@ import CancelForm from './Cancel Po/ApprovalForm';
 import { saveAs } from 'file-saver';
 import PdfViewer from "../../../Components/PdfViewer";
 import Spinner from "../../../Components/loader/Spinner";
+import NewTable from "../../../Components/NewTable/NewTable";
+
+
 const rowWiseFields = 4;
 
 
@@ -40,6 +43,7 @@ function ServiceRequestSearch(props) {
   const namesArray = localStorage.departments.split(',');
   const [pdfUrl, setPdfUrl] = useState(null); // State to hold the PDF URL
   const [showPdfModal, setShowPdfModal] = useState(false); 
+       const [defaultValues, setdefaultValues] = useState(null);
 
   
   const localDept = idsArray.map((id, index) => ({
@@ -472,7 +476,7 @@ const handleViewPdf = async (item) => {
     values.fromDate = fromDate
     values.status==""||values.status=="Select"|| values.status==undefined ?
     values.statusIn=["Select"] : values.statusIn=[values.status]
-    
+    setdefaultValues(values)
     searchDetails(values)
   }
 
@@ -524,10 +528,36 @@ const handleViewPdf = async (item) => {
     loadInitialmaterialPRs()
   }
 
+  const exportExcel = () => {
+    // const isAnyFieldFilled = filterFields?.some(field => {
+    //   console.log("file====>",field,defaultValues)
+    //   const val = defaultValues?.[field];
+    //   return val !== undefined || val !== null || val !== "" || val !== "0" || val !== "Select";
+    // });
+    const isAnyFieldFilled = defaultValues ?  Object.values(defaultValues).some(val => {
+      return (
+        val !== undefined ||
+        val !== null ||
+        val !== "" ||
+        val !== "0" ||
+        val !== "Select"
+      );
+    }) : false;
+
+
+    if (!isAnyFieldFilled) {
+      AlertHandler("Please fill all filter fields before exporting Excel.", "danger");
+      return;
+    }
+
+    // Call your existing searchDetails for excel export
+    searchDetails({ ...defaultValues, clicked: "excel" });
+  };
+
   return (
     <div className={classes.container}>
       {waiting && <Spinner />}
-      <SearchCard
+      {/* <SearchCard
         title="Service Purchase Request Search"
         buttonName=""
         onHeaderClick={showFormHandler({}, "productForm", [0, 1, 2, 3, 4])}
@@ -570,7 +600,32 @@ const handleViewPdf = async (item) => {
             striped
           />
         
-      </SimpleCard>
+      </SimpleCard> */}
+
+
+      <NewTable
+        cols={PurchaseRequestTable(
+          showFormHandler,
+          actions,localStorage.departmentId
+        )}
+        data={materialPRs}
+        striped
+        rows={25}
+        title="Service Purchase Request Search"
+        showPlusCircle={true}
+        handleAddClick={showFormHandler({}, "productForm", [0, 1, 2, 3, 4])}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={onCancel}
+        defaultValues={defValues}
+        buttonName="Search"
+        showExcelIcon={true}
+        handleExcelIcon={exportExcel}
+
+
+      />
     </div>
   );
 }

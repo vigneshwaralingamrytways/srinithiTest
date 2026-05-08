@@ -11,6 +11,7 @@ import {
   // InputGroup,
   // FormControl
 } from "react-bootstrap";
+import DocumentUpload from "./DocumentUpload";
 import { Controller, useForm } from "react-hook-form";
 import classes from "./CreateForm.module.css";
 import TextField from "@mui/material/TextField";
@@ -55,7 +56,7 @@ const renderFields = (
   rowcolumns,
   rowColors,
   defaultRowColor,
-  dynamicclassname, watch,resetvalues,setSelectedOption,selectedOption, setMultiSelectedOption, multiSelectedOption , control
+  dynamicclassname, watch, resetvalues, setSelectedOption, selectedOption, setMultiSelectedOption, multiSelectedOption, control
 
 ) => {
   const mdSize = parseInt(12 / rowwise);
@@ -128,11 +129,11 @@ const renderFields = (
                       <Select
                         id={name}
                         name={name}
-                        {...register(name,{ required: validationProps })}
+                        {...register(name, { required: validationProps })}
                         options={options}
                         onChange={(selectedOption) => {
                           setSelectedOption(selectedOption)
-                          setValue(name, resetvalues ? "" : selectedOption.value, { /* shouldValidate: true  */});
+                          setValue(name, resetvalues ? "" : selectedOption.value, { /* shouldValidate: true  */ });
                         }}
                         // value={selectedOption}
                         value={options.filter((option) =>
@@ -171,7 +172,7 @@ const renderFields = (
                     </Form.Group>
                   </Col>
                 );
-              
+
               case "mulitioptions":
                 return (
                   <Col md={colMdSize ? colMdSize : mdSize}>
@@ -193,7 +194,7 @@ const renderFields = (
                             if (inpprops?.isAvailable) {
                               return inpprops?.errorMsg || "Please Select Valid Field";
                             }
-                      
+
                             // If validation passes, return true (no error)
                             return true;
                           },
@@ -202,7 +203,7 @@ const renderFields = (
                         isMulti
                         onChange={(selectedOptions) => {
                           setMultiSelectedOption(selectedOptions);
-                          setValue(name, resetvalues ? [] : selectedOptions.map(option => option.value), { /* shouldValidate: true  */});
+                          setValue(name, resetvalues ? [] : selectedOptions.map(option => option.value), { /* shouldValidate: true  */ });
                         }}
                         value={multiSelectedOption}
                         styles={{
@@ -238,7 +239,7 @@ const renderFields = (
                     </Form.Group>
                   </Col>
                 );
-              
+
               case "searchMultipleSelect":
                 return (
                   <Col md={colMdSize ? colMdSize : mdSize}>
@@ -272,80 +273,54 @@ const renderFields = (
                     </Form.Group>
                   </Col>
                 );
-                case "searchSingleSelect":
-                  return (
-                    <Col md={colMdSize ? colMdSize : mdSize}>
-                      <Form.Group key={name} className={horizontal ? classes.horizontal : undefined}>
-                        <Form.Label
-                          htmlFor={name}
-                          className={horizontal ? classes.horizontallabel : undefined}
-                          style={{ whiteSpace: horizontal ? "wrap" : "normal", minWidth: horizontal ? "210px" : "auto" }}
-                        >
-                          {title}
-                        </Form.Label>
-                        <Select
-                          id={name}
-                          name={name}
-                          {...register(name,{ required: validationProps })}
-                          options={options}
-                          onChange={(selectedOption) => {
-                            setSelectedOption(selectedOption)
-                            setValue(name, resetvalues ? "" : selectedOption.value, { /* shouldValidate: true  */});
-                          }}
-                          // value={selectedOption}
-                          value={options.filter((option) =>
-                            getValues(name) == (option.value)
-                          )}
-                          styles={{
-                            control: (styles) => ({
-                              ...styles,
-                              border: 'none',
-                              background: 'transparent',
-                              boxShadow: 'none',
-                              borderRadius: 'none',
-                              borderBottom: '1px solid #000',
-                            }),
-                            menu: (provided) => ({
-                              ...provided,
-                              zIndex: 9999,
-                            }),
-                            indicatorSeparator: (styles) => ({
-                              display: 'none',
-                            }),
-                            dropdownIndicator: (styles) => ({
-                              ...styles,
-                              color: '#000',
-                              '&:hover': {
-                                color: '#000',
-                              },
-                            }),
-                          }}
-                        />
-                        {errors[name] && (
-                          <Form.Text className="text-danger">
-                            {errors[name]["message"]}
-                          </Form.Text>
-                        )}
-                      </Form.Group>
-                    </Col>
-                  );
-            /*   case "text":
+              case "searchSingleSelect":
                 return (
                   <Col md={colMdSize ? colMdSize : mdSize}>
-                    {" "}
                     <Form.Group key={name} className={horizontal ? classes.horizontal : undefined}>
-
-                      <Form.Label htmlFor={name}
+                      <Form.Label
+                        htmlFor={name}
                         className={horizontal ? classes.horizontallabel : undefined}
-                        style={{ whiteSpace: horizontal ? "wrap" : "normal", minWidth: horizontal ? "210px" : "auto" }}>{title}</Form.Label>
-                      <Form.Control
-                        type={contains}
+                        style={{ whiteSpace: horizontal ? "wrap" : "normal", minWidth: horizontal ? "210px" : "auto" }}
+                      >
+                        {title}
+                      </Form.Label>
+                      <Select
                         id={name}
-                        {...register(name, validationProps)}
-                        minLength={inpprops.minlength}
-                        maxLength={inpprops.maxlength}
-                        // pattern={inpprops.pattern}
-                        className={dynamicclassname ? `${classes[dynamicclassname]}` : horizontal ? `${classes.horizontalText}` : classes.formBorder}
+                        name={name}
+                        {...register(name, { required: validationProps })}
+                        options={options}
+                        onChange={(selectedOption) => {
+                          setSelectedOption(selectedOption)
+                          setValue(name, resetvalues ? "" : selectedOption.value, { /* shouldValidate: true  */ });
+                        }}
+                        // value={selectedOption}
+                        value={options.filter((option) =>
+                          getValues(name) == (option.value)
+                        )}
+                        styles={{
+                          control: (styles) => ({
+                            ...styles,
+                            border: 'none',
+                            background: 'transparent',
+                            boxShadow: 'none',
+                            borderRadius: 'none',
+                            borderBottom: '1px solid #000',
+                          }),
+                          menu: (provided) => ({
+                            ...provided,
+                            zIndex: 9999,
+                          }),
+                          indicatorSeparator: (styles) => ({
+                            display: 'none',
+                          }),
+                          dropdownIndicator: (styles) => ({
+                            ...styles,
+                            color: '#000',
+                            '&:hover': {
+                              color: '#000',
+                            },
+                          }),
+                        }}
                       />
                       {errors[name] && (
                         <Form.Text className="text-danger">
@@ -354,130 +329,131 @@ const renderFields = (
                       )}
                     </Form.Group>
                   </Col>
-                ); */
-                case "richtext":
-                  return (
-                    <Col md={colMdSize ? colMdSize : mdSize}>
-                      <Form.Group key={name} className={horizontal ? classes.horizontal : undefined}>
-                        <Form.Label
-                          htmlFor={name}
-                          className={horizontal ? classes.horizontallabel : undefined}
-                          style={{ whiteSpace: horizontal ? "wrap" : "normal", minWidth: horizontal ? "210px" : "auto" }}
-                        >
-                          {title}
-                        </Form.Label>
-                
-                        <ReactQuill
-                          theme="snow"
-                          value={getValues(name) || ""}
-                          onChange={(content) => {
-                            setValue(name, content, { shouldValidate: true });
-                          }}
-                          style={{ height: "auto", marginBottom: "2" }}
-                        />
-                
-                        {/* Hidden input to register with react-hook-form */}
-                        <input
-                          type="hidden"
-                          id={name}
-                          {...register(name, { required: validationProps })}
-                        />
-                
-                        {errors[name] && (
-                          <Form.Text className="text-danger">
-                            {errors[name]["message"]}
-                          </Form.Text>
-                        )}
-                      </Form.Group>
-                    </Col>
-                  );
-                
-                
-                case "text":
-                  return (
-                    <Col md={mdSize}>
-                       <Form.Group key={name} className={horizontal ? classes.horizontal : undefined}>
-                       <Form.Label htmlFor={name}
+                );
+
+              case "richtext":
+                return (
+                  <Col md={colMdSize ? colMdSize : mdSize}>
+                    <Form.Group key={name} className={horizontal ? classes.horizontal : undefined}>
+                      <Form.Label
+                        htmlFor={name}
+                        className={horizontal ? classes.horizontallabel : undefined}
+                        style={{ whiteSpace: horizontal ? "wrap" : "normal", minWidth: horizontal ? "210px" : "auto" }}
+                      >
+                        {title}
+                      </Form.Label>
+
+                      <ReactQuill
+                        theme="snow"
+                        value={getValues(name) || ""}
+                        onChange={(content) => {
+                          setValue(name, content, { shouldValidate: true });
+                        }}
+                        style={{ height: "auto", marginBottom: "2" }}
+                      />
+
+                      {/* Hidden input to register with react-hook-form */}
+                      <input
+                        type="hidden"
+                        id={name}
+                        {...register(name, { required: validationProps })}
+                      />
+
+                      {errors[name] && (
+                        <Form.Text className="text-danger">
+                          {errors[name]["message"]}
+                        </Form.Text>
+                      )}
+                    </Form.Group>
+                  </Col>
+                );
+
+
+              case "text":
+                return (
+                  <Col md={mdSize}>
+                    <Form.Group key={name} className={horizontal ? classes.horizontal : undefined}>
+                      <Form.Label htmlFor={name}
                         className={horizontal ? classes.horizontallabel : undefined}
                         style={{ whiteSpace: horizontal ? "wrap" : "normal", minWidth: horizontal ? "210px" : "auto" }}>{title}</Form.Label>
-                        <Form.Control
-                          type={contains}
-                          id={name}
-                          {...register(name, {
-                            required: validationProps,
-                            pattern: inpprops?.pattern
-  ? {
-      value: inpprops.pattern.value,
-      message: inpprops.pattern.message || "Invalid format",
-    }
-  : undefined,
-                            validate: value => {
-                              const numberPattern = /^[-+]?(?:\d+|\.\d+|\d+\.\d+)$/;
-                              const specialCharPattern = /[!@#$%^&*(),?":{}|<>]/g;
-  
-                              // Round up max value to next integer if it has decimal
-                              // const maxValue = inpprops?.max && inpprops.max % 1 !== 0 ? Math.ceil(inpprops.max) : inpprops?.max;
-  
-                              if (inpprops?.min && parseFloat(value) < inpprops.min) {
-                                return `Value should be greater than or equal to ${inpprops.min}`;
-                              }
-                              if (inpprops?.max && parseFloat(value) > inpprops.max) {
-                                return `Value should be less than or equal to ${inpprops.max}`;
-                              }
-                              if ((inpprops?.min || inpprops?.max) && specialCharPattern.test(value)) {
-                                return 'Special characters are not allowed';
-                              }
-                              if ((inpprops?.min || inpprops?.max) && !numberPattern.test(value)) {
-                                return 'Only positive or negative rounded decimal values are allowed';
-                              }
-                              if (inpprops?.isAvailable) {
-                                return inpprops?.errorMsg || "Please Select Valid Field";
-                              }
-                        
-                              return true;
+                      <Form.Control
+                        type={contains}
+                        id={name}
+                        {...register(name, {
+                          required: validationProps,
+                          pattern: inpprops?.pattern
+                            ? {
+                              value: inpprops.pattern.value,
+                              message: inpprops.pattern.message || "Invalid format",
                             }
-                          })}
-                          minLength={inpprops?.minlength}
-                          maxLength={inpprops?.maxlength}
+                            : undefined,
+                          validate: value => {
+                            const numberPattern = /^[-+]?(?:\d+|\.\d+|\d+\.\d+)$/;
+                            const specialCharPattern = /[!@#$%^&*(),?":{}|<>]/g;
+
+                            // Round up max value to next integer if it has decimal
+                            // const maxValue = inpprops?.max && inpprops.max % 1 !== 0 ? Math.ceil(inpprops.max) : inpprops?.max;
+
+                            if (inpprops?.min && parseFloat(value) < inpprops.min) {
+                              return `Value should be greater than or equal to ${inpprops.min}`;
+                            }
+                            if (inpprops?.max && parseFloat(value) > inpprops.max) {
+                              return `Value should be less than or equal to ${inpprops.max}`;
+                            }
+                            if ((inpprops?.min || inpprops?.max) && specialCharPattern.test(value)) {
+                              return 'Special characters are not allowed';
+                            }
+                            if ((inpprops?.min || inpprops?.max) && !numberPattern.test(value)) {
+                              return 'Only positive or negative rounded decimal values are allowed';
+                            }
+                            if (inpprops?.isAvailable) {
+                              return inpprops?.errorMsg || "Please Select Valid Field";
+                            }
+
+                            return true;
+                          }
+                        })}
+                        minLength={inpprops?.minlength}
+                        maxLength={inpprops?.maxlength}
+                        className={dynamicclassname ? `${classes[dynamicclassname]}` : horizontal ? `${classes.horizontalText}` : classes.formBorder}
+                      />
+                      {errors[name] && (
+                        <Form.Text className="text-danger">
+                          {errors[name].message}
+                        </Form.Text>
+                      )}
+                    </Form.Group>
+                  </Col>
+                );
+
+              case 'datepicker':
+                const watchedValue = watch(name);
+                const resetdate = !watchedValue;
+                return (
+                  <Col md={colMdSize ? colMdSize : mdSize}>
+                    <Form.Group key={name} className={horizontal ? classes.horizontal : undefined}>
+                      <Form.Label htmlFor={name} className={horizontal ? classes.horizontallabel : undefined} style={{ whiteSpace: horizontal ? "wrap" : "normal", minWidth: horizontal ? "210px" : "auto" }}>{title}</Form.Label>
+                      <div className={`col ${dynamicclassname ? classes[dynamicclassname] : horizontal ? classes.horizontalText : classes.formBorder}`}>
+                        <DatePicker
+                          selected={watchedValue ? new Date(watchedValue) : resetvalues ? null : new Date()} // Ensure to convert the value to a Date object
+
+                          // Ensure to convert the value to a Date object
+                          onChange={(date) => {
+                            setValue(name, date.toISOString().split('T')[0], { shouldValidate: true });
+                          }}
+                          dateFormat="dd-MM-yyyy"
                           className={dynamicclassname ? `${classes[dynamicclassname]}` : horizontal ? `${classes.horizontalText}` : classes.formBorder}
                         />
-                        {errors[name] && (
-                          <Form.Text className="text-danger">
-                            {errors[name].message}
-                          </Form.Text>
-                        )}
-                      </Form.Group>
-                    </Col>
-                  );
-  
-                case 'datepicker':
-                  const watchedValue = watch(name);
-                  const resetdate = !watchedValue;
-                  return (
-                    <Col md={colMdSize ? colMdSize : mdSize}>
-                      <Form.Group key={name} className={horizontal ? classes.horizontal : undefined}>
-                        <Form.Label htmlFor={name} className={horizontal ? classes.horizontallabel : undefined} style={{ whiteSpace: horizontal ? "wrap" : "normal", minWidth: horizontal ? "210px" : "auto" }}>{title}</Form.Label>
-                        <div className={`col ${dynamicclassname ? classes[dynamicclassname] : horizontal ? classes.horizontalText : classes.formBorder}`}>
-                          <DatePicker
-                           selected={watchedValue ? new Date(watchedValue) : resetvalues ? null : new Date()} // Ensure to convert the value to a Date object
-           
- // Ensure to convert the value to a Date object
-                            onChange={(date) => {
-                              setValue(name, date.toISOString().split('T')[0], { shouldValidate: true });
-                            }}
-                            dateFormat="dd-MM-yyyy"
-                            className={dynamicclassname ? `${classes[dynamicclassname]}` : horizontal ? `${classes.horizontalText}` : classes.formBorder}
-                          />
-                        </div>
-                        {errors[name] && (
-                          <Form.Text className="text-danger">
-                            {errors[name]["message"]}
-                          </Form.Text>
-                        )}
-                      </Form.Group>
-                    </Col>
-                  );
-                
+                      </div>
+                      {errors[name] && (
+                        <Form.Text className="text-danger">
+                          {errors[name]["message"]}
+                        </Form.Text>
+                      )}
+                    </Form.Group>
+                  </Col>
+                );
+
 
               case "disabled":
                 return (
@@ -499,40 +475,42 @@ const renderFields = (
                     </Form.Group>
                   </Col>
                 );
-                case "readonlyDate":
-                  const isoValue = value; // "2025-07-03"
-                  const displayValue = format(new Date(isoValue), "dd/MM/yyyy");
-                
-                  // Push ISO value into RHF for tracking
-                  useEffect(() => {
-                    setValue(name, isoValue);  // ensures watch() returns ISO format
-                  }, [name, isoValue, setValue]);
-                
-                  return (
-                    <Col md={colMdSize ? colMdSize : mdSize}>
-                      <Form.Group key={name}>
-                        <Form.Label htmlFor={name}>{title}</Form.Label>
-                        <Form.Control
-                          type="text"
-                          id={name}
-                          readOnly
-                          value={displayValue} // only formatted shown
-                          className={dynamicclassname ? `${classes[dynamicclassname]}` : classes.formBorder}
-                          {...register(name, { required: validationProps,  validate: value => {
-                            if(inpprops.dateValidation){
-                            return  inpprops?.errorMsg ? inpprops?.errorMsg : "Please Enter Correct Date"
+              case "readonlyDate":
+                const isoValue = value; // "2025-07-03"
+                const displayValue = format(new Date(isoValue), "dd/MM/yyyy");
+
+                // Push ISO value into RHF for tracking
+                useEffect(() => {
+                  setValue(name, isoValue);  // ensures watch() returns ISO format
+                }, [name, isoValue, setValue]);
+
+                return (
+                  <Col md={colMdSize ? colMdSize : mdSize}>
+                    <Form.Group key={name}>
+                      <Form.Label htmlFor={name}>{title}</Form.Label>
+                      <Form.Control
+                        type="text"
+                        id={name}
+                        readOnly
+                        value={displayValue} // only formatted shown
+                        className={dynamicclassname ? `${classes[dynamicclassname]}` : classes.formBorder}
+                        {...register(name, {
+                          required: validationProps, validate: value => {
+                            if (inpprops.dateValidation) {
+                              return inpprops?.errorMsg ? inpprops?.errorMsg : "Please Enter Correct Date"
                             }
-                          } })}
-                        />
-                        {errors[name] && (
+                          }
+                        })}
+                      />
+                      {errors[name] && (
                         <Form.Text className="text-danger">
                           {errors[name]["message"]}
                         </Form.Text>
                       )}
-                      </Form.Group>
-                    </Col>
-                  );
-                
+                    </Form.Group>
+                  </Col>
+                );
+
 
 
               case "hidden":
@@ -550,37 +528,17 @@ const renderFields = (
                   </Form.Group>
                 );
 
-              /*     case 'time':
-                    return (
-                      <Col md={colMdSize ? colMdSize : mdSize}>
-                        <Form.Group key={name} className={horizontal ? classes.horizontal : undefined}>
-                          <Form.Label htmlFor={name} className={horizontal ? classes.horizontallabel : undefined} style={{ whiteSpace: horizontal ? "wrap" : "normal" ,minWidth: horizontal ? "210px": "auto"}}>{title}</Form.Label>
-                          <DatePicker
-                            id={name} // Ensure the id matches the name for register to work correctly
-                            {...register(name, { required: validationProps })}
-                            selected={watch(name) /* || new Date() }
-                            onChange={(date) => setValue(name, date, { shouldValidate: true })}
-                            showTimeSelect
-                            timeIntervals={15}
-                            dateFormat="yyyy-MM-dd HH:mm"
-                            className={dynamicclassname ? `${classes[dynamicclassname]}` : horizontal ? `${classes.horizontalText}` : classes.formBorder}
-                          />
-                          {errors[name] && (
-                            <Form.Text className="text-danger">
-                              {errors[name]["message"]}
-                            </Form.Text>
-                          )}
-                        </Form.Group>
-                      </Col>
-                    ); */
 
-           /*    case 'timer':
+
+
+              // Inside your component function
+              case 'time':
                 return (
                   <Col md={colMdSize ? colMdSize : mdSize}>
                     <Form.Group key={name} className={horizontal ? classes.horizontal : undefined}>
                       <Form.Label htmlFor={name} className={horizontal ? classes.horizontallabel : undefined} style={{ whiteSpace: horizontal ? "wrap" : "normal", minWidth: horizontal ? "210px" : "auto" }}>{title}</Form.Label>
                       <DatePicker
-                        selected={watch(name) || new Date()} // Use the selected value or default to current date
+                        selected={watch(name) /* || new Date() */} // Use the selected value or default to current date
                         onChange={(date) => setValue(name, date, { shouldValidate: true })}
                         showTimeSelect
                         timeIntervals={15}
@@ -595,20 +553,21 @@ const renderFields = (
                     </Form.Group>
                   </Col>
                 );
- */
 
-           /*    case 'time':
+              case 'datepickertest':
                 return (
                   <Col md={colMdSize ? colMdSize : mdSize}>
                     <Form.Group key={name} className={horizontal ? classes.horizontal : undefined}>
                       <Form.Label htmlFor={name} className={horizontal ? classes.horizontallabel : undefined} style={{ whiteSpace: horizontal ? "wrap" : "normal", minWidth: horizontal ? "210px" : "auto" }}>{title}</Form.Label>
-                      <Form.Control
-                        type="datetime-local"
-                        id={name}
-                        {...register(name, { required: validationProps })}
-                        defaultValue={new Date(new Date().getTime() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 16)}
+                      <DatePicker
+                        selected={watch(name)}
+                        onChange={(date) => {
+                          setValue(name, date.toISOString().split('T')[0], { shouldValidate: true });
+                        }}
+                        dateFormat="dd-MM-yyyy"
                         className={dynamicclassname ? `${classes[dynamicclassname]}` : horizontal ? `${classes.horizontalText}` : classes.formBorder}
                       />
+
                       {errors[name] && (
                         <Form.Text className="text-danger">
                           {errors[name]["message"]}
@@ -616,55 +575,8 @@ const renderFields = (
                       )}
                     </Form.Group>
                   </Col>
-                ); */
-                
+                );
 
-                // Inside your component function
-                case 'time':
-                  return (
-                    <Col md={colMdSize ? colMdSize : mdSize}>
-                      <Form.Group key={name} className={horizontal ? classes.horizontal : undefined}>
-                        <Form.Label htmlFor={name} className={horizontal ? classes.horizontallabel : undefined} style={{ whiteSpace: horizontal ? "wrap" : "normal", minWidth: horizontal ? "210px" : "auto" }}>{title}</Form.Label>
-                        <DatePicker
-                          selected={watch(name) /* || new Date() */} // Use the selected value or default to current date
-                          onChange={(date) => setValue(name, date, { shouldValidate: true })}
-                          showTimeSelect
-                          timeIntervals={15}
-                          dateFormat="yyyy-MM-dd HH:mm"
-                          className={dynamicclassname ? `${classes[dynamicclassname]}` : horizontal ? `${classes.horizontalText}` : classes.formBorder}
-                        />
-                        {errors[name] && (
-                          <Form.Text className="text-danger">
-                            {errors[name]["message"]}
-                          </Form.Text>
-                        )}
-                      </Form.Group>
-                    </Col>
-                  );
-                
-                  case 'datepickertest':
-                    return (
-                      <Col md={colMdSize ? colMdSize : mdSize}>
-                        <Form.Group key={name} className={horizontal ? classes.horizontal : undefined}>
-                          <Form.Label htmlFor={name} className={horizontal ? classes.horizontallabel : undefined} style={{ whiteSpace: horizontal ? "wrap" : "normal", minWidth: horizontal ? "210px" : "auto" }}>{title}</Form.Label>
-                          <DatePicker
-  selected={watch(name)}
-  onChange={(date) => {
-    setValue(name, date.toISOString().split('T')[0], { shouldValidate: true });
-  }}
-  dateFormat="dd-MM-yyyy"
-  className={dynamicclassname ? `${classes[dynamicclassname]}` : horizontal ? `${classes.horizontalText}` : classes.formBorder}
-/>
-
-                          {errors[name] && (
-                            <Form.Text className="text-danger">
-                              {errors[name]["message"]}
-                            </Form.Text>
-                          )}
-                        </Form.Group>
-                      </Col>
-                    );
-                  
               case "textarea":
                 return (
                   <Col md={inpprops.md}>
@@ -689,7 +601,7 @@ const renderFields = (
                     </Form.Group>
                   </Col>
                 );
-                case "textarea1":
+              case "textarea1":
                 return (
                   <Col md={inpprops.md}>
                     {" "}
@@ -712,7 +624,7 @@ const renderFields = (
                       )}
                     </Form.Group>
                   </Col>
-                );case "searchMultipleSelected":
+                ); case "searchMultipleSelected":
                 return (
                   <Col md={colMdSize ? colMdSize : mdSize}>
                     <Form.Group key={name}>
@@ -791,11 +703,13 @@ const renderFields = (
                         type={contains}
                         id={name}
                         format={inpprops.format}
-                        {...register(name, { required: validationProps,  validate: value => {
-                          if(inpprops.dateValidation){
-                          return  inpprops?.errorMsg ? inpprops?.errorMsg : "Please Enter Correct Date"
+                        {...register(name, {
+                          required: validationProps, validate: value => {
+                            if (inpprops.dateValidation) {
+                              return inpprops?.errorMsg ? inpprops?.errorMsg : "Please Enter Correct Date"
+                            }
                           }
-                        } })}
+                        })}
                         className={dynamicclassname ? `${classes[dynamicclassname]}` : classes.formBorder}
 
 
@@ -870,13 +784,15 @@ const renderFields = (
                       <Form.Label htmlFor={name} >{title}</Form.Label>
                       <Form.Select
                         id={name}
-                        {...register(name, { required: validationProps,validate: value => { 
-                          if (inpprops?.isAvailable) {
-                            console.log("true =====>",inpprops?.errorMsg)
-                            return inpprops?.errorMsg || "Please Select Valid Field";
+                        {...register(name, {
+                          required: validationProps, validate: value => {
+                            if (inpprops?.isAvailable) {
+                              console.log("true =====>", inpprops?.errorMsg)
+                              return inpprops?.errorMsg || "Please Select Valid Field";
+                            }
+                            return true;
                           }
-                          return true;
-                        } })}
+                        })}
                         className={dynamicclassname ? `${classes[dynamicclassname]}` : classes.formBorder}
 
 
@@ -906,7 +822,7 @@ const renderFields = (
                     </Form.Group>
                   </Col>
                 );
-                case "disabledDate":
+              case "disabledDate":
                 return (
                   <Col md={colMdSize ? colMdSize : mdSize}>
                     {" "}
@@ -930,22 +846,45 @@ const renderFields = (
                       )}
                     </Form.Group>
                   </Col>
-                ); 
-                
+                );
+
+              // case "Document":
+              //   return (
+              //     <Col md={colMdSize ? colMdSize : mdSize}>
+              //       {" "}
+              //       <Form.Group key={name}>
+              //         <Form.Label htmlFor={name}>{title}</Form.Label>
+              //         <Form.Control
+              //           type="file"
+              //           id={name}
+              //           format={inpprops.format}
+              //           {...register(name, { required: validationProps })}
+              //           className={dynamicclassname ? `${classes[dynamicclassname]}` : classes.formBorder}
+
+
+              //         />
+              //         {errors[name] && (
+              //           <Form.Text className="text-danger">
+              //             {errors[name]["message"]}
+              //           </Form.Text>
+              //         )}
+              //       </Form.Group>
+              //     </Col>
+              //   );
+
               case "Document":
                 return (
                   <Col md={colMdSize ? colMdSize : mdSize}>
                     {" "}
                     <Form.Group key={name}>
                       <Form.Label htmlFor={name}>{title}</Form.Label>
-                      <Form.Control
-                        type="file"
-                        id={name}
-                        format={inpprops.format}
-                        {...register(name, { required: validationProps })}
-                        className={dynamicclassname ? `${classes[dynamicclassname]}` : classes.formBorder}
-
-
+                      <DocumentUpload
+                        name={name}
+                        value={getValues(name)?.[0] || null}
+                        onChange={(files) => setValue(name, files)}
+                        accept={inpprops?.accept || ".pdf,.jpg,.jpeg,.png"}
+                        validationProps={validationProps}
+                        title={title}
                       />
                       {errors[name] && (
                         <Form.Text className="text-danger">
@@ -955,6 +894,9 @@ const renderFields = (
                     </Form.Group>
                   </Col>
                 );
+
+
+
               case "qrcode":
                 return (
                   <Col md={colMdSize ? colMdSize : mdSize}>
@@ -1026,7 +968,7 @@ function CreateForm({
   btButtons,
   defaultValues,
   styles,
-  onScanSubmit, rowcolumns, rowColors, defaultRowColor, dynamicclassname,control,
+  onScanSubmit, rowcolumns, rowColors, defaultRowColor, dynamicclassname, control,
 }) {
 
 
@@ -1127,9 +1069,9 @@ function CreateForm({
   useEffect(() => {
     resetForm(defaultValues);
   }, [defaultValues]);
-  let resetvalues =false
+  let resetvalues = false
   const onSubmitForm = (values, e) => {
-    
+
     values.clicked = e.nativeEvent.submitter.name;
     console.log(e.nativeEvent.submitter.name);
     const { fields } = template;
@@ -1148,21 +1090,21 @@ function CreateForm({
       if (!["Search", "Export Excel", "excel", "prexcel"].includes(e.nativeEvent.submitter.name)) {
         e.target.reset();
         // Ensure datepickerNames is an array before calling forEach
-      if (Array.isArray(datepickerNames)) {
-        resetvalues =true
-        datepickerNames.forEach(name => setValue(name, ""));
-      }
-      if (searchSelect) {
-        resetvalues =true
-        searchSelect.forEach(name => setValue(name, ""));
-        setSelectedOption(null);
-      }
+        if (Array.isArray(datepickerNames)) {
+          resetvalues = true
+          datepickerNames.forEach(name => setValue(name, ""));
+        }
+        if (searchSelect) {
+          resetvalues = true
+          searchSelect.forEach(name => setValue(name, ""));
+          setSelectedOption(null);
+        }
 
-      if (searchMultiSelect) {
-        resetvalues =true
-        searchMultiSelect.forEach(name => setValue(name, []));
-        setMultiSelectedOption(null);
-      }
+        if (searchMultiSelect) {
+          resetvalues = true
+          searchMultiSelect.forEach(name => setValue(name, []));
+          setMultiSelectedOption(null);
+        }
       }
     }
   };
@@ -1206,7 +1148,7 @@ function CreateForm({
           style={{
             ...dynamicStyles?.upperRow,
             ...(dynamicStyles?.upperRow ? {} : { background: "transparent" }),
-            border: "none",margin:0
+            border: "none", margin: 0
           }}
         >
           {renderFields(
@@ -1216,46 +1158,15 @@ function CreateForm({
             register,
             errors,
             setValue, getValues, handleImageUpload, rowcolumns, rowColors, defaultRowColor,
-            dynamicclassname, watch,resetvalues,setSelectedOption,selectedOption, setMultiSelectedOption, multiSelectedOption,control
-             
+            dynamicclassname, watch, resetvalues, setSelectedOption, selectedOption, setMultiSelectedOption, multiSelectedOption, control
+
           )}
         </Row>
-      {/*   <Row>{btButtons && btButtons}</Row>
-        {buttonName && (<div style={{
-          display: 'flex', flexDirection: "row",
-          justifyContent: 'space-between', padding: "0 2rem", alignItems: "center"
-        }}>
-          <div onClick={showButton}> <label className={classes.checkboxContainer}
-          >
-            <input type='checkbox' name='' className={classes.checkbox} />
-          
 
-          </label></div>
-          <div style={{ display: 'flex', flexDirection: "row", justifyContent: 'space-between' }}> {buttonName && (
-            <Button type="submit" name={buttonName}
-
-              className={classes.btn}
-              disabled={lock}>
-              {buttonName}
-            </Button>
-          )}
-            {buttonName && (
-              <Button
-                type="button"
-                variant="danger" name="cancelButt"
-                className={classes.btn}
-                onClick={onCancel}
-              >
-                Cancel
-              </Button>
-            )}
-          </div>
-        </div>)}
-      </Form> */}
-       <Row style={{margin:"0",padding:"0"}}>{btButtons && btButtons}</Row>
+        <Row style={{ margin: "0", padding: "0" }}>{btButtons && btButtons}</Row>
         <Row className="col-12 d-flex justify-content-end">
           {buttonName && (
-            <Button type="submit" name ={buttonName} className={classes.btn}>
+            <Button type="submit" name={buttonName} className={classes.btn}>
               {buttonName}
             </Button>
           )}

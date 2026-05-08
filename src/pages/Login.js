@@ -88,8 +88,8 @@ function Login() {
         ""
       );
     //  history.push("/modules");
-      returnObject.userType && returnObject.userType === "ClientUser" ?  history.push("sales/neworder") : history.push("/modules");
-
+      // returnObject.userType && returnObject.userType === "ClientUser" ?  history.push("sales/neworder") : history.push("/modules");
+      history.push("/processModule")
     } else {
       AlertHandler("Incorrect Username and Password", "danger");
     }

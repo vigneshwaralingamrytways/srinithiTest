@@ -5,11 +5,15 @@ import {
 import Department from './Popup/Department';
 import Utilized from './Popup/Utilized';
 import DashboardTable from './Table/DashboardTable';
+import NewTable from "../../../Components/NewTable/NewTable";
+
 
 const rowWiseFields = 4;
 
 function DashBoard(props) {
-    const roleId = localStorage.getItem("roleId")
+    // const roleId = localStorage.getItem("roleId")
+    const activityId = useSelector((state) => state.sideBar.activityId);
+
     const userId = localStorage.getItem("userId")
     const [data, setData] = useState([]);
     const { get, post, cache, response, loading, error } = useFetch({});
@@ -39,7 +43,7 @@ function DashBoard(props) {
     };
 
     const loadInitialData = useCallback(async () => {
-        const orderApi = roleId==1?"/budgetAmount/getAllCurrentFinancialYearBudgetAmounts":`/budgetAmount/getAllCurrentFYBudgetAmounts/${userId}`
+        const orderApi = activityId==180 ?"/budgetAmount/getAllCurrentFinancialYearBudgetAmounts":`/budgetAmount/getAllCurrentFYBudgetAmounts/${userId}`
             const initialLoadData = await post(api + orderApi, {"id": Math.random() })
             if (response.ok) {
                 const mappedData = initialLoadData.map(prev => {
@@ -175,7 +179,7 @@ function DashBoard(props) {
     }
 
     const onSubmit = async (values) => {
-        const orderApi = roleId ==1?"/budgetAmount/searchDashboard":`/budgetAmount/searchDashboardForGeneralUser/${userId}`
+        const orderApi = activityId ==180?"/budgetAmount/searchDashboard":`/budgetAmount/searchDashboardForGeneralUser/${userId}`
         const obj = await post(api + orderApi, values);
         if (obj.length > 0) {
             const mappedData = obj.map(prev => {
@@ -228,13 +232,13 @@ function DashBoard(props) {
 
     return (
         <div className={classes.container} >
-            <SearchCard
-                title="Dashboard"
-            // buttonName="Add"
+            {/* <SearchCard
+                title="Dashboard" */}
+            {/* // buttonName="Add"
             // onHeaderClick={showFormHandler({}, "Add")}
-            // bottonShow={showModal}
-            >
-                <CreateForm
+            // bottonShow={showModal} */}
+            {/* > */}
+                {/* <CreateForm
                     template={template}
                     rowwise={rowWiseFields}
                     validate={validate}
@@ -242,15 +246,38 @@ function DashBoard(props) {
                     onCancel={props.onCancel}
                     buttonName="Search"
                 />
-            </SearchCard>
+            </SearchCard> */}
 
-            <SimpleCard md={12}>
+            {/* <SimpleCard md={12}>
                 <Table cols={DashboardTable(showFormHandler)}
                     data={data}
                     rows={10}
                     striped
                 />
-            </SimpleCard>
+            </SimpleCard> */}
+
+
+            <NewTable
+        cols={DashboardTable(
+          showFormHandler
+          
+
+        )}
+        data={data}
+
+        striped
+
+        rows={25}
+        title="Dashboard"
+        // showPlusCircle={true}
+        // handleAddClick={showFormHandler({}, "Add")}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        buttonName="Search"
+      />
         </div>
     );
 }

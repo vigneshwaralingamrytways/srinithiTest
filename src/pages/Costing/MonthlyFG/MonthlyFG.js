@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {SearchCard,SimpleCard,CreateForm,Table,alertActions,modalActions,useSelector,useDispatch,api,downloadLink,useFetch,Provider,classes, Row, Button, UploadForm} from '../../../Components/CommonImports/CommonImports'
 import MonthlyFGTable from './Table/MonthlyFGTable';
+import  NewTable from '../../../Components/NewTable/NewTable';
 const rowWiseFields = 4;
 
 function MonthlyFG(props) {
@@ -339,7 +340,7 @@ function MonthlyFG(props) {
   return (
     <div className={classes.container} >
     
-    <SearchCard
+    {/* <SearchCard
         title="Monthly FG Search"
         buttonName="Uploaded In Voice"
         onHeaderClick={showFormHandler({}, "Add")}
@@ -357,7 +358,30 @@ function MonthlyFG(props) {
           data={data} striped
       
           />  
-      </SimpleCard>
+      </SimpleCard> */}
+
+
+      <NewTable
+        cols={MonthlyFGTable(
+          showFormHandler,
+          actions
+
+        )}
+        data={data}
+
+        striped
+
+        rows={25}
+        title="Monthly FG Search"
+        showPlusCircle={true}
+        handleAddClick={showFormHandler({}, "Add")}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        buttonName="Search"
+      />
     </div>
   );
 }

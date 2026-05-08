@@ -15,7 +15,7 @@ export const UnProcessTable = (showFormHandler,actions) => {
         return <span>{rowData.customerCode}</span>;
       },
     },{
-      title: 'Order No',
+      title: 'Loan No',
       align:'left',
       val:"orderNumber",
       render: rowData => {
@@ -24,7 +24,7 @@ export const UnProcessTable = (showFormHandler,actions) => {
       },
     },
     {
-        title: 'Order Date',
+        title: 'Loan Date',
         align:'left',
         val:"orderDate",
         render: rowData => {
@@ -35,7 +35,7 @@ export const UnProcessTable = (showFormHandler,actions) => {
         },
       },
     {
-      title: 'Po No',
+      title: 'Application No',
       align:'left',
       val:"pONumber",
       render: rowData => {

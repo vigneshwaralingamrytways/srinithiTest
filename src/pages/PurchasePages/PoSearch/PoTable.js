@@ -5,7 +5,7 @@ import {AiOutlinePullRequest,AiOutlineReconciliation} from 'react-icons/ai'
 
 // This is the table constant/settings which needed to render table elements
 
-export const OrderTable = (showFormHandler,actions) => {
+export const OrderTable = (showFormHandler,actions, activityId) => {
   return [
     /* {
       title: 'PO Date',
@@ -131,19 +131,28 @@ export const OrderTable = (showFormHandler,actions) => {
       render: rowData => {
         return <span>{`${rowData.advanceAmt}`}</span>;
       },
-    },{
+    },...([168].includes(activityId) ?[{
       title: 'Status',
       align:'left',
       val:"status",
       render: rowData => {
         return (
         <>{rowData.isDraft==="Yes" ? "Draft Po":
-        ["Awaiting_Approval","Created","Certified","Commercial_And_Purchase_Approved", "HO_Approved", "Purchase_Approved", "Finance_Approved"].includes(`${rowData.status}`) ? 
+        ["Awaiting_Approval","Created","Certified","Commercial_And_Purchase_Approved","Commercial_Approved", "HO_Approved", "Purchase_Approved", "Finance_Approved"].includes(`${rowData.status}`) ? 
         <span style={{cursor:"pointer",color:"blue"}} onClick={showFormHandler(rowData,actions[2])}>{rowData.status}</span> :
         <span style={{color:"grey"}}  onClick={showFormHandler(rowData,actions[2])}>{rowData.status}</span>
         }</>
          )},
-    },
+    },] : [{
+      title: 'Status',
+      align:'left',
+      val:"status",
+      render: rowData => {
+        return (
+        <>{<span style={{color:"grey"}}  >{rowData.status}</span>
+        }</>
+         )},
+    }]),
     // {
     //   title: 'Invoice',
     //   align:'center',
@@ -152,6 +161,7 @@ export const OrderTable = (showFormHandler,actions) => {
     //     return <FaIcons.FaFileInvoice style={{cursor:"pointer"}} onClick={showFormHandler(rowData,"invoice")}></FaIcons.FaFileInvoice>
     //    },
     // },
+    ...([167].includes(activityId) ?[
     {
       title: 'Edit',
       align:'center',
@@ -178,7 +188,7 @@ export const OrderTable = (showFormHandler,actions) => {
         <ImCross style={{cursor:"pointer",color:"red"}} onClick={showFormHandler(rowData,"cancelForm")}></ImCross> 
         }</>
        },
-    },
+    },] : []),
     {
       title: 'PO PR View',
       align:'center',
@@ -225,7 +235,7 @@ export const OrderTable = (showFormHandler,actions) => {
     //     return <FaIcons.FaMoneyCheck style={{cursor:"pointer"}} onClick={showFormHandler(rowData,"poAdvance")}></FaIcons.FaMoneyCheck>
     //   },
     // },
-    {
+    ...([167].includes(activityId) ?[ {
       title: 'Quotations',
       align:'center',
       render: rowData => {
@@ -258,7 +268,7 @@ export const OrderTable = (showFormHandler,actions) => {
         onClick={showFormHandler(rowData,"amendment")}></FaIcons.FaFolderPlus>
         }</>)
       },
-    },
+    },] : []),
     // {
     //   title: 'Amendment',
     //   align:'center',

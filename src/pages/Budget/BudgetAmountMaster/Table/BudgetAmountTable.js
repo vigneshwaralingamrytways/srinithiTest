@@ -2,7 +2,7 @@ import React from 'react';
 import * as FaIcons from 'react-icons/fa'
 import AddBoxIcon from '@mui/icons-material/AddBox';
 
-export const BudgetAmountTable = (showFormHandler, roleId) => {
+export const BudgetAmountTable = (showFormHandler, activityId) => {
 
     const checkCurrentMonth = (entry) => {
         const monthNames = ["January", "February", "March", "April", "May", "June","July", "August", "September", "October", "November", "December"];
@@ -81,7 +81,7 @@ export const BudgetAmountTable = (showFormHandler, roleId) => {
                 return <span onClick={showFormHandler(rowData, "ViewPipe")} style={{color:"green",cursor:"pointer"}}>{rowData?.totalPrice?rowData?.totalPrice?.toLocaleString("en-IN"):0}</span>;
             }
         },
-       ...( ["1"].includes(roleId) ?[ {
+       ...( [103].includes(activityId) ?[ {
             title: 'Amendment',
             align: 'center',
             render: rowData => {
@@ -95,7 +95,7 @@ export const BudgetAmountTable = (showFormHandler, roleId) => {
                 return <FaIcons.FaEye style={{ cursor: "pointer" }} onClick={showFormHandler(rowData, "ViewPr")}></FaIcons.FaEye>
             },
         },
-        ...( ["1"].includes(roleId) ?[ {
+        ...( [103].includes(activityId) ?[ {
             title: 'Status',
             align: 'center',
             val:"status",

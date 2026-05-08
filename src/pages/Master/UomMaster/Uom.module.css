@@ -1,0 +1,52 @@
+/* Full screen container */
+.addUomContainer {
+  height: 100vh;
+  display: flex;
+  align-items: stretch;
+}
+
+/* Popupcard full height */
+.fullHeightPopup {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Popupcard content/body should scroll */
+.fullHeightPopup :global(.popupBody),
+.fullHeightPopup :global(.cardBody),
+.fullHeightPopup :global(.content) {
+  flex: 1;
+  overflow-y: auto;
+}
+/* AddUom root */
+.addUomContainer {
+  height: 100%;
+  width: 100%;
+  display: flex;
+}
+
+/* Popupcard should fill slider */
+.addUomContainer :global(.popupCard),
+.addUomContainer :global(.card) {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header fixed */
+.addUomContainer :global(.popupHeader),
+.addUomContainer :global(.cardHeader) {
+  flex-shrink: 0;
+}
+
+/* Body scrolls */
+.addUomContainer :global(.popupBody),
+.addUomContainer :global(.cardBody) {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 16px;
+}

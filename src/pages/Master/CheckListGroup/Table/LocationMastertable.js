@@ -11,24 +11,24 @@ export const LocationMastertable = (showFormHandler,actions) => {
   
   return [
     {
-      title: 'Check List Group',
+      title: 'Check List Name',
       align:'left',
       render: rowData => {
         return <span>{rowData.checkListGroupName}</span>;
       },
     },
     {
-      title: 'Check List Group Description',
+      title: 'Check List Name Description',
       align:'left',
       render: rowData => {
         return <span>{rowData.checkListGroupDesc}</span>;
       },
     },
     {
-      title: 'Check List Items',
+      title: ' Status',
       align:'center',
       render: rowData => {
-        return <FaIcons.FaEdit style={{cursor:"pointer"}} onClick={showFormHandler(rowData,"CheckListItems")}></FaIcons.FaEdit>
+        return <span>{rowData.userType}</span>;
       },
     },
     

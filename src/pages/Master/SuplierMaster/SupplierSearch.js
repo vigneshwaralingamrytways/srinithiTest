@@ -1,289 +1,211 @@
-import React, { useState, useReducer, useEffect,useCallback } from "react";
-import CreateForm from "../../../Components/Forms/CreateForm";
-import SearchCard from "../../../UI/cards/SearchCard";
-import Modal from "../../../UI/Modal/Modal";
-import SupplierTable from "./SupplierTable";
+import React, { useState } from "react";
 import classes from "./orders.module.css";
-import Table from "../../../Components/tables/Table";
-import SimpleCard from "../../../UI/cards/SimpleCard";
-import { Card,Alert, Button, Col, Form, Row } from "react-bootstrap";
-import SupplierForm from "./SupplierForm";
+import { NewTable } from "../../../Components/CommonImports/CommonImports";
 import { useSelector, useDispatch } from "react-redux";
-import { modalActions } from "../../../store/modal-Slice";
 import { alertActions } from "../../../store/alert-slice";
-import api from "../../../Api";
-import useFetch, { Provider } from "use-http";
-import { saveAs } from 'file-saver';
+import SupplierTable from "./SupplierTable";
+import SupplierForm from "./SupplierForm";
+import SupplierDetails from "./SupplierDetails";
+import { motion } from "framer-motion";
 
-const rowWiseFields = 4;
-
-const actions = ["edit","supplierForm", "dispatch", "approval"];
-
-function SupplierSearch(props) {
-  const { get, post, response, loading, error } = useFetch({ data: [] });
-  const [loadState,setLoadState] =useState(Math.random())
-  const [suppliers, setSuppliers] = useState([]);
-  const [states,setStates] =useState([{"value":"","label":"Select"}]);
-  const [country,setCountry] =useState([{"value":"","label":"Select"}]);
-  const [selectedItems, setSelectedItems] = useState([]);
-  const [selectedChecks, setSelectedChecks] = useState(0);
-  const [excelItems, setExcelItems] = useState([]);
-
-  const [showModal, selectedForm, selectedData] = useSelector((state) => [
-    state.modalProps.showModal,
-    state.modalProps.selectedForm,
-    state.modalProps.selectedData,
-  ]);
-
-  const [showAlert, alertMessage, alertVariant] = useSelector((state) => [
-    state.alertProps.showAlert,
-    state.alertProps.alertMessage,
-    state.alertProps.alertVariant,
-  ]);
-
+function SupplierSearch() {
   const dispatch = useDispatch();
-  
-  const loadInitialsuppliers = useCallback(async () => {
-    // const { ok } = response // BAD, DO NOT DO THIS
-    const initialCusts = await get(api+"/supplier/suppliers");
-    const loadedStates = await get(api+"/state/loadOptions");
-    const loadedCountry = await get(api+"/country/loadCountryOptions");
+  const showAlert = useSelector((state) => state.alertProps.showAlert);
 
-    console.log("supliers",loadedCountry)
-    if (response.ok) 
-    setSuppliers(initialCusts);
+  /* ================= STATIC DATA ================= */
+  const staticSuppliers = [
+    { supplierId: 1, rowId: 1, applicationNo: "SUP-10021", groupName: "Ramesh Traders", countryName: "Domestic", loanStatus: "PENDING", verifiedBy: "Check Status", Remarks: "New supplier registration", AppNo: "SUP-10021" },
+    { supplierId: 2, rowId: 2, applicationNo: "SUP-10022", groupName: "Suresh Industries", countryName: "Export", loanStatus: "APPROVED", verifiedBy: "Check Status", Remarks: "Documents verified", AppNo: "SUP-10022" },
+    { supplierId: 3, rowId: 3, applicationNo: "SUP-10023", groupName: "Kumar Enterprises", countryName: "Domestic", loanStatus: "REJECTED", verifiedBy: "Check Status", Remarks: "Insufficient documents", AppNo: "SUP-10023" },
+  ];
 
-    console.log("supliers Inside",loadedCountry)
+  const [suppliers, setSuppliers] = useState(staticSuppliers);
+  const [filters, setFilters] = useState({});
 
+  /* ================= SLIDER STATE ================= */
+  const [slider, setSlider] = useState({
+    open: false,
+    action: null,
+    item: null,
+  });
 
-  if(loadedStates.length > 1){
-    setStates([...states,...loadedStates])
-  }
-    setCountry([...country,...loadedCountry])
-    console.log(initialCusts)
-  }, [get, response,loadState]);
+  /* ================= ALERT ================= */
+  const AlertHandler = (msg, type) => {
+    dispatch(
+      alertActions.showAlertHandler({
+        showAlert: !showAlert,
+        alertMessage: msg,
+        alertVariant: type,
+      })
+    );
+  };
 
-  useEffect(() => { loadInitialsuppliers() }, [loadInitialsuppliers]) // componentDidMount
+  /* ================= SAVE STATUS ================= */
+  const saveSupplier = (supplier) => {
+    setSuppliers((prev) =>
+      prev.map((row) =>
+        row.supplierId === supplier.supplierId
+          ? {
+            ...row,
+            loanStatus: supplier.loanStatus,
+            Remarks: supplier.Remarks,
+            verifiedBy: "You",
+          }
+          : row
+      )
+    );
 
+    AlertHandler("Supplier status updated successfully", "success");
+    closeSlider();
+  };
+
+  /* ================= SLIDER HANDLERS ================= */
+  const showFormHandler = (item, action) => () => {
+    if (action === "Verify") {
+      setSuppliers((prev) =>
+        prev.map((row) =>
+          row.supplierId === item.supplierId
+            ? { ...row, loanStatus: "APPROVED", verifiedBy: "You" }
+            : row
+        )
+      );
+      AlertHandler(`${item.applicationNo} verified successfully`, "success");
+      return;
+    }
+
+    setSlider({
+      open: true,
+      action,
+      item,
+    });
+  };
+
+  const closeSlider = () => {
+    setSlider({
+      open: false,
+      action: null,
+      item: null,
+    });
+  };
+
+  /* ================= FILTER ================= */
   const template = {
     fields: [
+      { title: "Application No", type: "text", name: "applicationNo" },
+      { title: "Supplier Name", type: "text", name: "groupName" },
       {
-        title: "Supplier Name",
-        type: "text",
-        name: "supplierName",
-        contains: "text",
-        inpprops: {
-          
-        },
-      },{
-        title: "State",
+        title: "Country",
         type: "select",
-        name: "stateId",
-        contains: "select",
-        options : states,
-       inpprops:{}
-      },{
-        title: "Supplier Category",
-        type: "select",
-        name: "category",
-        contains: "Select",
+        name: "countryName",
         options: [
-          { value: "Select", label: "Select" },
           { value: "Domestic", label: "Domestic" },
           { value: "Export", label: "Export" },
+        ],
+      },
+      {
+        title: "Status",
+        type: "select",
+        name: "loanStatus",
+        options: [
+          { value: "PENDING", label: "PENDING" },
+          { value: "APPROVED", label: "APPROVED" },
+          { value: "REJECTED", label: "REJECTED" },
         ],
       },
     ],
   };
 
+  const handleFilterChange = (e) => {
+    const { name, value } = e.target;
+    setFilters((prev) => ({ ...prev, [name]: value }));
+  };
 
-  const  saveFuntion = async (supplier)=>{
-    const newSupplier = await post(api+'/supplier/create', supplier)
-    if (response.ok) {
-      if(supplier.supplierId){
-        setSuppliers(suppliers.map((cust) => cust.supplierId === supplier.supplierId ? supplier : cust))
-        dispatch(modalActions.hideModalHandler())
-        AlertHandler("Supplier Details Updated Successfully","success")
-      }else{
-        setSuppliers([...suppliers, newSupplier])
-        dispatch(modalActions.hideModalHandler())
-        AlertHandler("Supplier Created Succesfully","success")
-      }
-    }else{
-      dispatch(modalActions.hideModalHandler())
-      AlertHandler("Supplier Details Failed To Save","danger")
-    }
-  }
-
-  const AlertHandler=(alertContent,alertType)=>{
-    dispatch(
-     alertActions.showAlertHandler({
-      showAlert : !showAlert, 
-      alertMessage : alertContent,
-      alertVariant : alertType
-    }
-     )
-    );
-  }
-
-
-const onCheckBoxEvent = (item, target) => {
-  if (target) {
-      setSelectedChecks(selectedChecks + 1);
-      setExcelItems((prevState) => [...prevState, item]);
-      console.log(excelItems);
-  } else {
-    setSelectedChecks(selectedChecks + 1);
-    setExcelItems(
-      excelItems.filter(function (obj) {
-        return obj.supplierId !== item.supplierId;
+  const handleApplyFilter = () => {
+    const filtered = staticSuppliers.filter((row) =>
+      Object.entries(filters).every(([key, value]) => {
+        if (!value) return true;
+        return row[key]?.toString().toLowerCase().includes(value.toLowerCase());
       })
     );
-   
-  }
-};
-
-
-  const showFormHandler = (item, action) => () => {
-    console.log(action);
-    if (action === "edit") {
-      dispatch(
-        modalActions.showModalHandler({
-          selectedData: { ...item },
-          selectedForm: (
-            <SupplierForm
-              onCancel={()=>dispatch(modalActions.hideModalHandler())}
-              selectedItem={selectedData}
-              suppliersave = {saveFuntion}
-              states = {states}
-              country = {country}
-            />
-          ),
-          showModal: true,
-        })
-      );
-    } else if (action === "supplierForm") {
-      dispatch(
-        modalActions.showModalHandler({
-          selectedData: { ...item },
-          selectedForm: (
-            <SupplierForm
-              onCancel={()=>dispatch(modalActions.hideModalHandler())}
-              selectedItem={{...item}}
-              suppliersave = {saveFuntion}
-              states = {states}
-              country = {country}
-            />
-          ),
-          showModal: true,
-        })
-      );
-    }
+    setSuppliers(filtered);
   };
 
-
-  function onSubmit(values) {
-    values.random = Math.random();
-    console.log(values);
-    searchDetails(values);
-  }
-
-  const searchDetails = async (values) => {
-   if(values.clicked=="Search"){
-    //  procMaps
-    const orderapi =  "/supplier/searchSuppliers";
-    console.log(orderapi);
-    const returnObject = await post(api + orderapi, values);
-    console.log(returnObject);
-    if(returnObject.length>0){
-      setSuppliers(returnObject);
-    }else{
-      setSuppliers([])
-    }  }else if(values.clicked=="excel"){
-      const orderapi = selectedChecks>=1 ? `/supplier/selectedEexcelReport`:`/supplier/excelReport`;
-   //   console.log(orderapi)
-      const returnObject = await post(api + orderapi,selectedChecks>=1 ? excelItems :values);
-      if (returnObject) {
-      
-     
-        const blob = await response.blob();
-        const now = new Date();
-        const formattedDate = `${String(now.getDate()).padStart(2, '0')}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getFullYear()).slice(-2)}_${String(now.getHours()).padStart(2, '0')}-${String(now.getMinutes()).padStart(2, '0')}-${String(now.getSeconds()).padStart(2, '0')}`;
-  
-        // Generate the file name with the date
-        const fileName = `Supplier${formattedDate}.xlsx`;
-        console.log("genereatedfile",fileName)
-         saveAs(blob, fileName)
-      }
-    }
+  const handleResetFilters = () => {
+    setFilters({});
+    setSuppliers(staticSuppliers);
   };
 
-  
+  /* ================= RENDER ================= */
   return (
-    <div className={classes.container}>
-      <SearchCard
-        title="Supplier Search"
-        buttonName="New Supplier"
-        onHeaderClick={showFormHandler({}, "supplierForm",[0,10,2])}
-        bottonShow={showModal}
+    <div
+      className={classes.container}
+      style={{ position: "relative", overflow: "hidden", height: "100vh" }}
+    >
+      {/* ================= TABLE ================= */}
+      <motion.div
+        animate={{
+          opacity: slider.open ? 0 : 1,
+          scale: slider.open ? 0.98 : 1,
+          pointerEvents: slider.open ? "none" : "auto",
+        }}
+        transition={{ duration: 0.25, ease: "easeInOut" }}
+        style={{
+          
+          height: "100%",
+          width: "98%",        // ? minimized width
+          margin: "25px auto",    // ? centered
+        }}
       >
-        <CreateForm
-          template={template}
-          rowwise={rowWiseFields}
-          validate={validate}
-          onSubmit={onSubmit}
-          onCancel={props.onCancel}
-          buttonName=""
-          btButtons={
-            <Row className="">
-              <Col md={3}></Col>
-            
-              < Col className="d-flex justify-content-end">
-              <Button type="submit" name="Search" variant="primary" className={classes.btn}>
-                Search
-              </Button>
-              <Button  type="submit" name="excel" variant="secondary" className={classes.btn}>
-                Export Excel
-              </Button>
-              <Button variant="danger" className={classes.btn}>
-                Cancel
-              </Button>
-              </Col>
-            </Row>
-          }
-        ></CreateForm>
-      </SearchCard>
-      <SimpleCard md={12}>
-        <Table
-          cols={SupplierTable(showFormHandler, actions)}
+
+        <NewTable
+          title="Approve Internal Memo"
+          cols={SupplierTable(showFormHandler)}
           data={suppliers}
-          rows={10}
-          includeCheck = {1}
-          checkBoxEvent={onCheckBoxEvent}
           striped
+          rows={10}
+          template={template}
+          filters={filters}
+          setFilters={setFilters}
+          handleFilterChange={handleFilterChange}
+          handleApplyFilter={handleApplyFilter}
+          handleResetFilters={handleResetFilters}
         />
-      </SimpleCard>
+      </motion.div>
+
+      {/* ================= SLIDER ================= */}
+      <motion.div
+        initial={{ x: "100%" }}
+        animate={{ x: slider.open ? 0 : "100%" }}
+        transition={{ duration: 0.35, ease: "easeInOut" }}
+        style={{
+          position: "absolute",
+          top: '15px',
+          right: '10px',
+          width: "98%",        // ? reduced popup width
+          height: "100%",
+          background: "#fff",
+          boxShadow: "-6px 0 16px rgba(0,0,0,0.15)",
+          zIndex: 1000,
+          overflowY: "auto",
+        }}
+      >
+
+
+        {slider.open && slider.action === "STATUS_EDIT" && (
+          <SupplierForm
+            selectedItem={slider.item}
+            suppliersave={saveSupplier}
+            onCancel={closeSlider}
+          />
+        )}
+
+        {slider.open &&
+          (slider.action === "edit" || slider.action === "EDIT") && (
+            <SupplierDetails item={slider.item} onClose={closeSlider} />
+          )}
+      </motion.div>
     </div>
   );
 }
 
 export default SupplierSearch;
-
-
-function validate(watchValues, errorMethods) {
-  let { errors, setError, clearErrors } = errorMethods;
-
-  // Firstname validation
-  if (watchValues["firstname"] === "Admin") {
-    if (!errors["firstname"]) {
-      setError("firstname", {
-        type: "manual",
-        message: "You cannot use this first name",
-      });
-    }
-  } else {
-    if (errors["firstname"] && errors["firstname"]["type"] === "manual") {
-      clearErrors("firstname");
-    }
-  }
-}

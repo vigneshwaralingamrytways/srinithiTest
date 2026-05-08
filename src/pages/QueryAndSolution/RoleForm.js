@@ -127,7 +127,7 @@ function RoleForm(props) {
     const template = {
         fields: [
             {
-                title: 'Role Name',
+                title: 'User Name',
                 type: 'select',
                 name: 'roleId',
                 contains: 'Select',

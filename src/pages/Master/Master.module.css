@@ -1,7 +1,53 @@
 .container {
     width: 100%;
     padding-right: 0em;
-    margin: 0em 0em 1em 0em;
+    margin: 1em 0em 1em 0em;
     padding: 0em 0em 1em 0em;
     display: inline-block;
   }
+  .contentArea {
+  padding: 16px;
+  height: calc(100vh - 60px);
+}
+
+.sliderWrapper {
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.sliderTrack {
+  display: flex;
+  width: 190%; /* 2 panels */
+  height: 100%;
+  transition: transform 0.4s ease-in-out;
+}
+
+.sliderPanel {
+  width: 50%; /* each panel 50% of slider track */
+  flex-shrink: 0;
+  overflow-y: auto;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Make table fully expand in slider panel */
+.fullWidthPanel .NewTable_root,
+.fullWidthPanel table {
+  width: 90% !important;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.sliderPanel table th,
+.sliderPanel table td {
+  width: auto !important;
+  box-sizing: border-box;
+}
+
+.slideLeft {
+  transform: translateX(-50%);
+}

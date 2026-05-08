@@ -1,200 +1,178 @@
-import React, { useState, useEffect,useCallback } from 'react';
+import React, { useState } from "react";
 import {
-  SearchCard,SimpleCard,CreateForm,ApprovalForm,Table,alertActions,modalActions,useSelector,useDispatch,api,downloadLink,useFetch,Provider,classes,Row, Button, NavCreateForm
-  } from '../../../Components/CommonImports/CommonImports'
+  alertActions,
+  classes,
+  useSelector,
+  useDispatch,
+  NewTable
+} from "../../../Components/CommonImports/CommonImports";
+import { motion, AnimatePresence } from "framer-motion";
+import DispathEntryTable from "./Table/DispathEntryTable";
+import MCQtyPopup from "./Popup/MCQtyPopup";
+import AnotherPopup from "./AnotherPopup";
+import InternalDocument from "./InternalDocument";
+import { moduleActions } from "../../../store/module-slice";
 
-import DispathEntryTable from './Table/DispathEntryTable';
-import MCQtyPopup from './Popup/MCQtyPopup';
-
-
-
-const rowWiseFields = 4;
 
 function DispathEntry(props) {
-  const { orderItems,  selectedPODate, handleEdit, selectedUnit, quality, range, selectedCategory  } = props;
-  const [selectedItems, setSelectedItems] = useState([]);
-  const [selectedChecks, setSelectedChecks] = useState(0);
-    const [data, setData] = useState([
-      {
-        "unit": "PM 1",
-          
-        "dealername": "SUN TRADERS",
-        "ordernumber": "DS001",
-        "product": "ABC ",
-        "gsm":"3734",
-        "sizea":"4685",
-        "sizeb":"398",
-        "orderqty":"27",
-        "machineqty":"28",
-        "mcqty":"0",
-      },
-    { 
-      "unit": "PM 2",
-      "dealername": "SUN TRADERS",
-      "ordernumber": "DJ0899",
-      "product": "ABC ",
-      "gsm":"6334",
-      "sizea":"9235",
-      "sizeb":"998",
-      "orderqty":"27",
-      "machineqty":"28",
-      "mcqty":"10",
-      },
-      {  
-        "unit": "PM 2",
-       "dealername":"SUN TRADERS",
-      "ordernumber": "DJ0899",
-      "product": "ABC ",
-      "gsm":"6334",
-      "sizea":"9235",
-      "sizeb":"998",
-      "orderqty":"27",
-      "machineqty":"28",
-      "mcqty":"12",
-     
-      }
-    ]
-    );
+  const dispatch = useDispatch();
 
-  const { get, post, response, loading, error } = useFetch({ data: [] });
-    const [showAlert, alertMessage, alertVariant] = useSelector((state) => [
+  const [data, setData] = useState([
+    { id: 1, storeName: "Internal Staff", storeType: "For employee related approval", storeStatus: "Active" },
+    { id: 2, storeName: "External Vendor", storeType: "Vendor approval process", storeStatus: "Inactive" },
+    { id: 3, storeName: "Supplier Request", storeType: "Supplier onboarding", storeStatus: "Pending" },
+  ]);
+
+  const [showAlert, alertMessage, alertVariant] = useSelector((state) => [
     state.alertProps.showAlert,
     state.alertProps.alertMessage,
     state.alertProps.alertVariant,
   ]);
 
-  const [showModal, selectedForm, selectedData,modalWidth,modalLeft] = useSelector((state) => [
-    state.modalProps.showModal,
-    state.modalProps.selectedForm,
-    state.modalProps.selectedData,
-    state.modalProps.modalWidth,
-    state.modalProps.modalLeft,
-  ]);
-
-  const dispatch = useDispatch();
-  const AlertHandler = (alertContent, alertType) => {
+  const AlertHandler = (msg, type) => {
     dispatch(
       alertActions.showAlertHandler({
         showAlert: !showAlert,
-        alertMessage: alertContent,
-        alertVariant: alertType,
+        alertMessage: msg,
+        alertVariant: type,
       })
     );
   };
-  
-  const template = {
-  
-    fields: [
-       
-        {
-            title: "Unit",
-            type: "select",
-            name: "unit",
-            contains: "select",
-          options:[
-            {value: "",label:"select"},
-                {value:"PM 1",label:"PM 1"},
-                {value:"PM 2",label:"PM 2"},
-                {value:"PM 3",label:"PM 3"},
-                {value:"PM 4",label:"PM 4"},
-                {value:"PM 5",label:"PM 5"},
-          ] 
-          },
-          {
-            title: "Order Number",
-            type: "text",
-            name: "ordernumber",
-            contains: "text",
-            inpprops: {},
-        },
 
- 
-    ],
-  };
+  // Slide-in states
+  const [showTable, setShowTable] = useState(true);
+  const [activePopup, setActivePopup] = useState(null);
 
-  const actions = ["Add","edit","approval"];
-  const showFormHandler = (rowData, action) => () => {
-    console.log(action);
-    if (action == "Add") {
-      dispatch(
-        modalActions.showModalHandler({
-        selectedData: {...rowData},
-     
-          selectedForm: (
-            <MCQtyPopup
-              onCancel={() => dispatch(modalActions.hideModalHandler())}
-              selectedItems={{...rowData}}
-            handleEdit={handleEdit}
-            />
-          ),
-          showModal: true,
-        })
+  const actions = ["Add", "edit", "approval", "internal"];
+
+  // ================================
+  // SHOW POPUP HANDLER WITH SLIDE
+  // ================================
+  const showFormHandler = (rowData = {}, action) => () => {
+    dispatch(moduleActions.setPopupOpen(true));
+
+    setShowTable(false); // hide table when popup opens
+
+    let popupComponent = null;
+
+    if (action === "Add" || action === "edit") {
+      popupComponent = (
+        <MCQtyPopup
+          data={rowData}
+          action={action}
+          onSave={saveFunction}
+          onCancel={() => {
+            setShowTable(true);
+            setActivePopup(null);
+            dispatch(moduleActions.setPopupOpen(false));
+
+          }}
+        />
       );
-    }   
-    // if (action == "edit") {
-    //   dispatch(
-    //     modalActions.showModalHandler({
-    //       selectedData: {...rowData},
-    
-    //       selectedForm: (
-    //         <MAentry
-    //           onCancel={() => dispatch(modalActions.hideModalHandler())}
-    //           selectedItems={[...selectedItems]}
-    //         />
-    //       ),
-    //       showModal: true,
-    //     })
-    //   );
-    // }
-    // if (action == "approval") {
-    //   dispatch(
-    //     modalActions.showModalHandler({
-    //      selectedData: { ...rowData },
-      
-    //       selectedForm: (
-    //         <ApprovalForm
-    //           onCancel={() => dispatch(modalActions.hideModalHandler())}
-    //           selectedItems={[...selectedItems]}
-    //         />
-    //       ),
-    //       showModal: true,
-    //     })
-    //   );
-    // }  
+    } else if (action === "approval") {
+      popupComponent = (
+        <AnotherPopup
+          data={rowData}
+          action={action}
+          onSave={saveFunction}
+          onCancel={() => {
+            setShowTable(true);
+            setActivePopup(null);
+            dispatch(moduleActions.setPopupOpen(false));
+
+          }}
+        />
+      );
+    } else if (action === "internal") {
+      popupComponent = (
+        <InternalDocument
+          data={rowData}
+          action={action}
+          onSave={saveFunction}
+          onCancel={() => {
+            setShowTable(true);
+            setActivePopup(null);
+            dispatch(moduleActions.setPopupOpen(false));
+
+          }}
+        />
+      );
+    }
+
+    setActivePopup(popupComponent); // activate popup
   };
 
-  
-  function validate(watchValues, errorMethods) {
-    let { errors, setError, clearErrors } = errorMethods;
-  }
+  const saveFunction = (values) => {
+    if (values.id) {
+      setData((prev) => prev.map((item) => (item.id === values.id ? values : item)));
+      AlertHandler("Updated successfully!", "success");
+    } else {
+      const newRow = { ...values, id: Math.floor(Math.random() * 100000) };
+      setData((prev) => [...prev, newRow]);
+      AlertHandler("Created successfully!", "success");
+    }
+    setShowTable(true);
+    setActivePopup(null);
+    dispatch(moduleActions.setPopupOpen(false));
 
-  function onSubmit(values) {
-    console.log(values);   
-  }
- 
+  };
+
   return (
-    <div className={classes.container}>
-   
-     <SearchCard
-      title="FG Stock Entry"
-      buttonName=""
-    
-      bottonShow={true}
-      >
-        <CreateForm
-          template={template}
-          rowwise={rowWiseFields}
-          validate={validate}
-          onSubmit={onSubmit}
-          onCancel={props.onCancel}
-          buttonName="Get Info" /> </SearchCard>
+    <div className={classes.container} style={{ position: "relative", minHeight: "100vh" }}>
+      
+      {/* Table */}
+      <AnimatePresence>
+        {showTable && (
+          <motion.div
+            key="table"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            style={{
+              margin:'25px auto',
+              width:'96%'
+            }}
+          >
+            <NewTable
+              title="Manage CheckList To LoanType"
+              cols={DispathEntryTable(showFormHandler, actions)}
+              data={data}
+              striped
+              rows={25}
+              showPlusCircle={true}
+              handleAddClick={showFormHandler({}, "Add")}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-   <SimpleCard md={12}>
-     <Table cols={DispathEntryTable(showFormHandler, actions)} 
-          data={data} 
-           striped
-          rows={10} />
-  </SimpleCard> 
+      {/* Slide-in popup */}
+      <AnimatePresence>
+        {activePopup && (
+          <motion.div
+            key="popup"
+            initial={{ x: "100%", opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={{ x: "100%", opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            style={{
+              position: "absolute",
+              top: '12px',
+              left: 0,
+              width: "100%",
+              minHeight: "100%",
+              background: "white",
+              zIndex: 1000,
+              padding: "20px",
+              boxSizing: "border-box",
+            }}
+          >
+            {activePopup}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
     </div>
   );
 }

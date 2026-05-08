@@ -1,193 +1,220 @@
-import React, { useState, useEffect,useCallback } from 'react';
+import React, { useState } from 'react';
 import {
-  SearchCard,SimpleCard,CreateForm,ApprovalForm,Table,alertActions,modalActions,useSelector,useDispatch,api,downloadLink,useFetch,Provider,classes,Row, Button, NavCreateForm
-  } from '../../../Components/CommonImports/CommonImports'
-import ProductionEntryTable from './Table/ProductionEntryTable';
-import MCQty from './Popup/MCQty';
+  NewTable,
+  alertActions,
+  useSelector,
+  useDispatch,
+  classes
+} from '../../../Components/CommonImports/CommonImports';
+import { motion, AnimatePresence } from 'framer-motion';
+import useProductionEntryColumns from './Table/ProductionEntryTable';
+import EditMemo from './EditMemo';
+import { moduleActions } from '../../../store/module-slice';
 
+/* ===== SLIDE CONFIG ===== */
+const slideProps = {
+  initial: { x: '100%', opacity: 0 },
+  animate: { x: 0, opacity: 1 },
+  exit: { x: '100%', opacity: 0 },
+  transition: { duration: 0.35, ease: 'easeInOut' }
+};
 
+const STATIC_DATA = [
+  {
+    date: "2025-12-01 / 2025-12-31",
+    applicationNo: "APP001",
+    groupName: "ABC Manufacturing Pvt Ltd",
+    countryName: "Individual",
+    limit: "5,00,000",
+    disperse: "4,50,000",
+    loanStatus: "PENDING",
+    verifiedBy: "Credit Officer",
+    remarks: "Initial review completed",
+    AppNo: "APP001",
+    regionName: "North India"
+  },
+  {
+    date: "2025-11-15 / 2025-12-15",
+    applicationNo: "APP002",
+    groupName: "XYZ Auto Components",
+    countryName: "Firm",
+    limit: "12,50,000",
+    disperse: "10,00,000",
+    loanStatus: "APPROVED",
+    verifiedBy: "Rajesh Kumar",
+    remarks: "Documents verified, limit sanctioned",
+    AppNo: "APP002",
+    regionName: "South India"
+  },
+  {
+    date: "2025-12-10 / 2026-01-10",
+    applicationNo: "APP003",
+    groupName: "PQR Engineering Ltd",
+    countryName: "Company",
+    limit: "75,000",
+    disperse: "0",
+    loanStatus: "REJECTED",
+    verifiedBy: "Suresh Patel",
+    remarks: "Insufficient collateral",
+    AppNo: "APP003",
+    regionName: "North America"
+  }
+];
 
-const rowWiseFields = 3;
-
-function ProductionEntry(props) {
-  const { orderItems,  selectedPODate, handleEdit, selectedUnit, quality, range, selectedCategory  } = props;
-  const [selectedItems, setSelectedItems] = useState([]);
-  const [selectedChecks, setSelectedChecks] = useState(0);
-    const [data, setData] = useState([
-      {
-        "unit": "PM 1",
-      "madate": "19/10/2023",
-      "manumber": "20240419",
-      "ordernumber": "DS001",
-      "product": "ABC ",
-      "gsn":"3734",
-      "sizea":"4685",
-      "sizeb":"398",
-      "mcqty":"0",
-      },
-    {  
-      "unit": "PM 2",
-      "madate": "20/08/2023",
-      "manumber": "203870419",
-      "ordernumber": "DJ0899",
-      "product": "ABC ",
-      "gsn":"6334",
-      "sizea":"9235",
-      "sizeb":"998",
-      "mcqty":"10",
-      },
-      {  
-        "unit": "PM 2",
-      "madate": "20/08/2023",
-      "manumber": "203870419",
-      "ordernumber": "DJ0899",
-      "product": "ABC ",
-      "gsn":"6334",
-      "sizea":"9235",
-      "sizeb":"998",
-      "mcqty":"20", 
-      },
-      {
-        "unit": "PM 1",
-      "madate": "19/10/2023",
-      "manumber": "20240419",
-      "ordernumber": "DS001",
-      "product": "ABC ",
-      "gsn":"3734",
-      "sizea":"4685",
-      "sizeb":"398",
-      "mcqty":"15",
-      },
-    ]
-    );
-
-  const { get, post, response, loading, error } = useFetch({ data: [] });
-    const [showAlert, alertMessage, alertVariant] = useSelector((state) => [
-    state.alertProps.showAlert,
-    state.alertProps.alertMessage,
-    state.alertProps.alertVariant,
-  ]);
-
-  const [showModal, selectedForm, selectedData,modalWidth,modalLeft] = useSelector((state) => [
-    state.modalProps.showModal,
-    state.modalProps.selectedForm,
-    state.modalProps.selectedData,
-    state.modalProps.modalWidth,
-    state.modalProps.modalLeft,
-  ]);
-
+function ProductionEntrySearch() {
   const dispatch = useDispatch();
-  const AlertHandler = (alertContent, alertType) => {
+  const showAlert = useSelector((state) => state.alertProps.showAlert);
+
+  /* ===== STATE ===== */
+  const [data, setData] = useState(STATIC_DATA);
+  const [filters, setFilters] = useState({});
+  const [anchorEl, setAnchorEl] = useState(null);
+
+  const [activeItem, setActiveItem] = useState(null);
+  const [activePopup, setActivePopup] = useState(null); // "edit" | null
+
+  /* ===== ALERT ===== */
+  const AlertHandler = (msg, type) => {
     dispatch(
       alertActions.showAlertHandler({
         showAlert: !showAlert,
-        alertMessage: alertContent,
-        alertVariant: alertType,
+        alertMessage: msg,
+        alertVariant: type,
       })
     );
   };
-  
+
+  /* ===== ACTION HANDLER ===== */
+  const showFormHandler = (item, action, unitVal) => {
+  if (action === 'edit') {
+    setActiveItem({ ...item, unitVal });
+    setActivePopup('edit');
+
+    // HIDE navbar
+    dispatch(moduleActions.setPopupOpen(true));
+  }
+};
+
+
+  const closeSlider = () => {
+  setActivePopup(null);
+  setActiveItem(null);
+
+  // SHOW navbar
+  dispatch(moduleActions.setPopupOpen(false));
+};
+
+
+  /* ===== FILTER TEMPLATE ===== */
   const template = {
-  
     fields: [
-       
-        {
-            title: "Unit",
-            type: "select",
-            name: "unit",
-            contains: "select",
-          options:[
-            {value: "",label:"select"},
-                {value:"PM 1",label:"PM 1"},
-                {value:"PM 2",label:"PM 2"},
-                {value:"PM 3",label:"PM 3"},
-                {value:"PM 4",label:"PM 4"},
-                {value:"PM 5",label:"PM 5"},
-          ] 
-          },
-          {
-            title: "MA Number",
-            type: "text",
-            name: "manumber",
-            contains: "text",
-            inpprops: {},
-        },
-
- 
-    ],
+      { title: "Loan No", type: "text", name: "applicationNo" },
+      { title: "Customer Name", type: "text", name: "groupName" },
+      {
+        title: "Loan Type",
+        type: "select",
+        name: "countryName",
+        options: [
+          { value: "Individual", label: "Individual" },
+          { value: "Firm", label: "Firm" },
+          { value: "Company", label: "Company" }
+        ]
+      }
+    ]
   };
 
-  const actions = ["Add","edit","approval"];
-  const showFormHandler = (rowData, action) => () => {
-    console.log(action);
-    if (action == "Add") {
-      dispatch(
-        modalActions.showModalHandler({
-        selectedData: {...rowData},
-     
-          selectedForm: (
-            <MCQty
-              onCancel={() => dispatch(modalActions.hideModalHandler())}
-              selectedItems={{...rowData}}
-            handleEdit={handleEdit}
-            />
-          ),
-          showModal: true,
-        })
-      );
-    }   
-    if (action == "edit") {
-      dispatch(
-        modalActions.showModalHandler({
-          selectedData: {...rowData},
-    
-          selectedForm: (
-            <MCQty
-              onCancel={() => dispatch(modalActions.hideModalHandler())}
-              selectedItems={[...selectedItems]}
-            />
-          ),
-          showModal: true,
-        })
-      );
-    }
-    
+  const handleFilterClick = (event) => setAnchorEl(event.currentTarget);
+  const handleClose = () => setAnchorEl(null);
+
+  const handleFilterChange = (e) => {
+    const { name, value } = e.target;
+    setFilters((prev) => ({ ...prev, [name]: value }));
   };
 
-  
-  function validate(watchValues, errorMethods) {
-    let { errors, setError, clearErrors } = errorMethods;
-  }
+  const handleApplyFilter = () => {
+    const filteredData = STATIC_DATA.filter((row) =>
+      Object.entries(filters).every(([key, value]) => {
+        if (!value) return true;
+        return row[key]?.toString().toLowerCase().includes(value.toLowerCase());
+      })
+    );
+    setData(filteredData);
+    handleClose();
+  };
 
-  function onSubmit(values) {
-    console.log(values);   
-  }
- 
+  const handleResetFilters = () => {
+    setFilters({});
+    setData([...STATIC_DATA]);
+    handleClose();
+  };
+  const cols = useProductionEntryColumns({ showFormHandler });
   return (
     <div className={classes.container}>
-   
-     <SearchCard
-      title="Production Entry"
-      buttonName=""
-    
-      bottonShow={true}
-      >
-        <CreateForm
-          template={template}
-          rowwise={rowWiseFields}
-          validate={validate}
-          onSubmit={onSubmit}
-          onCancel={props.onCancel}
-          buttonName="Get Info" /> </SearchCard>
+      <AnimatePresence mode="wait">
 
-   <SimpleCard md={12}>
-     <Table cols={ProductionEntryTable(showFormHandler, actions)} 
-          data={data} 
-           striped
-          rows={10} />
-  </SimpleCard> 
+        {/* ===== TABLE VIEW ===== */}
+        {!activePopup && (
+          <motion.div
+            key="table"
+            initial={{ x: 0, opacity: 1 }}
+            exit={{ x: '-100%', opacity: 0 }}
+            transition={{ duration: 0.35 }}
+            style={{
+              margin:'25px auto',
+              height: '100vh',
+              width: '96%',
+            }}
+          >
+            <NewTable
+              cols={cols}
+              data={data}
+              striped
+              rows={25}
+              title="Modify Loan Terms"
+              template={template}
+              filters={filters}
+              setFilters={setFilters}
+              handleFilterChange={handleFilterChange}
+              handleApplyFilter={handleApplyFilter}
+              handleResetFilters={handleResetFilters}
+              anchorEl={anchorEl}
+              handleFilterClick={handleFilterClick}
+              handleClose={handleClose}
+              filterColor={Object.values(filters).some(f => f) ? "red" : "green"}
+            />
+          </motion.div>
+        )}
+
+        {/* ===== SLIDER VIEW ===== */}
+        {activePopup === 'edit' && activeItem && (
+          <motion.div
+            key="popup"
+            {...slideProps}
+            style={{
+              position: 'fixed',
+              top: '25px',
+              right: '85px',
+              height: '100vh',
+              width: '70%',          // ?? control popup width here
+              maxWidth: '1020px',     // ?? optional safety limit
+              background: '#fff',
+              zIndex: 1200,
+              boxShadow: '-6px 0 18px rgba(0,0,0,0.15)',
+              overflowY: 'auto'
+            }}
+          >
+            <EditMemo
+              onCancel={closeSlider}
+              selectedItem={activeItem}
+              region={activeItem.regionName}
+              unit={activeItem.unitVal}
+            />
+          </motion.div>
+        )}
+
+      </AnimatePresence>
     </div>
   );
 }
 
-export default ProductionEntry;
+export default ProductionEntrySearch;

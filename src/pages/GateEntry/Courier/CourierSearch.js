@@ -6,7 +6,7 @@ import {
   } from '../../../Components/CommonImports/CommonImports'
 import NewCourier from './Popup/NewCourier';
 import Couriertable from './Table/Couriertable';
-
+import NewTable from "../../../Components/NewTable/NewTable"
 
 
 
@@ -23,6 +23,7 @@ function CourierSearch(props) {
   const [mode, setMode] = useState ([{ value: "", label: "Select" }]);
 const [units,setUnits] = useState([{ value: "", label: "Select" }])
 const { get, post, cache,response, loading, error } = useFetch({  });
+const [defaultValues, setdefaultValues] = useState(null);
 
  
   const  customerSave = (entry)=>{
@@ -203,12 +204,37 @@ const { get, post, cache,response, loading, error } = useFetch({  });
   function onSubmit(values) {
     console.log(values);
   }
-  
+  const searchDetails = async (values) => {};
+  const exportExcel = () => {
+    // const isAnyFieldFilled = filterFields?.some(field => {
+    //   console.log("file====>",field,defaultValues)
+    //   const val = defaultValues?.[field];
+    //   return val !== undefined || val !== null || val !== "" || val !== "0" || val !== "Select";
+    // });
+    const isAnyFieldFilled = defaultValues ?  Object.values(defaultValues).some(val => {
+      return (
+        val !== undefined ||
+        val !== null ||
+        val !== "" ||
+        val !== "0" ||
+        val !== "Select"
+      );
+    }) : false;
+
+
+    if (!isAnyFieldFilled) {
+      AlertHandler("Please fill all filter fields before exporting Excel.", "danger");
+      return;
+    }
+
+    // Call your existing searchDetails for excel export
+    searchDetails({ ...defaultValues, clicked: "excel" });
+  };
   
   return (
     <div className={classes.container} >
 
-        <SearchCard
+        {/* <SearchCard
         title="Courier Search"
         buttonName="Courier"
         onHeaderClick={showFormHandler({}, "Add")}
@@ -241,7 +267,33 @@ const { get, post, cache,response, loading, error } = useFetch({  });
           data={couriers} 
           striped
           rows={10} /> 
-      </SimpleCard>
+      </SimpleCard> */}
+
+      <NewTable
+        cols={Couriertable(
+          showFormHandler,
+          actions
+        )}
+        data={couriers}
+        // includeCheck = {1}
+          // checkBoxEvent={onCheckBoxEvent}
+        striped
+        rows={25}
+        title="Courier Search"
+        showPlusCircle={true}
+        // defaultValues={defaultValues}
+        handleAddClick={showFormHandler({}, "Add")}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        buttonName="Search"
+        showExcelIcon={true}
+        handleExcelIcon={exportExcel}
+
+
+      />
     </div>
   );
 }

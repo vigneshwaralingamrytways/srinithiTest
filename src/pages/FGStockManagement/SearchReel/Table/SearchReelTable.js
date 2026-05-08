@@ -6,7 +6,7 @@ import {FaDailymotion} from 'react-icons/fa';
 import { format, differenceInDays } from 'date-fns';
 
 
-export const SearchReelTable = (showFormHandler,actions,active,roleId) => {
+export const SearchReelTable = (showFormHandler,actions,active,activityId) => {
   const getRowStyle = (rowData) => {
     const noOfDays = differenceInDays(new Date(), new Date(rowData.mafDate));
     let backgroundColor = '';
@@ -111,7 +111,7 @@ export const SearchReelTable = (showFormHandler,actions,active,roleId) => {
         const noOfDays = differenceInDays(currentDate, expecDate);
         return <span style={getRowStyle(rowData)}>{noOfDays}</span>;
       },
-    }, ...([1,14].includes(roleId) ? [
+    }, ...([140].includes(activityId) ? [
     {
       title: 'Edit',
       align:'center',

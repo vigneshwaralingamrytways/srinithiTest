@@ -1,0 +1,69 @@
+.container {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+}
+
+/* ===== Table Wrapper ===== */
+.responsiveTable {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr 2fr; /* ?? 2 columns per row */
+  border: 2px solid #dee2e6;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+
+/* ===== Label Cell ===== */
+.labelCell {
+  padding: 12px 16px;
+  border-right: 1px solid #dee2e6;
+  border-bottom: 1px solid #dee2e6;
+  background-color: #f8f9fa;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+}
+
+/* ===== Value Cell ===== */
+.valueCell {
+  padding: 10px 16px;
+  border-bottom: 1px solid #dee2e6;
+  background-color: #f1f3f5;
+  display: flex;
+  align-items: center;
+}
+
+/* ===== Inputs EXACT LOOK ===== */
+.valueCell input {
+  width: 100%;
+  height: 36px;
+  border-radius: 6px;
+  border: 1px solid #ced4da;
+  padding: 6px 10px;
+  font-size: 14px;
+  background: #ffffff;
+}
+
+.valueCell input:disabled {
+  background-color: #e9ecef;
+}
+
+/* ===== Footer ===== */
+.popupFooter {
+  display: flex;
+  justify-content: flex-end;
+  padding: 14px 12px;
+  gap: 12px;
+}
+
+@media (max-width: 950px) {
+  .responsiveTable {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .valueCell {
+    grid-column: span 1 !important;
+  }
+}

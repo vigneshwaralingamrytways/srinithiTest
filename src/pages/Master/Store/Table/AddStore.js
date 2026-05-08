@@ -5,14 +5,14 @@ import {
 
 
 
-const rowWiseFields = 2;
+const rowWiseFields = 3;
 const rowcolumns = [2, 2, 3, 3, 3];
 function AddStore(props) {
 
 
     const { get, post, response, loading, error } = useFetch({ data: [] });
     const [prevWatchValues, setPrevWatchValues] = useState([]);
-    const [defaultValues, setDefaultValues] = useState( props.selectedItem);
+    // const [defaultValues, setDefaultValues] = useState( props.selectedItem);
 
    
 
@@ -41,6 +41,7 @@ function AddStore(props) {
         );
     };
 
+const [defaultValues] = useState(props.selectedItem || {});
 
 
 
@@ -48,35 +49,24 @@ function AddStore(props) {
         fields: [
             {
              
-                title: "Store Name",
+                title: "Checklist Name",
                 type: "text",
-                name: "reelNumber",
+                name: "storeName",
                 contains: "text",
                inpprops:{},
             },   
             {
-                title: 'Unit',
-                type: 'select',
-                name: 'unit',
-                contains: 'Select',
-                options: [
-                    { value: '', label: 'Select' },
-                  { value: 'PM 1', label: 'PM 1' },
-                  { value: 'PM 2', label: 'PM 2' },
-                  
-                ]
-              },{
                 title: 'Type',
                 type: 'select',
                 name: 'storeType',
                 contains: 'Select',
                 options: [
                     { value: '', label: 'Select' },
-                  { value: 'Type 1', label: 'Type 1' },
-                  { value: 'Type 2', label: 'Type 2' },
+                  { value: 'Internal', label: 'Internal' },
+                  
                   
                 ]
-              },...(props.selectedItem.status === "Active" ? [
+              },
               {
                 title: 'Status',
                 type: 'select',
@@ -88,18 +78,10 @@ function AddStore(props) {
                   { value: 'In Active', label: 'In Active' },
                   
                 ]
-              },] : []),
+              },
            
             
-              {
-                title: "Remarks",
-                type: "textarea",
-                name: "storeRemarks",
-                contains: "textarea",
-                inpprops: {
-                 
-                },
-            },{
+             {
         type: "hidden",
         name: "storeId",
         contains: "text",
@@ -140,7 +122,9 @@ function AddStore(props) {
     return (
         <div className={classes.container}>
             <Popupcard
-                title="Add Store"
+                title="Add Internal Doc"
+                showBack onBack={props.onClose}
+
 
             >
                 <CreateForm
@@ -151,7 +135,7 @@ function AddStore(props) {
                     validate={validate}
                     onSubmit={onSubmit}
                     onCancel={props.onCancel}
-                    defaultValues={props.selectedItem}
+                    defaultValues={defaultValues}
                     buttonName="Save"
 
                 ></CreateForm>

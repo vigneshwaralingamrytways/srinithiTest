@@ -1,61 +1,25 @@
-import React from 'react';
-import * as BsIcons from 'react-icons/bs'
-import * as FaIcons from 'react-icons/fa'
-import {AiOutlinePullRequest,AiOutlineReconciliation} from 'react-icons/ai'
+import React from "react";
+import * as FaIcons from "react-icons/fa";
 
-// This is the table constant/settings which needed to render table elements
-
-export const MaterialsMasterTable = (showFormHandler,actions) => {
+const MaterialMasterTable = (showFormHandler) => {
   return [
+    { title: "Loan No", align: "left", render: (row) => <span>{row.applicationNo}</span> },
+    { title: "Customer Name", align: "left", render: (row) => <span>{row.groupName}</span> },
+    { title: "Loan Type", align: "left", render: (row) => <span>{row.countryName || ""}</span> },
+    { title: "Sanc Amount", align: "left", render: (row) => <span>{row.limit}</span> },
+    { title: "Paid", align: "left", render: (row) => <span>{row.disperse}</span> },
+    { title: "Start / End Date", align: "left", render: (row) => <span>{row.date}</span> },
     {
-      title: 'Material Name',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.materialName}</span>;
-      
-      },
-    }, {
-      title: 'Material Code',
-      align:'center',
-      render: rowData => {
-        return <span>{rowData.materialCode}</span>;
-      },
-    }, {
-      title: 'Material category',
-      align:'center',
-      render: rowData => {
-        return <span>{rowData.categoryDetails?.categoryName}</span>;
-      },
+      title: "Action",
+      align: "center",
+      render: (rowData) => (
+        <FaIcons.FaUpload
+          style={{ cursor: "pointer" }}
+          onClick={() => showFormHandler(rowData, "Upload")()}
+        />
+      ),
     },
-   /*  {
-      title: 'Internal Part No',
-      align:'center',
-      render: rowData => {
-        return <span>{rowData.internalPartNo}</span>;
-      },
-    }, */
-    {
-      title: 'Uom',
-      align:'center',
-      render: rowData => {
-        return <span>{rowData.uomDetails.uomName}</span>;
-      },
-    },{
-      title: 'Unit Price',
-      align:'right',
-      render: rowData => {
-        return <span>{rowData.lastPurchasePrice}</span>;
-      },
-    },
-      {
-        title: 'Edit',
-        align:'center',
-        render: rowData => {
-          return <FaIcons.FaEdit style={{cursor:"pointer"}} onClick={showFormHandler(rowData,actions[1])}></FaIcons.FaEdit>
-        },
-      }
   ];
 };
 
-
-export default MaterialsMasterTable
+export default MaterialMasterTable;

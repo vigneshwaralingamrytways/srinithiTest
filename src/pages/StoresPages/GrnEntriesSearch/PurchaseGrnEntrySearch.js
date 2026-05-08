@@ -23,6 +23,7 @@ import AddGrn from "../../PurchasePages/PoSearch/GrnEntry/AddGrn";
 import UpdateApproval from "./UpdateApproval";
 import StoreInwardForm from "./StoreInwardForm";
 import EditGrnItem from "./EditGrnItem";
+import NewTable from "../../../Components/NewTable/NewTable";
 
 const rowWiseFields = 4;
 
@@ -311,7 +312,7 @@ const onCheckBoxEvent = (item, target) => {
   return (
     <div className={classes.container}>
      
-      <SearchCard
+      {/* <SearchCard
         title="Add Grn"
         
         onHeaderClick={showFormHandler({}, "add", [0, 1, 2, 3, 4])}
@@ -324,7 +325,7 @@ const onCheckBoxEvent = (item, target) => {
           onSubmit={onSubmit}
           onCancel={props.onCancel}
           buttonName="Search"
-        /*   btButtons={
+          btButtons={
             <Row className="">
               <Col md={3}></Col>
             <Col md={4}>
@@ -356,7 +357,7 @@ const onCheckBoxEvent = (item, target) => {
               </Button>
               </Col>
             </Row>
-          } */
+          } 
         ></CreateForm>
       </SearchCard>
       <SimpleCard md={12}>
@@ -369,7 +370,31 @@ const onCheckBoxEvent = (item, target) => {
        
          
         />}
-      </SimpleCard>
+      </SimpleCard> */}
+
+
+
+      <NewTable
+        cols={PurchaseGnTable(
+          showFormHandler,
+          actions, isQc
+
+        )}
+        data={po}
+
+        striped
+
+        rows={25}
+        title="Add Grn"
+        // showPlusCircle={true}
+        // handleAddClick={showFormHandler({}, "add", [0, 1, 2, 3, 4])}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        buttonName="Search"
+      />
     </div>
   );
 }

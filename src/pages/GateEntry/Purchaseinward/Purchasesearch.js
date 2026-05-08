@@ -1,303 +1,195 @@
-import React, { useState, useEffect, useCallback } from 'react';
+// src/Pages/LocationMaster/LocationMaster.jsx
+import React, { useState } from 'react';
 import {
+  NewTable,
+  classes,
+  useDispatch,
+  modalActions,
+} from '../../../Components/CommonImports/CommonImports';
+import { moduleActions } from "../../../store/module-slice";
+import PurchaseTable from './Table/PurchaseTable';
+import ViewDocument from './ViewDocument';
+import ApprovalFormPopup from './ApprovalFormPopup';
+import InvoiceDetailsPopup from './InvoiceDetailsPopup';
 
-  SearchCard,SimpleCard,CreateForm,Table,alertActions,modalActions,useSelector,useDispatch,api,downloadLink,useFetch,Provider,classes,Row, Button, NavCreateForm, MaterialItemForm
-  } from '../../../Components/CommonImports/CommonImports'
-import NewPurchase from './Popup/NewPurchase';
-import PurchaseTable from './Table/PurchaseTable'
+function ProductkPrizeList(props) {
+  const { selectedItem } = props;
 
+  const [defaultValues] = useState(
+    selectedItem && selectedItem.id ? selectedItem : {}
+  );
 
-const rowWiseFields = 4;
-
-function Purchasesearch (props) {
-
-  
-  const [customer,setCustomer] = useState ([]);
-  const [purchaseGe, setPurchaseGe] = useState ([]);
-  const [type, setType] = useState ([{ value: "", label: "Select" }]);
-  const [mode, setMode] = useState ([{ value: "", label: "Select" }]);
-const [units,setUnits] = useState([{ value: "", label: "Select" }])
-const { get, post, cache,response, loading, error } = useFetch({  });
-  
-
-const saveDetails = async (entry) => {
-  //  procMaps
-  const gateEntryapi = entry.gateEntryid ? "/purchaseGE/update" : "/purchaseGE/create";
-  const returnObject = await post(api + gateEntryapi, entry);
-  if (returnObject) {
-    if (entry.gateEntryid) {
-      setPurchaseGe(
-        purchaseGe.map((purchase) =>
-            purchase.gateEntryid === returnObject.gateEntryid
-            ? returnObject
-            : purchase
-        )
-      );
-      dispatch(modalActions.hideModalHandler());
-      AlertHandler("Gate Entry Saved Successfully", "success");
-    } else if (returnObject.gateEntryid > 0) {
-      setPurchaseGe([returnObject, ...purchaseGe]);
-      dispatch(modalActions.hideModalHandler());
-      AlertHandler("Gate Entry Saved Successfully", "success");
-    }
-  } else {
-    dispatch(modalActions.hideModalHandler());
-    AlertHandler("Failed to Save the Details", "danger");
-  }
-};
-
-  const  customerSave = (entry)=>{
-
-   // setPurchaseGe([...data,entry])
-    AlertHandler("Region Created Succesfully","success")
-  }
-
-  const [showAlert, alertMessage, alertVariant] = useSelector((state) => [
-    state.alertProps.showAlert,
-    state.alertProps.alertMessage,
-    state.alertProps.alertVariant,
-  ]);
-
-  const [showModal, selectedForm, selectedData, modalWidth, modalLeft] = useSelector((state) => [
-    state.modalProps.showModal,
-    state.modalProps.selectedForm,
-    state.modalProps.selectedData,
-    state.modalProps.modalWidth,
-    state.modalProps.modalLeft,
+  const [data, setData] = useState([
+    {
+      id: 1,
+      AppNo: '20230401-00171',
+      clientName: 'Sreshta Premium Developers Private Limited',
+      voucherNo: '20230401-00171',
+      date: '04-04-2023',
+      bankRefNo: 'Bank Ref',
+      received: 133151.0,
+      adjusted: 133151.0,
+      balance: 0.0,
+      tds: 0.0,
+      approvalStatus: 'Verified',
+      approvedBy: 'Magesh',
+    },
+    {
+      id: 2,
+      AppNo: '20230401-00171_TDS',
+      clientName: 'Sreshta Premium Developers Private Limited',
+      voucherNo: '20230401-00171_TDS',
+      date: '04-04-2023',
+      bankRefNo: 'Bank Ref',
+      received: 0.0,
+      adjusted: 14795.0,
+      balance: 0.0,
+      tds: 14795.0,
+      approvalStatus: 'Verified',
+      approvedBy: 'Renuka',
+    },
+    {
+      id: 3,
+      AppNo: '20230401-00172',
+      clientName: 'PRABHU SANKAR',
+      voucherNo: '20230401-00172',
+      date: '06-04-2023',
+      bankRefNo: 'Bank Ref',
+      received: 173803.0,
+      adjusted: 171746.0,
+      balance: 0.0,
+      tds: 0.0,
+      approvalStatus: 'Auto Verified',
+      approvedBy: '',
+    },
   ]);
 
   const dispatch = useDispatch();
-  const AlertHandler = (alertContent, alertType) => {
-    dispatch(
-      alertActions.showAlertHandler({
-        showAlert: !showAlert,
-        alertMessage: alertContent,
-        alertVariant: alertType,
-      })
-    );
-  };
+  const actions = ['approve', 'viewDocuments', 'allocate'];
 
+  // ================= SLIDER STATE =================
+  const [slider, setSlider] = useState({
+    open: false,
+    action: null,
+    item: null,
+  });
 
-  const loadInitialData = useCallback(async () => {
-    // const { ok } = response // BAD, DO NOT DO THIS
-    const initialdata = await post(api + "/purchaseGE/listAll" ,{"id":Math.random(),"loadTime":Date().toLocaleString()});
-    const loadedUnits = await post(api + "/unitmaster/loadOptionsDto",{});
-    const loadedType = await post(api + "/loadCategories/loadOptions",{catName:"Purchase Gate Entry Type"});
-    const loadedMode = await post(api + "/loadCategories/loadOptions",{catName:"Purchase Gate Entry Mode"});
-    console.log(initialdata)
-    if (response.ok){
-      setPurchaseGe(initialdata);  
-      setUnits([...units,...loadedUnits])
-      setMode([...loadedMode])
-      setType([...type,...loadedType])
-      console.log(purchaseGe)
-     
-   }
-    
-        //  console.log(initialCusts)
-  }, [get, response]);
+ const closeSlider = () => {
+  setSlider({ open: false, action: null, item: null });
 
-  useEffect(() => {
-       loadInitialData();
-    
-  }, []);
+  // show mobile navbar
+  dispatch(moduleActions.setPopupOpen(false));
+};
 
-
-  const actions = ["Add","Out","in","item","Edit"];
   const showFormHandler = (item, action) => () => {
-    console.log(action);
-     if (action === "Add") {
-        dispatch(
-          modalActions.showModalHandler({
-            selectedData: { ...item },
-            
-            selectedForm: (
-              <NewPurchase
-                onCancel={()=>dispatch(modalActions.hideModalHandler())}
-                selectedItem={{...item}}
-                saveDetails = {saveDetails}
-                units = {units}
-                mode={mode}
-                type={type}
-              />
-            ),
-            showModal: true,
-          })
-        );
-      }
-      else if (action === "item") {
-        dispatch(
-          modalActions.showModalHandler({
-            selectedData: { ...item },
-          
-            selectedForm: (
-              <MaterialItemForm
-                onCancel={()=>dispatch(modalActions.hideModalHandler())}
-                selectedItem={{...item}}
-                customerSave = {customerSave}
-                entryType={"PurchaseGateEntry"}
-                entryId={item.gateEntryid}
-              />
-            ),
-            showModal: true,
-          })
-        );
-      }
-      else if (action === "Edit") {
-        dispatch(
-          modalActions.showModalHandler({
-            selectedData: { ...item },
-           
-            selectedForm: (
-              <NewPurchase
-                onCancel={()=>dispatch(modalActions.hideModalHandler())}
-                selectedItem={{...item}}
-                saveDetails = {saveDetails}
-                units = {units}
-                mode={mode}
-                type={type}
-              />
-            ),
-            showModal: true,
-          })
-        );
-      }else if(action === "inTime" || action === "outTime" ){
-        updateTimeOnClick(item,action)
-      }
-    };
-    
+  setSlider({ open: true, action, item });
+
+  // hide mobile navbar
+  dispatch(moduleActions.setPopupOpen(true));
+};
+
+  // ================= FILTER STATE =================
+  const [filters, setFilters] = useState({});
+  const [anchorEl, setAnchorEl] = useState(null);
+
   const template = {
     fields: [
+      { title: 'Client Name', type: 'text', name: 'clientName' },
+      { title: 'Voucher No', type: 'text', name: 'voucherNo' },
       {
-        title: "Unit",
-        type: "select",
-        name: "unitId",
-        contains: "select",
-      options:units
+        title: 'Approval Status',
+        type: 'select',
+        name: 'approvalStatus',
+        options: [
+          { value: 'Verified', label: 'Verified' },
+          { value: 'Auto Verified', label: 'Auto Verified' },
+        ],
       },
-      {
-        title: "From Date",
-        type: "date",
-        name: "fromDate",
-        contains: "date",
-        inpprops: {
-         formate:"dd/mm/yy"
-        },
-      },
-      {
-        title: "To Date",
-        type: "date",
-        name: "toDate",
-        contains: "date",
-        inpprops: {
-         formate:"dd/mm/yy"
-        },
-      }
+      { title: 'Approved By', type: 'text', name: 'approvedBy' },
     ],
   };
 
-  const updateTimeOnClick = async (values,action) => {
-    // Capture the current date-time when the button is clicked
-    var differenceInMillis = 0;
-    const currentTime = new Date().toISOString();
-    if(actions === "inTime" && values.inTime!=null && values.inTime!=""){
-      differenceInMillis = currentTime - values.inTime;
-      values.inTime = currentTime;
-    }
-    if(actions === "outTime" && values.outTime!=null && values.outTime!=""){
-      differenceInMillis = currentTime - values.outTime;
-      values.outTime = currentTime;
-    }
-    const differenceInMinutes = differenceInMillis / (1000 * 60);
-  
-    if (differenceInMinutes <= 30) {
-     
-    const returnObject = await post(api + "/purchaseGE/"+action, values);
-    setPurchaseGe(
-      purchaseGe.map((purchase) =>
-          purchase.gateEntryid === returnObject.gateEntryid
-          ? returnObject
-          : purchase
-      )
+  const handleFilterClick = (event) => setAnchorEl(event.currentTarget);
+  const handleClose = () => setAnchorEl(null);
+  const handleFilterChange = (e) => {
+    const { name, value } = e.target;
+    setFilters((prev) => ({ ...prev, [name]: value }));
+  };
+  const handleApplyFilter = () => {
+    const filteredData = data.filter((row) =>
+      Object.entries(filters).every(([key, value]) => {
+        if (!value) return true;
+        return row[key]?.toString().toLowerCase().includes(value.toLowerCase());
+      })
     );
-    }else{
-      AlertHandler("Cant update the time after 30 minutes", "success");
-    }
-  }
-
-  
-
-  const searchTemplate = {
-    heading: "search",
-    fields: [
-    ],
+    setData(filteredData);
+    handleClose();
   };
- 
-  function validate(watchValues, errorMethods) {
-    let { errors, setError, clearErrors } = errorMethods;
-  }
-  const searchDetails = async (values) => {
-    //  procMaps
-    const orderapi =  "/purchaseGE/search";
-    console.log(orderapi);
-    const returnObject = await post(api + orderapi, values);
-    console.log(returnObject);
-    if(returnObject.length>0){
-      setPurchaseGe(returnObject);
-    }else{
-      setPurchaseGe([])
+  const handleResetFilters = () => {
+    setFilters({});
+    setData([...data]); // reset original data
+    handleClose();
+  };
+
+  // ================= SLIDER CONTENT =================
+  const renderSliderContent = () => {
+    switch (slider.action) {
+      case 'approve':
+        return <ApprovalFormPopup selectedItem={slider.item} onCancel={closeSlider} />;
+      case 'viewDocuments':
+        return <ViewDocument selectedItem={slider.item} onCancel={closeSlider} />;
+      case 'allocate':
+        return <InvoiceDetailsPopup selectedItem={slider.item} onCancel={closeSlider} />;
+      default:
+        return null;
     }
   };
 
-  function onSubmit(values) {
-    values.random = Math.random();
-    console.log(values);
-    searchDetails(values);
-  }
-  
-  
+  // Call columns outside JSX (hooks safe)
+  const tableColumns = PurchaseTable(showFormHandler, actions);
+
   return (
-    <div className={classes.container} >
-        <SearchCard
-        title="Purchase Inward Search"
-        buttonName="Purchase"
-        onHeaderClick={showFormHandler({}, "Add")}
-        bottonShow={showModal}
-      >
-        <CreateForm
-          template={template}
-          rowwise={rowWiseFields}
-          validate={validate}
-          onSubmit={onSubmit}
-          onCancel={props.onCancel}
-          buttonName=""
-          btButtons={
-            <Row className="col-12 d-flex justify-content-end">
-              <Button type="submit" name="Search" variant="primary" className={classes.btn}>
-                Search
-              </Button>
-              <Button  type="submit" name="excel" variant="secondary" className={classes.btn}>
-                Downloaded Excel
-              </Button>
-              <Button variant="danger" className={classes.btn}>
-                Cancel
-              </Button>
-            </Row>
-          }
-          /> 
-          </SearchCard>
-
-      <SimpleCard md={12}>
-<Table cols={PurchaseTable(showFormHandler, actions)}
-          data={purchaseGe} 
+    <div className={classes.container} style={{ position: 'relative' }}>
+       {!slider.open && (
+      <div style={{ width: '98%', margin: '25px auto 0 auto' }}> 
+        <NewTable
+          cols={tableColumns}
+          data={data}
           striped
-         
-          rows={10} /> 
-      </SimpleCard>
+          rows={25}
+          title="Allocate Loan For Receipts"
+          template={template}
+          filters={filters}
+          setFilters={setFilters}
+          handleFilterChange={handleFilterChange}
+          handleApplyFilter={handleApplyFilter}
+          handleResetFilters={handleResetFilters}
+          anchorEl={anchorEl}
+          handleFilterClick={handleFilterClick}
+          handleClose={handleClose}
+          filterColor={Object.values(filters).some((f) => f) ? 'red' : 'green'}
+        />
+      </div>
+       )}
+      {/* ================= SLIDER ================= */}
+      <div
+        style={{
+          position: 'fixed',
+          top: '15px',
+          right: slider.open ? '15px' : '-100%',
+          width: '80%',
+          height: '80vh',
+          background: '#fff',
+          boxShadow: '-4px 0 10px rgba(0,0,0,0.15)',
+          transition: 'right 0.35s ease-in-out',
+          zIndex: 1000,
+          overflowY: 'auto',
+        }}
+      >
+        {renderSliderContent()}
+      </div>
     </div>
   );
 }
 
-export default Purchasesearch;
-
-
+export default ProductkPrizeList;

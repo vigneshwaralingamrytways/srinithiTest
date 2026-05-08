@@ -5,6 +5,7 @@ import {
 import NewOfficevehicle from './Popup/NewOfficevehicle';
 import OfficevehicleTable from './Table/OfficevehicleTable';
 import OuttimeForm from './Popup/OuttimeForm';
+import NewTable from "../../../Components/NewTable/NewTable";
 
 
 const rowWiseFields = 4;
@@ -21,7 +22,7 @@ const[offVecType,setOffVecType]=useState([{ value: "", label: "Select" }])
 const { get, post, cache,response, loading, error } = useFetch({  });
 const [drivers,setDrivers] = useState([{ value: "", label: "Select" }])
 const [vechicles,setVechicles] = useState([{ value: "", label: "Select" }])
-
+const [defaultValues, setdefaultValues] = useState(null);
 
   const loadInitialData = useCallback(async () => {
     // const { ok } = response // BAD, DO NOT DO THIS
@@ -231,11 +232,39 @@ const [vechicles,setVechicles] = useState([{ value: "", label: "Select" }])
 
   function onSubmit(values) {
     console.log(values);    
+    setdefaultValues(values)
   }
-  
+
+
+  const searchDetails = async (values) => {};
+  const exportExcel = () => {
+    // const isAnyFieldFilled = filterFields?.some(field => {
+    //   console.log("file====>",field,defaultValues)
+    //   const val = defaultValues?.[field];
+    //   return val !== undefined || val !== null || val !== "" || val !== "0" || val !== "Select";
+    // });
+    const isAnyFieldFilled = defaultValues ?  Object.values(defaultValues).some(val => {
+      return (
+        val !== undefined ||
+        val !== null ||
+        val !== "" ||
+        val !== "0" ||
+        val !== "Select"
+      );
+    }) : false;
+
+
+    if (!isAnyFieldFilled) {
+      AlertHandler("Please fill all filter fields before exporting Excel.", "danger");
+      return;
+    }
+
+    // Call your existing searchDetails for excel export
+    searchDetails({ ...defaultValues, clicked: "excel" });
+  };
   return (
     <div className={classes.container} >
-        <SearchCard
+        {/* <SearchCard
         title="Office Vehicel Search"
         buttonName="Officevehicel"
         onHeaderClick={showFormHandler({}, "Add")}
@@ -269,7 +298,33 @@ const [vechicles,setVechicles] = useState([{ value: "", label: "Select" }])
           data={offVechicles} 
           striped
           rows={10} /> 
-      </SimpleCard>
+      </SimpleCard> */}
+
+      <NewTable
+        cols={OfficevehicleTable(
+          showFormHandler,
+          actions
+        )}
+        data={offVechicles}
+        // includeCheck = {1}
+          // checkBoxEvent={onCheckBoxEvent}
+        striped
+        rows={25}
+        title="Office Vehicel Search"
+        showPlusCircle={true}
+        // defaultValues={defaultValues}
+        handleAddClick={showFormHandler({}, "Add")}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        buttonName="Search"
+        showExcelIcon={true}
+        handleExcelIcon={exportExcel}
+
+
+      />
     </div>
   );
 }

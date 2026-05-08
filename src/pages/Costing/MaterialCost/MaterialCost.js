@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {SearchCard,SimpleCard,CreateForm,Table,alertActions,modalActions,useSelector,useDispatch,api,downloadLink,useFetch,Provider,classes, Row, Button} from '../../../Components/CommonImports/CommonImports'
 import MaterialCostTable from './Table/MaterialCostTable';
 import MaterialCostForm from './Popup/MaterialCostForm';
+import NewTable from "../../../Components/NewTable/NewTable";
 
 
 const rowWiseFields = 4;
@@ -168,7 +169,7 @@ function MaterialCost(props) {
   return (
     <div className={classes.container} >
     
-    <SearchCard
+    {/* <SearchCard
         title="Material Cost Search"
         buttonName="Material Cost"
         onHeaderClick={showFormHandler({}, "Add")}
@@ -187,7 +188,30 @@ function MaterialCost(props) {
           data={data} striped
        
           />  
-      </SimpleCard>
+      </SimpleCard> */}
+
+
+       <NewTable
+            cols={MaterialCostTable(
+              showFormHandler,
+              actions
+              
+            )}
+            data={data}
+            
+            striped
+            
+            rows={25}
+            title="Material Cost Search"
+            showPlusCircle={true}
+            handleAddClick={showFormHandler({},"Add")}
+            template={template}           
+            rowwise={rowWiseFields}       
+            validate={validate}           
+            onSubmit={onSubmit}           
+            onCancel={props.onCancel}     
+            buttonName="Search"
+          />
     </div>
   );
 }

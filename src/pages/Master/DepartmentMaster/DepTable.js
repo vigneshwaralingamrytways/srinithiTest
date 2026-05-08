@@ -1,45 +1,43 @@
-import React from 'react';
-import * as BsIcons from 'react-icons/bs'
-import * as FaIcons from 'react-icons/fa'
-import {AiOutlinePullRequest,AiOutlineReconciliation} from 'react-icons/ai'
+import { FaEdit } from "react-icons/fa";
 
-// This is the table constant/settings which needed to render table elements
+// DepTable.js
+const DepTable = (openSlider) => [
+  {
+    title: "Loan No",
+    render: (row) => row.applicationNo,
+  },
+  {
+    title: "Customer Name",
+    render: (row) => row.groupName,
+  },
+  {
+    title: "Loan Type",
+    render: (row) => row.countryName,
+  },
+  {
+    title: "Limit",
+    render: (row) => row.limit,
+  },
+  {
+    title: "Status",
+    render: (row) => row.loanStatus,
+  },
+  {
+    title: "Action",
+    render: (row) => (
+      <button
+        style={{
+          padding: '6px 10px',
+          borderRadius: '4px',
+          border: 'none',
+          cursor: 'pointer'
+        }}
+        onClick={() => openSlider(row, "edit")}
+      >
+        <FaEdit/>
+      </button>
+    )
+  }
+];
 
-export const DepTable = (showFormHandler,actions) => {
-  return [
-    {
-      title: 'Department Name',
-      align:'center',
-      render: rowData => {
-        return <span>{rowData.departmentName}</span>;
-      
-      },
-    },
-    {
-      title: 'Department Head',
-      align:'center',
-      render: rowData => {
-      return <span>{rowData.departmentHead}</span>;
-      
-      },
-    },
-    {
-      title: 'Ass Department Head',
-      align:'center',
-      render: rowData => {
-        return <span>{rowData.assDepartmentHead}</span>;
-      
-      },
-    },
-      {
-        title: 'Edit',
-        align:'center',
-        render: rowData => {
-          return <FaIcons.FaEdit style={{cursor:"pointer"}} onClick={showFormHandler(rowData,actions[1])}></FaIcons.FaEdit>
-        },
-      }
-  ];
-};
-
-
-export default DepTable
+export default DepTable;

@@ -19,6 +19,8 @@ import Resolve from './Resolve';
 import Lessons from './Lessons';
 import Images from './Images';
 import Status from './Status';
+import NewTable from "../../../../Components/NewTable/NewTable";
+
 const rowWiseFields = 4;
 
 function ComplaintSearch(props) {
@@ -247,7 +249,7 @@ function ComplaintSearch(props) {
   
   return (
     <div className={classes.container}>
-      <SearchCard
+      {/* <SearchCard
         title="complaint search"
         buttonName="Add Complaint"
         onHeaderClick={showFormHandler({}, "Add")}
@@ -271,7 +273,29 @@ function ComplaintSearch(props) {
          data={data}  striped
                   rows={10} />
         
-  </SimpleCard> 
+  </SimpleCard>  */}
+
+  <NewTable
+        cols={ComplaintSearchTable(
+          showFormHandler,
+          actions
+
+        )}
+        data={data}
+
+        striped
+
+        rows={25}
+        title="Complaint Search"
+        showPlusCircle={true}
+        handleAddClick={showFormHandler({}, "Add")}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        buttonName="Search"
+      />
     </div>
   );
 }

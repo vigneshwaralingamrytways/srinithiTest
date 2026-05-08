@@ -1,0 +1,52 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal {
+  background: #fff;
+  width: 90%;
+  height: 90%;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  background: #2d0b6e;
+  color: white;
+  padding: 10px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.toolbar {
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  background: #f2f2f2;
+}
+
+.toolbar button {
+  border: none;
+  background: white;
+  padding: 6px;
+  cursor: pointer;
+}
+
+.toolbar button.active {
+  background: #2d0b6e;
+  color: white;
+}
+
+.viewer {
+  flex: 1;
+  overflow: auto;
+  background: #e5e5e5;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}

@@ -27,7 +27,8 @@ import CancelPr from "./Cancel Po/CancelPr";
 import CeoPoEntry from "../PoSearch/GeneratePo/CeoPoEntry";
 import AmendItem from "./Cancel Po/AmendItem";
 import Spinner from "../../../Components/loader/Spinner";
-import { generateToken } from "../../../Components/generateToken";
+import { generateToken } from "../../../Components/GenerateToken";
+
 const styles = {
   upper: {
     

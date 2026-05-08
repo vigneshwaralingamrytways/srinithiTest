@@ -31,6 +31,7 @@ import OrderTable from "./PoViewTable";
 import ServicePoEntry from "./ServicePo/ServicePoEntry";
 import PurchaseRequests from "./ViewPr/PurchaseRequests";
 import { Modal } from 'react-bootstrap';
+import NewTable from "../../../Components/NewTable/NewTable";
 
 const rowWiseFields = 4;
 
@@ -69,7 +70,7 @@ function POSearch(props) {
   const [units,setUnits] = useState([])
   const [termsAndConds,setTermsAndConds] = useState([{ value: "", label: "Select" }])
   const [userOptions,setUserOptions] = useState([{ value: "", label: "Select" }])
-  
+  const [defaultValues, setdefaultValues] = useState(null);
 const [pdfUrl, setPdfUrl] = useState(null); // State to hold the PDF URL
 const [showPdfModal, setShowPdfModal] = useState(false); 
 const [showFormParamsState,setShowformparamsState]=useState({
@@ -257,20 +258,38 @@ const formattedDate = new Date(new Date().setDate(new Date().getDate() - 30)) .t
        loadInitialData();
     
   }, [get, post, response]); // componentDidMount
+// const saveApprovalStatus = async (pr) => {
+//   //  procMaps
+//   const orderapi = "/approvalHist/update";
+//   const returnObject = await post(api + orderapi, pr);
+//   console.log(returnObject);
+//   if (returnObject.retValues.status == 1) {
+//     setPo(po.map((purchase)=>(purchase.poId==pr.id ? 
+//       {...returnObject.retValues.updatedItem} : purchase)))
+//       dispatch(modalActions.hideModalHandler());
+//     //  AlertHandler(returnObject.retValues.message, "success");
+//     AlertHandler("Updated Successfully", "success");
+//     } else {
+//     dispatch(modalActions.hideModalHandler());
+//     AlertHandler(returnObject.retValues.message, "danger");
+//   }
+// };
+
+
 const saveApprovalStatus = async (pr) => {
   //  procMaps
-  const orderapi = "/approvalHist/update";
+  const orderapi = "/approvalHist/updatePoApproval";
   const returnObject = await post(api + orderapi, pr);
   console.log(returnObject);
-  if (returnObject.retValues.status == 1) {
+  if (returnObject) {
     setPo(po.map((purchase)=>(purchase.poId==pr.id ? 
-      {...returnObject.retValues.updatedItem} : purchase)))
+      {...returnObject} : purchase)))
       dispatch(modalActions.hideModalHandler());
-    //  AlertHandler(returnObject.retValues.message, "success");
+    
     AlertHandler("Updated Successfully", "success");
     } else {
     dispatch(modalActions.hideModalHandler());
-    AlertHandler(returnObject.retValues.message, "danger");
+    AlertHandler(returnObject?.error || "Failed to Save", "danger");
   }
 };
 
@@ -454,12 +473,16 @@ setInvoices(updatedInvoices); */
         contains: "Select",
         options: [
           { value: "Created", label: "Created" },
-          { value: "Commercial_And_Purchase_Approved", label: "Commercial And Purchase Approved" },
+          { value: "Purchase_Approved", label: "Purchase_Approved" },
+          { value: "Commercial_Approved", label: "Commercial_Approved" },
           { value: "HO_Approved", label: "Ho Approved" },
+          { value: "Finance_Approved", label: "Finance_Approved" },
           { value: "CEO_Approved", label: "CEO_Approved" },
+          { value: "Approved", label: "Approved" },
           { value: "Closed", label: "Closed" },
           { value: "Rejected", label: "Rejected" },
           { value: "Cancelled", label: "Cancelled" },
+          { value: "Commercial_And_Purchase_Approved", label: "Commercial And Purchase Approved" },
           { value: "Draft_Po", label: "Draft Po" },
           { value: "Select", label: "All" },
          
@@ -836,7 +859,7 @@ console.log(newPayment)
           
           selectedForm: (
             <Approval
-                processName = "Purchase Order"
+            processName = {item.approvalType}
                 processId = {item.poId}
                 approvalForm = {<></>}
                   selected={item}
@@ -964,25 +987,8 @@ console.log(newPayment)
 
 const searchDetails = async (values) => {
   //  procMaps
-  if(values.clicked=="Search"){
-  const orderapi =  "/poMaster/listAllView";
-  console.log("orderapi",orderapi);
-  const returnObject = await post(api + orderapi, values);
-  console.log(returnObject);
-  console.log("returnObject",returnObject);
-  if(returnObject.length>0){
-    console.log("orderapi",returnObject.length);
-    setPo(returnObject);
-    const sumGross = returnObject.reduce((accumulator, currentObject) => {
-      return accumulator + currentObject.grossAmt;
-    }, 0);
-   setTotalValue((sumGross.toLocaleString('en-IN', { style: 'decimal' ,maximumFractionDigits: 2,})))
-   }else{
-    setTotalValue(0)
-    setPo([])
-  }
-}else if(values.clicked=="excel"){
-  const orderapi = selectedChecks>=1 ? `/poMaster/selectedEexcelReport`:`/poMaster/createexcel`;
+  if(values.clicked=="excel"){
+    const orderapi = selectedChecks>=1 ? `/poMaster/selectedEexcelReport`:`/poMaster/createexcel`;
     console.log(orderapi)
     const returnObject = await post(api + orderapi,selectedChecks>=1 ? excelItems :values);
     if (returnObject) {
@@ -998,24 +1004,48 @@ const searchDetails = async (values) => {
        saveAs(blob, fileName)
    
   }
-}else{
-  const orderapi = selectedChecks>=1 ? `/poMaster/selectedTallyEexcelReport`:`/poMaster/excelTallyReport`;
-  console.log(orderapi)
-  const returnObject = await post(api + orderapi,selectedChecks>=1 ? excelItems :values);
-  if (returnObject) {
+  
+}else {
+
+const orderapi =  "/poMaster/listAllView";
+  console.log("orderapi",orderapi);
+  const returnObject = await post(api + orderapi, values);
+  console.log(returnObject);
+  console.log("returnObject",returnObject);
+  if(returnObject.length>0){
+    console.log("orderapi",returnObject.length);
+    setPo(returnObject);
+    const sumGross = returnObject.reduce((accumulator, currentObject) => {
+      return accumulator + currentObject.grossAmt;
+    }, 0);
+   setTotalValue((sumGross.toLocaleString('en-IN', { style: 'decimal' ,maximumFractionDigits: 2,})))
+   }else{
+    setTotalValue(0)
+    setPo([])
+  }
+
+
+  
+}
+
+// else{
+//   const orderapi = selectedChecks>=1 ? `/poMaster/selectedTallyEexcelReport`:`/poMaster/excelTallyReport`;
+//   console.log(orderapi)
+//   const returnObject = await post(api + orderapi,selectedChecks>=1 ? excelItems :values);
+//   if (returnObject) {
     
    
-    const blob = await response.blob();
-    const now = new Date();
-    const formattedDate = `${String(now.getDate()).padStart(2, '0')}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getFullYear()).slice(-2)}_${String(now.getHours()).padStart(2, '0')}-${String(now.getMinutes()).padStart(2, '0')}-${String(now.getSeconds()).padStart(2, '0')}`;
+//     const blob = await response.blob();
+//     const now = new Date();
+//     const formattedDate = `${String(now.getDate()).padStart(2, '0')}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getFullYear()).slice(-2)}_${String(now.getHours()).padStart(2, '0')}-${String(now.getMinutes()).padStart(2, '0')}-${String(now.getSeconds()).padStart(2, '0')}`;
 
-    // Generate the file name with the date
-    const fileName = `Purchase_Order_${formattedDate}.xlsx`;
-    console.log("genereatedfile",fileName)
-     saveAs(blob, fileName)
+//     // Generate the file name with the date
+//     const fileName = `Purchase_Order_${formattedDate}.xlsx`;
+//     console.log("genereatedfile",fileName)
+//      saveAs(blob, fileName)
  
-}
-}
+// }
+// }
 }
 
 const onCheckBoxEvent = (item, target) => {
@@ -1035,6 +1065,35 @@ const onCheckBoxEvent = (item, target) => {
 };
 
 
+
+
+  const exportExcel = () => {
+    // const isAnyFieldFilled = filterFields?.some(field => {
+    //   console.log("file====>",field,defaultValues)
+    //   const val = defaultValues?.[field];
+    //   return val !== undefined || val !== null || val !== "" || val !== "0" || val !== "Select";
+    // });
+    const isAnyFieldFilled = defaultValues ?  Object.values(defaultValues).some(val => {
+      return (
+        val !== undefined ||
+        val !== null ||
+        val !== "" ||
+        val !== "0" ||
+        val !== "Select"
+      );
+    }) : false;
+
+
+    if (!isAnyFieldFilled) {
+      AlertHandler("Please fill all filter fields before exporting Excel.", "danger");
+      return;
+    }
+
+    // Call your existing searchDetails for excel export
+    searchDetails({ ...defaultValues, clicked: "excel" });
+  };
+
+
   function onSubmit(values) {
     console.log(values);
     values.random = Math.random() 
@@ -1044,7 +1103,7 @@ const onCheckBoxEvent = (item, target) => {
     const fromDate = values.fromDate ? values.fromDate : new Date(new Date().setDate(new Date().getDate() - 30)) .toISOString().split('T')[0];
   
     values.fromDate = fromDate
-    
+    setdefaultValues(values)
     searchDetails(values)
   }
 
@@ -1067,7 +1126,7 @@ const onCheckBoxEvent = (item, target) => {
         </Modal.Header>
         <Modal.Body>{showFormParamsState.selectedForm}</Modal.Body>
       </Modal>}
-      <SearchCard
+      {/* <SearchCard
         title="Purchase Order Search"
         
         onHeaderClick={showFormHandler({}, "add", [0, 1, 2, 3, 4])}
@@ -1125,7 +1184,33 @@ const onCheckBoxEvent = (item, target) => {
           filterFields={filterFields}
          
         />}
-      </SimpleCard>
+      </SimpleCard> */}
+
+      <NewTable
+        cols={OrderTable(
+          showFormHandler,
+          actions
+        )}
+        data={po}
+        includeCheck = {1}
+          checkBoxEvent={onCheckBoxEvent}
+          filterFields={filterFields}
+        striped
+        rows={25}
+        title="Purchase Order Search"
+        // showPlusCircle={true}
+        // handleAddClick={showFormHandler({}, "add", [0, 1, 2, 3, 4])}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        buttonName="Search"
+        showExcelIcon={true}
+        handleExcelIcon={exportExcel}
+
+
+      />
     </div>
   );
 }

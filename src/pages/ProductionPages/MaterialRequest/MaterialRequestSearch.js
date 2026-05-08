@@ -18,6 +18,8 @@ import PurchaseRequestTable from "./MaterialRequestTable";
 import ApprovalForm from './RequestStatusForm/ApprovalForm';
 import ViewApproved from './RequestStatusForm/ViewApproved';
 import Approval from '../../../pages/ApprovalPageCommon/Approval';
+import NewTable from "../../../Components/NewTable/NewTable";
+
 
 const rowWiseFields = 4;
 
@@ -329,7 +331,7 @@ const onCancel =()=> {
 
   return (
     <div className={classes.container}>
-      <SearchCard
+      {/* <SearchCard
         title="Stores : Material Request Search"
         buttonName="Store Request"
         onHeaderClick={showFormHandler({}, "productForm", [0, 1, 2, 3, 4])}
@@ -355,7 +357,30 @@ const onCancel =()=> {
             striped
           />
         
-      </SimpleCard>
+      </SimpleCard> */}
+
+
+       <NewTable
+            cols={PurchaseRequestTable(
+              showFormHandler,
+              actions,localStorage.departmentId
+              
+            )}
+            data={storeReqs}
+            
+            striped
+            
+            rows={25}
+            title="Stores : Material Request Search"
+            showPlusCircle={true}
+            handleAddClick={showFormHandler({},"productForm", [0, 1, 2, 3, 4])}
+            template={template}           
+            rowwise={rowWiseFields}       
+            validate={validate}           
+            onSubmit={onSubmit}           
+            onCancel={props.onCancel}     
+            buttonName="Search"
+          />
     </div>
   );
 }

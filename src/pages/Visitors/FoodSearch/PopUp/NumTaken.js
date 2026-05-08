@@ -6,70 +6,48 @@ const rowWiseFields = 1;
 
 function NumTaken(props) {
   const { get, post, response, loading, error } = useFetch({ data: [] });
+  const [defaultValues, setDefaultValues] = useState(props?.selectedItem?props?.selectedItem:{})
 
- 
-  
-  const [defaultValues,setDefaultValues] = useState({})
-  
-    
   const template = {
-    
     fields: [
-     
-        {
-            title: "Number Taken",
-            type: "text",
-            name: "department",
-            contains: "text",
-           inpprops:{},
-           defaultValue:10,
-          },
+      {
+        title: "Number Taken",
+        type: "text",
+        name: "numberTaken",
+        contains: "text",
+        inpprops: {
+          max:props?.selectedItem?.noOfPersons
+        },
+        validationProps:"Number Taken in Required",
+      },
     ],
   };
 
 
   function validate(watchValues, errorMethods) {
     let { errors, setError, clearErrors } = errorMethods;
-    console.log("values", watchValues[0])
-
-
-  
-
   }
- 
 
   function onSubmit(values) {
-    props.saveDetails(values);
-    
-    
-    
-   
+    const updatedValues={...props?.selectedItem,numberTaken:values.numberTaken}
+    props.saveDetails(updatedValues);
   }
 
-  
-
-  
   return (<>
-<Popupcard
-title="Status"
->
-          <CreateForm
-            template={template}
-            rowwise={rowWiseFields}
-            validate={validate}
-           
-            onSubmit={onSubmit}
-            
-            onCancel={props.onCancel}
-          
-           
-            buttonName="Save"
-
-          ></CreateForm>
-</Popupcard>
-        
-</>
-    
+    <Popupcard
+      title="Status"
+    >
+      <CreateForm
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        defaultValues={defaultValues}
+        buttonName="Save"
+      ></CreateForm>
+    </Popupcard>
+  </>
   );
 }
 

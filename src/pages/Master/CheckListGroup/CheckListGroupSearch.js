@@ -5,6 +5,7 @@ import {
 
 import LocationMastertable from './Table/LocationMastertable';
 import MaterialItemForm  from './MaterialItemForm';
+import NewTable from "../../../Components/NewTable/NewTable";
 
 
 
@@ -128,7 +129,7 @@ function LocationMaster(props) {
      if (action == "Edit") {
        
     }
-    if (action == "CheckListItems") {
+    if (action == "Add") {
       dispatch(
         modalActions.showModalHandler({
        selectedData: { ...rowData},
@@ -184,7 +185,7 @@ function LocationMaster(props) {
  
   return (
     <div className={classes.container}>
-       <SearchCard
+       {/* <SearchCard
         title="Check List Group Master"
         buttonName=""
        
@@ -206,7 +207,28 @@ function LocationMaster(props) {
           data={checkLists} 
            striped
           rows={10} />  
-  </SimpleCard> 
+  </SimpleCard>  */}
+
+  <NewTable
+          cols={LocationMastertable(
+            showFormHandler,
+            actions
+  
+          )}
+          data={checkLists}
+          striped
+  
+          rows={25}
+          title="Add Document"
+          showPlusCircle={true}
+          handleAddClick={showFormHandler({}, "Add")}
+          // template={template}
+          // rowwise={rowWiseFields}
+          validate={validate}
+          onSubmit={onSubmit}
+          onCancel={props.onCancel}
+          buttonName="Search"
+        />
     </div>
   );
 }

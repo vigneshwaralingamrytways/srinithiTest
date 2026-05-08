@@ -1,0 +1,73 @@
+.wrapper {
+  max-width: 1000px;
+  margin: 40px auto;
+  padding: 30px;
+  background: linear-gradient(135deg, #f8fbff, #eef4ff);
+  border-radius: 16px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+}
+
+.heading {
+  text-align: center;
+  margin-bottom: 25px;
+  color: #1e3c72;
+  font-size: 24px;
+}
+
+.sectionTitle {
+  grid-column: 1 / -1;
+  font-weight: 600;
+  color: #2a5298;
+  margin-top: 20px;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+input, select, textarea {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #cfd9e6;
+  outline: none;
+  transition: 0.3s;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: #1e88e5;
+  box-shadow: 0 0 0 2px rgba(30, 136, 229, 0.1);
+}
+
+.nextBtn {
+  margin-top: 25px;
+  background: linear-gradient(135deg, #1e88e5, #1565c0);
+  color: white;
+  border: none;
+  padding: 12px 30px;
+  border-radius: 30px;
+  cursor: pointer;
+  float: right;
+}
+
+.actionRow {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 25px;
+}
+
+.backBtn {
+  background: #ccc;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 20px;
+}
+
+.submitBtn {
+  background: linear-gradient(135deg, #43cea2, #185a9d);
+  color: #fff;
+  border: none;
+  padding: 12px 25px;
+  border-radius: 25px;
+}

@@ -8,7 +8,7 @@ export const OrderTable = (showFormHandler, actions, userType) => {
     //   }
     // },
     {
-      title: 'PO Date',
+      title: 'Date',
       align: 'left',
       render: rowData => {
         return (
@@ -19,7 +19,7 @@ export const OrderTable = (showFormHandler, actions, userType) => {
       },
     },
     {
-      title: 'PO No.',
+      title: 'Application No.',
       align: 'left',
       val: "poNo",
       render: rowData => {
@@ -35,7 +35,7 @@ export const OrderTable = (showFormHandler, actions, userType) => {
       },
     },
     {
-      title: 'Indent No',
+      title: 'Loan No',
       align: 'center',
       val: "indentNo",
       render: (rowData) => {

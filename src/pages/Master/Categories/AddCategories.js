@@ -1,155 +1,163 @@
-import React, { useState, useEffect,useCallback } from 'react';
+import React, { useState } from "react";
+import { useDispatch } from "react-redux";
 import {
-  SearchCard,SimpleCard,CreateForm,ApprovalForm,Table,alertActions,modalActions,useSelector,useDispatch,api,downloadLink,useFetch,Provider,classes,Row, Button, NavCreateForm,Popupcard
-  } from '../../../Components/CommonImports/CommonImports'
+  CreateForm,
+  Popupcard,
+  Table,
+  classes,
+} from "../../../Components/CommonImports/CommonImports";
+import { modalActions } from "../../../store/modal-Slice";
+import * as FaIcons from "react-icons/fa";
+import UploadPopup from "./UploadPopup";
 
+/* ================= CONSTANTS ================= */
+const rowWiseFields = 3;
 
+function AddCategories({ selectedItem, onCancel, saveFunction }) {
+  const dispatch = useDispatch();
 
-const rowWiseFields = 2;
-const rowcolumns = [2, 2, 3, 3, 3];
-function AddCategories(props) {
+  /* ================= VALIDATE ================= */
+  const validate = () => ({});
 
-
-    const { get, post, response, loading, error } = useFetch({ data: [] });
-    const [prevWatchValues, setPrevWatchValues] = useState([]);
-    const [defaultValues, setDefaultValues] = useState( props.selectedItem);
-    const [loadType, setLoadType] = useState (props.loadType ? [...props.loadType ] : [{ value: "", label: "Select" }]);
-    
-   
-
-       const [showAlert, alertMessage, alertVariant] = useSelector((state) => [
-        state.alertProps.showAlert,
-        state.alertProps.alertMessage,
-        state.alertProps.alertVariant,
-    ]);
-
-    const [showModal, selectedForm, selectedData, modalWidth, modalLeft] = useSelector((state) => [
-        state.modalProps.showModal,
-        state.modalProps.selectedForm,
-        state.modalProps.selectedData,
-        state.modalProps.modalWidth,
-        state.modalProps.modalLeft,
-    ]);
-
-    const dispatch = useDispatch();
-    const AlertHandler = (alertContent, alertType) => {
-        dispatch(
-            alertActions.showAlertHandler({
-                showAlert: !showAlert,
-                alertMessage: alertContent,
-                alertVariant: alertType,
-            })
-        );
-    };
-
-
-
-
-    const template = {
-        fields: [
-          {
-            title: "Category Name",
-            type: "text",
-            name: "categoryName",
-            contains: "text",
-            inpprops: {
-            
-            },
-          }, {
-            
-            title: "Categories Type",
-            type: "select",
-            name: "categoryType",
-            contains: "select",
-          options:loadType
-          },
-          {
-            
-            title: "Show",
-            type: "select",
-            name: "toShow",
-            contains: "select",
-          options:[
-           
-                {value:"Yes",label:"Yes"},
-                {value:"No",label:"No"}
-              
-          ]    
-          },{
-            title: "Order Number",
-            type: "text",
-            name: "orderNo",
-            contains: "text",
-            inpprops: {
-            
-            },
-          },
-              {
-        type: "hidden",
-        name: "categoryId",
-        contains: "text",
-        inpprops: {
-         
-        },
+  /* ================= FORM TEMPLATE ================= */
+  const template = {
+    fields: [
+      {
+        title: "Date of Disbursement",
+        type: "disabled",
+        name: "disbursdate",
+        contains: "date",
       },
-      
-       ],
-      };
-    
-      
-      
+      {
+        title: "Disbursement Type",
+        type: "select",
+        name: "type",
+        contains: "select",
+        options: [
+          { value: "", label: "Select" },
+          { value: "Disbursement", label: "Disbursement" },
+        ],
+      },
+      {
+        title: "Disbursement Amount",
+        type: "text",
+        name: "amount",
+        contains: "text",
+      },
+      {
+        title: "UTR Number",
+        type: "text",
+        name: "urtNo",
+        contains: "text",
+      },
+    ],
+  };
 
-  function validate(watchValues, errorMethods) {
-    let { errors, setError, clearErrors } = errorMethods;
+  /* ================= STATIC TABLE DATA ================= */
+  const [data, setData] = useState([
+    {
+      id: 1,
+      date: "23-09-2025",
+      type: "Disbursement",
+      paid: "52000000.00",
+      balance: "28000000.00",
+      urtNo: "CIUBH25266407078",
+    },
+    { id: 2, date: "24-09-2025", type: "Disbursement", paid: "20000000.00", balance: "8000000.00", urtNo: "CIUBH25267403417", }, { id: 3, date: "29-09-2025", type: "Disbursement", paid: "2500000.00", balance: "5500000.00", urtNo: "CIUBH25272404717", },
+  ]);
 
-    if (
-      watchValues.some(
-        (value, index) =>
-          value !== prevWatchValues[index] &&
-          value !== "" &&
-          value !== undefined
-      )
-    ) {
-    //  validateValues(watchValues[0]);
-      setPrevWatchValues([...watchValues]);
-    }
-  }
-    
-    
-     
-  async function onSubmit(values) {
-    values.orderNo = values.orderNo || 0;
-    values.subCategoryId1 = values.subCategoryId1 || 0;
-    values.subCategoryId2 = values.subCategoryId2 || 0;
-    values.subCategoryId3 = values.subCategoryId3 || 0;
-    props.saveFunction({ ...values });
-  }
-  
-    
-    return (
-        <div className={classes.container}>
-            <Popupcard
-                title="Add Categories"
+  /* ================= FORM SUBMIT ================= */
+  const onSubmit = (values) => {
+    saveFunction && saveFunction(values);
 
-            >
-                <CreateForm
-                    template={template}
-                    rowwise={rowWiseFields}
-                   // rowcolumns={rowcolumns}
-                  
-                    validate={validate}
-                    onSubmit={onSubmit}
-                    onCancel={props.onCancel}
-                    defaultValues={props.selectedItem}
-                    buttonName="Save"
+    setData((prev) => [
+      ...prev,
+      {
+        id: Date.now(),
+        date: values.disbursdate || "-",
+        type: values.type,
+        paid: values.amount,
+        balance: "0.00",
+        urtNo: values.urtNo,
+      },
+    ]);
+  };
 
-                ></CreateForm>
-            </Popupcard>
+  /* ================= DELETE ================= */
+  const handleDelete = (row) => {
+    setData((prev) => prev.filter((r) => r.id !== row.id));
+  };
 
-        </div>
+  /* ================= OPEN UPLOAD MODAL ================= */
+  const handleUploadClick = (row) => {
+    dispatch(
+      modalActions.showModalHandler({
+        modalWidth: "35%",
+        modalLeft: "35%",
+        modalTitle: "Upload Document",
+        showModal: true,
+        selectedForm: (
+          <UploadPopup
+            document={{ name: row.urtNo }}
+            onClose={() =>
+              dispatch(modalActions.hideModalHandler())
+            }
+            onSave={(fileData) => {
+              console.log("Saved file:", fileData);
+            }}
+          />
+        ),
+      })
     );
+  };
+
+
+  /* ================= TABLE COLUMNS ================= */
+  const cols = [
+    { title: "Date", render: (row) => row.date },
+    { title: "Paid", render: (row) => row.paid },
+    { title: "Balance", render: (row) => row.balance },
+    { title: "UTR No", render: (row) => row.urtNo },
+    {
+      title: "Upload",
+      align: "center",
+      render: (row) => (
+        <FaIcons.FaUpload
+          style={{ cursor: "pointer" }}
+          onClick={() => handleUploadClick(row)}
+        />
+      ),
+    },
+    {
+      title: "Actions",
+      render: (row) => (
+        <FaIcons.FaTrash
+          style={{ cursor: "pointer", color: "#dc3545" }}
+          onClick={() => handleDelete(row)}
+        />
+      ),
+    },
+  ];
+
+  return (
+    <div className={classes.container}>
+      <Popupcard title="Disbursement Details" showBack onBack={onCancel}>
+        <CreateForm
+          template={template}
+          rowwise={rowWiseFields}
+          validate={validate}
+          onSubmit={onSubmit}
+          onCancel={onCancel}
+          defaultValues={selectedItem}
+          buttonName="Add"
+        />
+
+        <div style={{ marginTop: 20 }}>
+          <Table cols={cols} data={data} striped />
+        </div>
+      </Popupcard>
+    </div>
+  );
 }
 
 export default AddCategories;
-
-

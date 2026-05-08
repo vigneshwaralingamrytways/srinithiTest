@@ -13,6 +13,7 @@ import NewAssetCategory from './NewAssetCategory';
 import { Row, Col,Button, Alert } from "react-bootstrap";
 import AssetCatSearchTable from './Table/AssetCatSearchTable';
 import {data} from "./Table/data";
+import NewTable from "../../../Components/NewTable/NewTable";
 
 const rowWiseFields = 4;
 
@@ -129,7 +130,7 @@ function AssetCategory(props) {
   
   return (
     <div className={classes.container}>
-      <SearchCard
+      {/* <SearchCard
         title="Asset Category Search"
         buttonName="Add Asset Category"
         onHeaderClick={showFormHandler({}, "Add")}
@@ -153,7 +154,29 @@ function AssetCategory(props) {
          data={data}  striped
                   rows={10} />
         
-  </SimpleCard> 
+  </SimpleCard>  */}
+
+  <NewTable
+        cols={AssetCatSearchTable(
+          showFormHandler,
+          actions
+
+        )}
+        data={data}
+
+        striped
+
+        rows={25}
+        title="Asset Category Search"
+        showPlusCircle={true}
+        handleAddClick={showFormHandler({}, "Add")}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        buttonName="Search"
+      />
     </div>
   );
 }

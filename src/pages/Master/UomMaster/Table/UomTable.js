@@ -1,29 +1,35 @@
-import React from 'react';
-import * as BsIcons from 'react-icons/bs'
-import * as FaIcons from 'react-icons/fa'
-import {AiOutlinePullRequest,AiOutlineReconciliation} from 'react-icons/ai'
+import React from "react";
+import * as FaIcons from "react-icons/fa";
 
-// This is the table constant/settings which needed to render table elements
-
-export const UomTable = (showFormHandler,actions) => {
+export const UomTable = (showFormHandler) => {
   return [
     {
-      title: 'UOM Name',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.uomName}</span>;
-      
-      },
-    }, 
-      {
-        title: 'Edit',
-        align:'center',
-        render: rowData => {
-          return <FaIcons.FaEdit style={{cursor:"pointer"}} onClick={showFormHandler(rowData,actions[1])}></FaIcons.FaEdit>
-        },
-      }
+      title: 'App No',
+      align: 'center',
+      render: rowData => <span>{rowData.loanno}</span>,
+    },
+    {
+      title: 'Customer Name',
+      align: 'left',
+      render: rowData => <span>{rowData.name}</span>,
+    },
+    {
+      title: 'Type',
+      align: 'left',
+      render: rowData => <span>{rowData.type}</span>,
+    },
+    
+    {
+      title: 'Action',
+      align: 'center',
+      render: rowData => (
+        <FaIcons.FaPlusCircle
+          style={{ cursor: "pointer" }}
+          onClick={showFormHandler(rowData, "Add")}
+        />
+      ),
+    },
   ];
 };
 
-
-export default UomTable
+export default UomTable;

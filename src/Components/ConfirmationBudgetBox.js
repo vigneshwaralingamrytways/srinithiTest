@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { generateToken } from './generateToken';
 import api from '../Api';
 import { useFetch } from 'use-http';
+import { generateToken } from './GenerateToken';
 
 const ConfirmationBudgetBox = ({
   message = "Do you want to amend this PR?",

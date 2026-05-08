@@ -19,6 +19,7 @@ import {
     useForm,
     useSelector
 } from '../../../Components/CommonImports/CommonImports';
+import NewTable from "../../../Components/NewTable/NewTable"
 
 const rowWiseFields = 4;
 
@@ -51,8 +52,8 @@ function POSearch(props) {
   const [totalValue,setTotalValue]=useState(0)
   const [currency,setCurrency]=useState([])
   const [units,setUnits] = useState([])
-  
-  
+      const [defaultValues, setdefaultValues] = useState(null);
+      
   const [showModal, selectedForm, selectedData] = useSelector((state) => [
     state.modalProps.showModal,
     state.modalProps.selectedForm,
@@ -599,28 +600,39 @@ console.log(newPayment)
 }
  */
 
+// const filterFields = ["fromDate", "toDate", "department", "unit", "costCenter", "priority", "matCat"];
 
+const exportExcel = () => {
+    // const isAnyFieldFilled = filterFields?.some(field => {
+    //   console.log("file====>",field,defaultValues)
+    //   const val = defaultValues?.[field];
+    //   return val !== undefined || val !== null || val !== "" || val !== "0" || val !== "Select";
+    // });
+    const isAnyFieldFilled = defaultValues ?  Object.values(defaultValues).some(val => {
+      return (
+        val !== undefined ||
+        val !== null ||
+        val !== "" ||
+        val !== "0" ||
+        val !== "Select"
+      );
+    }) : false;
+
+
+    if (!isAnyFieldFilled) {
+      AlertHandler("Please fill all filter fields before exporting Excel.", "danger");
+      return;
+    }
+
+    // Call your existing searchDetails for excel export
+    searchDetails({ ...defaultValues, clicked: "excel" });
+  };
 
 const searchDetails = async (values) => {
   console.log("values =====>",values)
   //  procMaps
-  if(values.clicked=="Search"){
-    // const orderapi =  "/poMaster/search";
-  const orderapi =  "/poMaster/searchTallyItemsReport";
-  console.log(orderapi);
-  const returnObject = await post(api + orderapi, values);
-  console.log(returnObject);
-  if(returnObject.length>0){
-    setPo(returnObject);
-    const sumGross = returnObject.reduce((accumulator, currentObject) => {
-      return accumulator + currentObject.grossAmt;
-    }, 0);
-   setTotalValue((sumGross.toLocaleString('en-IN', { style: 'decimal' ,maximumFractionDigits: 2,})))
-   }else{
-    setTotalValue(0)
-    setPo([])
-  }
-}else{
+  if(values.clicked=="excel"){
+
   const orderapi = selectedChecks>=1 ? `/poMaster/selectedTallyEexcelReport`:`/poMaster/excelTallyReport`;
   console.log(orderapi)
   const returnObject = await post(api + orderapi,selectedChecks>=1 ? excelItems :values);
@@ -637,6 +649,24 @@ const searchDetails = async (values) => {
      saveAs(blob, fileName)
  
 }
+    
+}else{
+// const orderapi =  "/poMaster/search";
+  const orderapi =  "/poMaster/searchTallyItemsReport";
+  console.log(orderapi);
+  const returnObject = await post(api + orderapi, values);
+  console.log(returnObject);
+  if(returnObject.length>0){
+    setPo(returnObject);
+    const sumGross = returnObject.reduce((accumulator, currentObject) => {
+      return accumulator + currentObject.grossAmt;
+    }, 0);
+   setTotalValue((sumGross.toLocaleString('en-IN', { style: 'decimal' ,maximumFractionDigits: 2,})))
+   }else{
+    setTotalValue(0)
+    setPo([])
+  }
+
 }
 }
 
@@ -660,7 +690,8 @@ const onCheckBoxEvent = (item, target) => {
   function onSubmit(values) {
     console.log(values);
     values.random = Math.random()  
-    values.status="HO_Approved"      
+    values.status="HO_Approved"  
+        setdefaultValues(values)    
     searchDetails(values)
   }
 
@@ -677,7 +708,7 @@ const onCheckBoxEvent = (item, target) => {
 
   return (
     <div className={classes.container}>
-      <SearchCard
+      {/* <SearchCard
         title="Purchase Order Tally Download"
         
         onHeaderClick={showFormHandler({}, "add", [0, 1, 2, 3, 4])}
@@ -735,7 +766,34 @@ const onCheckBoxEvent = (item, target) => {
           filterFields={filterFields}
          
         />}
-      </SimpleCard>
+      </SimpleCard> */}
+
+      <NewTable
+        cols={OrderTable(
+          showFormHandler,
+          actions
+        )}
+        data={po}
+        includeCheck = {1}
+          checkBoxEvent={onCheckBoxEvent}
+          filterFields={filterFields}
+        striped
+        rows={25}
+        title="Purchase Order Tally Download"
+        // showPlusCircle={true}
+        // // defaultValues={defaultValues}
+        // handleAddClick={showFormHandler({}, "add", [0, 1, 2, 3, 4])}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        buttonName="Search"
+        showExcelIcon={true}
+        handleExcelIcon={exportExcel}
+
+
+      />
     </div>
   );
 }

@@ -1,0 +1,225 @@
+/* =========================
+   GOOGLE FONT  INTER
+========================= */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* =========================
+   GLOBAL RESET
+========================= */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont,
+               'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background: #f4f6f8;
+  color: #111827;
+}
+
+/* =========================
+   PAGE (MAIN SCROLL AREA)
+========================= */
+.page {
+  width: 100%;
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #f4f6f8;
+}
+
+/* =========================
+   HEADER
+========================= */
+.header {
+  background: #1d0c6d;
+  color: #ffffff;
+  height: 48px;
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.header h4 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+/* =========================
+   BACK ARROW
+========================= */
+.back {
+  position: absolute;
+  right: 20px;
+  font-size: 20px;
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  color: #ffffff;
+}
+
+/* =========================
+   SECTION CONTAINER
+========================= */
+.section {
+  background: #ffffff;
+  margin: 12px 26px;
+  padding: 16px;
+  border-radius: 8px;
+}
+
+/* =========================
+   SECTION TITLE
+========================= */
+.sectionTitle {
+  font-size: 18px;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 10px;
+}
+
+/* =========================
+   GRID LAYOUT (BANK DETAILS)
+========================= */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+/* =========================
+   VERTICAL FIELD (DISBURSEMENT)
+========================= */
+.verticalField {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 8px;
+}
+
+/* =========================
+   FORM FIELDS
+========================= */
+.field,
+.verticalField {
+  display: flex;
+  flex-direction: column;
+}
+
+.field label,
+.verticalField label {
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 5px;
+  line-height: 1.2;
+}
+
+.field input,
+.verticalField input {
+  height: 38px;
+  padding: 6px 10px;
+  font-size: 14px;
+  font-family: inherit;
+  border: 1px solid #c5c5c5;
+  border-radius: 4px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+}
+
+/* =========================
+   INPUT FOCUS STATE
+========================= */
+.field input:focus,
+.verticalField input:focus {
+  outline: none;
+  border-color: #1d0c6d;
+  box-shadow: 0 0 0 1px rgba(29, 12, 109, 0.2);
+  
+}
+
+/* =========================
+   ACTION BUTTON CONTAINER
+========================= */
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px 24px;
+}
+
+/* =========================
+   BUTTONS
+========================= */
+button {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.cancel {
+  background: #e5e7eb;
+  color: #111827;
+  border: none;
+  padding: 8px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.cancel:hover {
+  background: #d1d5db;
+}
+
+.save {
+  background: #1d0c6d;
+  color: #ffffff;
+  border: none;
+  padding: 8px 24px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.save:hover {
+  background: #160954;
+}
+/* =========================
+   TWO COLUMN ROW
+========================= */
+.twoColRow {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-bottom: 14px;
+}
+
+/* =========================
+   TEXTAREA STYLING
+========================= */
+.verticalField textarea {
+  min-height: 70px;      /* 23 rows visual space */
+  resize: vertical;
+  padding: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  border: 1px solid #c5c5c5;
+  border-radius: 4px;
+}
+
+/* Focus state */
+.verticalField textarea:focus {
+  outline: none;
+  border-color: #1d0c6d;
+  box-shadow: 0 0 0 1px rgba(29, 12, 109, 0.2);
+}

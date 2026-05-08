@@ -56,7 +56,7 @@ const {roles} = props
   const template = {
     fields: [
       {
-        title: "User Name",
+        title: "Emp Name",
         type: "text",
         name: "userName",
         contains: "text",
@@ -66,25 +66,16 @@ const {roles} = props
         },
       },
       {
-        title: "Full Name",
+        title: "Emp Code",
         type: "text",
-        name: "personName",
+        name: "empCode",
         contains: "text",
         inpprops: {
           minlength: 4,
           maxlength: 80,
         },
       },
-      {
-        title: "Password",
-        type: "text",
-        name: "password",
-        contains: "password",
-        inpprops: {
-          minlength: 8,
-          maxlength: 80,
-        },
-      },
+      
      {
         title: "Department",
         type: "select",
@@ -116,6 +107,16 @@ const {roles} = props
         },
       },
       {
+        title: "Password",
+        type: "text",
+        name: "password",
+        contains: "password",
+        inpprops: {
+          minlength: 8,
+          maxlength: 80,
+        },
+      },
+      {
         title: "Mobile No",
         type: "text",
         name: "phoneNo",
@@ -127,26 +128,26 @@ const {roles} = props
       },
     
       {
-        title: 'Type',
+        title: 'Branch',
         type: 'select',
         name: 'userType',
         contains: 'Select',
         validationProps: "Please Select Type",
         options: [
           { value: '', label: 'Select' },
-          { value: 'Internal', label: 'Internal' },
-          { value: 'ClientUser', label: 'Dealer' },
+          { value: 'Chennai', label: 'Chennai' },
+          
         
         ]
       },
 
-      {
-        title: "Role",
-        type: "select",
-        name: "roleId",
-        contains: "Select",
-        options: newroles,
-      },
+      // {
+      //   title: "Role",
+      //   type: "select",
+      //   name: "roleId",
+      //   contains: "Select",
+      //   options: newroles,
+      // },
     /* ...(userType === "Dealer" ? [
       {
         title: "Dealer Name",
@@ -156,13 +157,39 @@ const {roles} = props
         options: props.direct
       },] :[]),  */
       {
-        title: "Unit",
-        type: "text",
-        name: "machineName",
-        contains: "text",
-        inpprops: {
-         
-        },
+        title: "Reporting Head",
+        type: "select",
+        name: "roleId",
+        contains: "Select",
+        options: newroles,
+      },
+      {
+        title: 'Claim Approve',
+        type: 'select',
+        name: 'userType',
+        contains: 'Select',
+        validationProps: "Please Select Type",
+        options: [
+          { value: '', label: 'Select' },
+          { value: 'Yes', label: 'Yes' },
+          { value: 'No', label: 'No' },
+          
+        
+        ]
+      },
+      {
+        title: 'Status',
+        type: 'select',
+        name: 'userType',
+        contains: 'Select',
+        validationProps: "Please Select Type",
+        options: [
+          { value: '', label: 'Select' },
+          { value: 'Active', label: 'Active' },
+          { value: 'Inactive', label: 'Inactive' },
+          
+        
+        ]
       },
       {
         type: "hidden",
@@ -228,7 +255,7 @@ const {roles} = props
     return (
         <div className={classes.container}>
             <Popupcard
-                title="Add User" 
+                title="New User" 
 
             >
                 <CreateForm

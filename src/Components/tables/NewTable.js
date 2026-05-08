@@ -109,12 +109,15 @@ const StyledExpandIcon = styled(FaIcons.FaExpand)({
 
 const Table = ({
   searchFields,
+  template,                 
+  handleApplyFilter,     
+  handleResetFilters,
   handleDealerChange,
   anchorEl,
   handleClose,
   filters,
   setFilters,
-  handleApplyFilter,
+  // handleApplyFilter,
   handleFilterChange,
   handleFilterClick,
   filterColor,
@@ -130,13 +133,13 @@ const Table = ({
   value, onChange, styles, filterFields, onSort, //fetchPaginatedData, // sortedColumn, 
   totalElements,
   sortOrder,
-  hideSNo, approvalDate, showPlusCircle = false, handleAddClick,showPrintIcon = false,handlePrintIcon,showExcelIcon=false,handleExcelIcon
+  hideSNo, approvalDate, showPlusCircle = false, handleAddClick, showPrintIcon = false, handlePrintIcon, showExcelIcon = false, handleExcelIcon
 }) => {
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(rows ? rows : 10);
   const [rowsOptions, setRowsOptions] = React.useState(rows < 10 ? [5, 10, 25, 50, 100] : [10, 25, 50, 100]);
   const [fullscreen, setFullscreen] = useState(false);
-   const dispatch = useDispatch()
+  const dispatch = useDispatch()
   const emptyRows =
     page > 0 ? Math.max(0, (1 + page) * rowsPerPage - data.length) : 0;
 
@@ -328,21 +331,21 @@ const Table = ({
       return globalFound && columnFound;
     }); */
 
-    function extractValues(obj) {
-  let values = [];
+  function extractValues(obj) {
+    let values = [];
 
-  for (let key in obj) {
-    const value = obj[key];
+    for (let key in obj) {
+      const value = obj[key];
 
-    if (value && typeof value === "object") {
-      values = values.concat(extractValues(value)); // recurse for nested objects
-    } else {
-      values.push(value);
+      if (value && typeof value === "object") {
+        values = values.concat(extractValues(value)); // recurse for nested objects
+      } else {
+        values.push(value);
+      }
     }
-  }
 
-  return values;
-}
+    return values;
+  }
 
   const filterData = (sortedProducts, searchQuery, cols, colSearchQuery) => {
     let currentData = sortedProducts;
@@ -548,29 +551,29 @@ const Table = ({
 
 
           {/* Filter icon */}
-          <Col xs={12} md={3} style={{ display: "flex", justifyContent: "flex-end", alignItems: "center",gap:"10px" }}>
-              {showExcelIcon && (
+          <Col xs={12} md={3} style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: "10px" }}>
+            {showExcelIcon && (
               <FaIcons.FaFileExcel
                 color="red"
                 className={classes.showExcelIcon}
                 onClick={handleExcelIcon || (() => { })}
-                // style={{ fontSize: "20px", cursor: "pointer" }}
+              // style={{ fontSize: "20px", cursor: "pointer" }}
               />
             )}
-             {showPrintIcon && (
+            {showPrintIcon && (
               <FaIcons.FaPrint
                 color="blue"
                 className={classes.showPrintIcon}
                 onClick={handlePrintIcon || (() => { })}
-                // style={{ fontSize: "20px", cursor: "pointer" }}
+              // style={{ fontSize: "20px", cursor: "pointer" }}
               />
             )}
-           {showPlusCircle && (
+            {showPlusCircle && (
               <FaIcons.FaPlusCircle
                 color="#000"
                 className={classes.showPlusCircle}
                 onClick={handleAddClick || (() => { })}
-                // style={{ fontSize: "20px", cursor: "pointer" }}
+              // style={{ fontSize: "20px", cursor: "pointer" }}
               />
             )}
             {filters && (
@@ -579,7 +582,7 @@ const Table = ({
                 className={classes.showFilter}
                 color={filterColor || "green"}
                 onClick={handleFilterClick}
-                // style={{ fontSize: "20px", cursor: "pointer" }}
+              // style={{ fontSize: "20px", cursor: "pointer" }}
               />
             )}
           </Col>
@@ -741,7 +744,7 @@ const Table = ({
       {/* <Col style={{backgroundColor:"red",paddingTop:"8px",display:"block"}}> */}
 
       {/* </Col>  */}
-
+      {/* 
       <Popover
         open={Boolean(anchorEl || false)}
         anchorEl={anchorEl || ""}
@@ -752,7 +755,7 @@ const Table = ({
         }}
       >
         <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12, width: 250 }}>
-          {/* {searchFields?.map((field) => {
+          {searchFields?.map((field) => {
             const value = filters?.[field.name] || '';
             const showError = errors[field.name];
 
@@ -782,7 +785,7 @@ const Table = ({
                 InputLabelProps={field.type === 'date' ? { shrink: true } : undefined}
               />
             );
-          })} */}
+          })}
           {searchFields?.filter(field => field.type !== "hidden")
           ?.map((field) => {
             const value = filters?.[field.name] || '';
@@ -860,7 +863,61 @@ const Table = ({
             />
           </div>
         </div>
+      </Popover> */}
+      
+      <Popover
+        open={Boolean(anchorEl)}
+        anchorEl={anchorEl}
+        onClose={handleClose || (() => { })}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+      >
+        <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12, width: 250 }}>
+          {template?.fields?.map((field) => {
+            const value = filters?.[field.name] || '';
+            const commonProps = {
+              key: field.name,
+              label: field.title,
+              name: field.name,
+              value,
+              onChange: handleFilterChange,
+              size: "small",
+            };
+
+            return field.type === "select" ? (
+              <TextField {...commonProps} select>
+                {field.options.map((option) => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </TextField>
+            ) : (
+              <TextField
+                {...commonProps}
+                type={field.type}
+                InputLabelProps={field.type === 'date' ? { shrink: true } : undefined}
+              />
+            );
+          })}
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Button
+              variant="primary"
+              size="small"
+              onClick={handleApplyFilter}
+            >
+              Apply
+            </Button>
+
+            <FaIcons.FaUndo
+              title="Reset Filters"
+              style={{ color: '#555', cursor: 'pointer', fontSize: '18px' }}
+              onClick={handleResetFilters}
+            />
+          </div>
+        </div>
       </Popover>
+
     </IconContext.Provider>
   );
 };

@@ -1,251 +1,215 @@
-import React, { useState, useEffect, useCallback } from 'react';
-
+import React, { useState } from "react";
 import {
+  NewTable,
+  alertActions,
+  useSelector,
+  useDispatch,
+  classes,
+} from "../../../Components/CommonImports/CommonImports";
 
-  SearchCard,SimpleCard,CreateForm,Table,alertActions,modalActions,useSelector,useDispatch,api,downloadLink,useFetch,Provider,classes,Row, Button, NavCreateForm
-  } from '../../../Components/CommonImports/CommonImports'
-import CatSearchTable from './CatSearchTable';
-import AddCategories from './AddCategories';
+import CatSearchTable from "./CatSearchTable";
+import AddCategories from "./AddCategories";
+import UploadCategoryDocument from "./UploadDocument";
+import { motion } from "framer-motion";
 
+/* ================= STATIC DATA ================= */
+const STATIC_DATA = [
+  {
+    applicationNo: "APP-1001",
+    customerName: "Ramesh Traders",
+    customerType: "Individual",
+    sanctionAmount: 500000,
+  },
+  {
+    applicationNo: "APP-1002",
+    customerName: "Suresh Industries",
+    customerType: "Corporate",
+    sanctionAmount: 1200000,
+  },
+  {
+    applicationNo: "APP-1003",
+    customerName: "Kumar Enterprises",
+    customerType: "Individual",
+    sanctionAmount: 750000,
+  },
+];
 
-
-
-
-
-
-
-
-const rowWiseFields = 4;
-
-function CategoriesSearch(props) {
-
-  
-  const [data, setData] = useState ([]);
-  const [loadType, setLoadType] = useState ([{ value: "", label: "Select" }]);
-  const [prevWatchValues, setPrevWatchValues] = useState([]);
- 
-const { get, post, cache,response, loading, error } = useFetch({ data: [] });
-
-  const [showAlert, alertMessage, alertVariant] = useSelector((state) => [
-    state.alertProps.showAlert,
-    state.alertProps.alertMessage,
-    state.alertProps.alertVariant,
-  ]);
-
-  const [showModal, selectedForm, selectedData, modalWidth, modalLeft] = useSelector((state) => [
-    state.modalProps.showModal,
-    state.modalProps.selectedForm,
-    state.modalProps.selectedData,
-    state.modalProps.modalWidth,
-    state.modalProps.modalLeft,
-  ]);
-
+function CategoriesSearch() {
   const dispatch = useDispatch();
-  const AlertHandler = (alertContent, alertType) => {
+  const showAlert = useSelector((state) => state.alertProps.showAlert);
+
+  const [data, setData] = useState(STATIC_DATA);
+  const [filters, setFilters] = useState({});
+
+  /* ================= SLIDER STATE ================= */
+  const [slider, setSlider] = useState({
+    open: false,
+    action: null,
+    item: null,
+  });
+
+  /* ================= ALERT ================= */
+  const AlertHandler = (msg, type) => {
     dispatch(
       alertActions.showAlertHandler({
         showAlert: !showAlert,
-        alertMessage: alertContent,
-        alertVariant: alertType,
+        alertMessage: msg,
+        alertVariant: type,
       })
     );
   };
-  const loadInitialData = useCallback(async () => {
-    // const { ok } = response // BAD, DO NOT DO THIS
-    const loadData = await post(api + "/loadCategories/loadCategories",{random:Math.random(),"loadTime":Date().toLocaleString()});
 
-    const loadType = await get(api + "/loadCategories/loadOptionsCatType");
-    if (response.ok){
-      
-      
-      if(loadData.length > 0){
-        setData(loadData)}
-      
+  /* ================= SAVE CATEGORY ================= */
+  const saveFunction = (category) => {
+    if (category.categoryId) {
+      setData((prev) =>
+        prev.map((row) =>
+          row.categoryId === category.categoryId ? category : row
+        )
+      );
+      AlertHandler("Category Updated Successfully", "success");
+    } else {
+      setData((prev) => [
+        ...prev,
+        { ...category, categoryId: Date.now() },
+      ]);
+      AlertHandler("Category Created Successfully", "success");
     }
-    if(loadType.length > 0){
-      setLoadType([{ value: "", label: "Select" },...loadType])
-    }
-    
-        //  console.log(initialCusts)
-  }, [get, post, response]);
+    closeSlider();
+  };
 
-  useEffect(() => {
-    loadInitialData();
- 
-}, []);
-
-
-const  saveFunction = async (cat)=>{
-
-  const newCat = await post(api+"/loadCategories/create"  , cat)
- 
- if (response.ok) {
-
-
-
-   
-   
-   if(cat.categoryId > 0){
-     
- 
- setData(data.map((cust) => cust.categoryId === cat.categoryId ? cat : cust))
-    //
- 
-     dispatch(modalActions.hideModalHandler())
-     AlertHandler("Category Updated Successfully","success")
-   }else{
-     setData([...data, newCat])
-     dispatch(modalActions.hideModalHandler())
-     AlertHandler("Category Created Succesfully","success")
-   }
- }else{
-   dispatch(modalActions.hideModalHandler())
-   AlertHandler("Category Details Failed To Save","danger")
- } 
-//  setProduct([{ value: "", label: "Select" }])
-}
-
-  const actions = ["Add"];
+  /* ================= SLIDER HANDLERS ================= */
   const showFormHandler = (item, action) => () => {
-    console.log(action);
-     if (action === "Add") {
-        dispatch(
-          modalActions.showModalHandler({
-            selectedData: { ...item },
-            // modalWidth: '24%',
-            // modalLeft: '38%',
-            selectedForm: (
-              <AddCategories
-                onCancel={()=>dispatch(modalActions.hideModalHandler())}
-                selectedItem={{...item}}
-                loadType={loadType}
-                saveFunction = {saveFunction}
-            
-              />
-            ),
-            showModal: true,
-          })
-        );
-      }
-    };
-    
+    setSlider({
+      open: true,
+      action,
+      item,
+    });
+  };
 
+  const closeSlider = () => {
+    setSlider({
+      open: false,
+      action: null,
+      item: null,
+    });
+  };
+
+  /* ================= FILTER TEMPLATE ================= */
   const template = {
-    
     fields: [
-     
+      { title: "Application No", type: "text", name: "applicationNo" },
+      { title: "Customer Name", type: "text", name: "customerName" },
       {
-        title: "Category Name",
-        type: "text",
-        name: "categoryName",
-        contains: "text",
-        inpprops: {
-        
-        },
-      }, {
-        
-        title: "Categories Type",
+        title: "Customer Type",
         type: "select",
-        name: "categoryType",
-        contains: "select",
-      options:loadType
+        name: "customerType",
+        options: [
+          { value: "Individual", label: "Individual" },
+          { value: "Corporate", label: "Corporate" },
+        ],
       },
-      {
-        
-        title: "Show",
-        type: "select",
-        name: "toShow",
-        contains: "select",
-      options:[
-        {value:"Select",label:"Select"},
-            {value:"Yes",label:"Yes"},
-            {value:"No",label:"No"}
-          
-      ]    
-      }
-    
     ],
   };
 
-  const searchTemplate = {
-    heading: "search",
-    fields: [
-     
-    ],
+  /* ================= FILTER HANDLERS ================= */
+  const handleFilterChange = (e) => {
+    const { name, value } = e.target;
+    setFilters((prev) => ({ ...prev, [name]: value }));
   };
 
-
-    
-  function validate(watchValues, errorMethods) {
-    let { errors, setError, clearErrors } = errorMethods;
-
-    if (
-      watchValues.some(
-        (value, index) =>
-          value !== prevWatchValues[index] &&
-          value !== "" &&
-          value !== undefined
-      )
-    ) {
-    //  validateValues(watchValues[0],watchValues[1]);
-      setPrevWatchValues([...watchValues]);
-    }
-  }
-
-  function onSubmit(values) {
-console.log(values)
-   
-    searchDetails(values);
-  }
-  const searchDetails = async (values) => {
-    if(values.clicked=="Search"){
-      const orderapi = "/loadCategories/searchCategories";
-
-    const returnObject = await post(api + orderapi, values);
-    
-    console.log("return type ====>",returnObject)
-        if(returnObject.length>0){
-          console.log("return type ====>",returnObject)
-      setData(returnObject);
-    }else{
-      setData([])
-    }
-  }
-
+  const handleApplyFilter = () => {
+    const filtered = STATIC_DATA.filter((row) =>
+      Object.entries(filters).every(([key, value]) => {
+        if (!value) return true;
+        return row[key]
+          ?.toString()
+          .toLowerCase()
+          .includes(value.toLowerCase());
+      })
+    );
+    setData(filtered);
   };
-  
-  
+
+  const handleResetFilters = () => {
+    setFilters({});
+    setData(STATIC_DATA);
+  };
+
+  /* ================= RENDER ================= */
   return (
-    <div className={classes.container} >
-
-        <SearchCard
-        title="Search category"
-     
-        buttonName="Add"
-        onHeaderClick={showFormHandler({}, "Add")}
-        bottonShow={showModal}
+    <div
+      className={classes.container}
+      style={{ position: "relative", overflow: "hidden", height: "100vh" }}
+    >
+      {/* ================= TABLE ================= */}
+      <motion.div
+        animate={{
+          opacity: slider.open ? 0 : 1,
+          scale: slider.open ? 0.98 : 1,
+          pointerEvents: slider.open ? "none" : "auto",
+        }}
+        transition={{ duration: 0.25, ease: "easeInOut" }}
+        style={{
+          height: "100%",
+          width: "100%",          // ? full width
+          padding: "18px",        // ? spacing instead of margin
+          boxSizing: "border-box",
+        }}
       >
-        <CreateForm
-          template={template}
-          rowwise={rowWiseFields}
-         // watchFields={["palTrStatusId","unitName"]}
-          validate={validate}
-          onSubmit={onSubmit}
-          onCancel={props.onCancel}
-          buttonName="Search"
-         
-          /> </SearchCard>
-            
-            <SimpleCard md={12}>
-<Table cols={CatSearchTable(showFormHandler, actions)}
-          data={data} 
+
+
+        <NewTable
+          title="First Disbursement"
+          cols={CatSearchTable(showFormHandler)}
+          data={data}
           striped
-          rows={10} /> 
-      </SimpleCard>
+          rows={10}
+          template={template}
+          filters={filters}
+          setFilters={setFilters}
+          handleFilterChange={handleFilterChange}
+          handleApplyFilter={handleApplyFilter}
+          handleResetFilters={handleResetFilters}
+        />
+      </motion.div>
+
+      {/* ================= SLIDER ================= */}
+      <motion.div
+        initial={{ x: "100%" }}
+        animate={{ x: slider.open ? 0 : "100%" }}
+        transition={{ duration: 0.35, ease: "easeInOut" }}
+        style={{
+          position: "absolute",
+          top: '25px',
+          right: '10px',               // ? align exactly
+          width: "98%",          // ? full width
+          height: "100%",
+          background: "#fff",
+          boxShadow: "-6px 0 16px rgba(0,0,0,0.15)",
+          zIndex: 1000,
+          overflowY: "auto",
+        }}
+      >
+
+
+        {slider.open && slider.action === "Add" && (
+          <AddCategories
+            selectedItem={slider.item}
+            saveFunction={saveFunction}
+            onCancel={closeSlider}
+          />
+        )}
+
+        {slider.open && slider.action === "Upload" && (
+          <UploadCategoryDocument
+            selectedItem={slider.item}
+            onCancel={closeSlider}
+          />
+        )}
+      </motion.div>
     </div>
   );
 }
 
 export default CategoriesSearch;
-
-

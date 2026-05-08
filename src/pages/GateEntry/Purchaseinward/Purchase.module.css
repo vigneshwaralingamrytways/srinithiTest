@@ -1,0 +1,98 @@
+.popup90 {
+  width: 90vw !important;
+  max-width: 90vw !important;
+}
+
+/* ===== GRID LAYOUT ===== */
+.responsiveTable {
+  display: grid;
+  grid-template-columns: 180px 1fr 180px 1fr;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+  margin-bottom: 16px;
+}
+
+/* ===== LABEL ===== */
+.labelCell {
+  padding: 12px 14px;
+  background: #f8f9fa;
+  border-right: 1px solid #dee2e6;
+  border-bottom: 1px solid #dee2e6;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+}
+
+/* ===== VALUE ===== */
+.valueCell {
+  padding: 10px 14px;
+  border-bottom: 1px solid #dee2e6;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+}
+
+/* ===== INPUTS ===== */
+.valueCell input,
+.valueCell select {
+  width: 100%;
+  height: 36px;
+  border-radius: 6px;
+  border: 1px solid #ced4da;
+  padding: 6px 10px;
+  font-size: 14px;
+}
+
+/* ===== EMPTY CELL (for alignment) ===== */
+.emptyCell {
+  border-bottom: 1px solid #dee2e6;
+}
+
+/* ===== ADD BUTTON FULL WIDTH ===== */
+.fullRow {
+  grid-column: span 4;
+  padding: 12px;
+  display: flex;
+  justify-content: flex-end;
+  background: #ffffff;
+}
+
+.actionButton {
+  padding: 6px 18px;
+  border-radius: 6px;
+  border: none;
+  background: #0d6efd;
+  color: #fff;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* ===== PROCESS BUTTON ===== */
+.processRow {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.processButton {
+  padding: 8px 24px;
+  background: #198754;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) {
+  .responsiveTable {
+    grid-template-columns: 140px 1fr;
+  }
+
+  .fullRow {
+    grid-column: span 2;
+  }
+}

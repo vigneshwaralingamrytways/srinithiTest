@@ -12,7 +12,8 @@ import CheckOut from './Popup/CheckOut';
 import CancelTransaction from './Popup/CancelTransaction';
 import ChangeRack from './Popup/ChangeRack';
 import ChangeLocation from './Popup/ChangeLocation';
-import {saveAs} from 'file-saver'
+import NewTable from "../../../Components/NewTable/NewTable";
+
 
 
 
@@ -34,7 +35,9 @@ function SearchPallet(props) {
   const [prevWatchValues, setPrevWatchValues] = useState([]);
   const [active,setActive] = useState("Yes");
   const [checkOut,setCheckOut] = useState(true)
-  const roleId = parseFloat(localStorage.getItem('roleId'))
+  const [defaultValues, setdefaultValues] = useState(null);
+  // const roleId = parseFloat(localStorage.getItem('roleId'))
+  const activityId = useSelector((state) => state.sideBar.activityId);
 const { get, post, cache,response, loading, error } = useFetch({ data: [] });
 
   const [showAlert, alertMessage, alertVariant] = useSelector((state) => [
@@ -540,6 +543,32 @@ const  saveCheckOut = async (pallet)=>{
     }
   }
 
+  const exportExcel = () => {
+    // const isAnyFieldFilled = filterFields?.some(field => {
+    //   console.log("file====>",field,defaultValues)
+    //   const val = defaultValues?.[field];
+    //   return val !== undefined || val !== null || val !== "" || val !== "0" || val !== "Select";
+    // });
+    const isAnyFieldFilled = defaultValues ?  Object.values(defaultValues).some(val => {
+      return (
+        val !== undefined ||
+        val !== null ||
+        val !== "" ||
+        val !== "0" ||
+        val !== "Select"
+      );
+    }) : false;
+
+
+    if (!isAnyFieldFilled) {
+      AlertHandler("Please fill all filter fields before exporting Excel.", "danger");
+      return;
+    }
+
+    // Call your existing searchDetails for excel export
+    searchDetails({ ...defaultValues, clicked: "print" });
+  };
+
   function onSubmit(values) {
 console.log(values)
     const status=parseFloat(values.palTrStatusId) === 1 ? "Yes" : "No"
@@ -583,24 +612,38 @@ console.log(values)
           }
        }
   };
-  
-  const handleDownload = async()=>{
-    if(data.length>0){
-     const obj = await post(api+`/palletTransaction/excelReport`,data);
-     if(response.ok){
-      const blob = await response.blob();
-      const fileName  = "FGStockPalletExcelReport.xlsx";
-      saveAs(blob,fileName);
-     }
-    }else{
-      AlertHandler("Data not Available","danger")
-    }
-  }
 
+  const exportPrint = () => {
+    // const isAnyFieldFilled = filterFields?.some(field => {
+    //   console.log("file====>",field,defaultValues)
+    //   const val = defaultValues?.[field];
+    //   return val !== undefined || val !== null || val !== "" || val !== "0" || val !== "Select";
+    // });
+    const isAnyFieldFilled = defaultValues ?  Object.values(defaultValues).some(val => {
+      return (
+        val !== undefined ||
+        val !== null ||
+        val !== "" ||
+        val !== "0" ||
+        val !== "Select"
+      );
+    }) : false;
+
+
+    if (!isAnyFieldFilled) {
+      AlertHandler("Please fill all filter fields before exporting Excel.", "danger");
+      return;
+    }
+
+    // Call your existing searchDetails for excel export
+    searchDetails({ ...defaultValues, clicked: "print" });
+  };
+  
+  
   return (
     <div className={classes.container} >
 
-        <SearchCard
+        {/* <SearchCard
         title="Search Pallet"
      
         buttonName=""
@@ -623,9 +666,6 @@ console.log(values)
               <Button  type="submit" name="print" variant="secondary" className={classes.btn}>
                 Print
               </Button>
-              <Button  onClick={handleDownload} variant="secondary" className={classes.btn}>
-                Export Excel
-              </Button>
               <Button variant="danger" className={classes.btn}>
                 Cancel
               </Button>
@@ -638,7 +678,29 @@ console.log(values)
           data={data} 
           striped
           rows={10} /> 
-      </SimpleCard>
+      </SimpleCard> */}
+
+
+       <NewTable
+              cols={SearchPalletTable(
+                showFormHandler,
+                actions,active,activityId)}
+              data={data}
+              striped
+              itle="Search Pallet"
+              // showPlusCircle={true}
+              // handleAddClick={showFormHandler({}, "customerForm", [0, 10, 2])}
+              template={template}
+              rowwise={rowWiseFields}
+              validate={validate}
+              onSubmit={onSubmit}
+              onCancel={props.onCancel}
+              buttonName="Search"
+              showPrintIcon={true}
+              handlePrintIcon={exportPrint}
+      
+      
+            />
     </div>
   );
 }

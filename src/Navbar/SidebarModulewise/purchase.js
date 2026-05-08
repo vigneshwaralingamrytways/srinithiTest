@@ -110,7 +110,8 @@ export const purchaseMenu = (roleId,userId,departmentIds) => [
   ]: ([1,17,18].includes(roleId) && [1,20].includes(departmentIds))
   ? [
     {
-      title: 'RM CHM PAK Material',
+      // title: 'RM CHM PAK Material',
+      title: 'RM Import',
       path: '/purchase/ceoMatprsearch',
       icon:  <LetterIcon letter="C" />,
       data :{poTypes:"Po"}

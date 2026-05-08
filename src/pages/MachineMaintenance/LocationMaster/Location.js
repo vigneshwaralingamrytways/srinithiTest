@@ -13,6 +13,7 @@ import NewLocation from './NewLocation';
 import { Row, Col,Button, Alert } from "react-bootstrap";
 import LocationSearchTable from './Table/LocationSearchTable';
 import {data} from "./Table/data";
+import NewTable from "../../../Components/NewTable/NewTable";
 
 const rowWiseFields = 4;
 
@@ -117,7 +118,7 @@ function Location(props) {
   
   return (
     <div className={classes.container}>
-      <SearchCard
+      {/* <SearchCard
         title="Location search"
         buttonName="Add Location"
         onHeaderClick={showFormHandler({}, "Add")}
@@ -141,7 +142,30 @@ function Location(props) {
          data={data}  striped
                   rows={10} />
         
-  </SimpleCard> 
+  </SimpleCard>  */}
+
+
+  <NewTable
+        cols={LocationSearchTable(
+          showFormHandler,
+          actions
+
+        )}
+        data={data}
+
+        striped
+
+        rows={25}
+        title="Location search"
+        showPlusCircle={true}
+        handleAddClick={showFormHandler({}, "Add")}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        buttonName="Search"
+      />
     </div>
   );
 }

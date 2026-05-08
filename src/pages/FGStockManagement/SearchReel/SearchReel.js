@@ -10,7 +10,7 @@ import EditReel from './EditReel';
 import CheckOut from './CheckOut';
 import CancelTransaction from './CancelTransaction';
 import ChangeZone from './ChangeZone';
-
+import NewTable from "../../../Components/NewTable/NewTable";
 
 
 
@@ -31,8 +31,9 @@ function SearchReel(props) {
   const [prevWatchValues, setPrevWatchValues] = useState([]);
   const [active,setActive] = useState("Yes")
   const [checkOut,setCheckOut] = useState(true)
-  const roleId = parseFloat(localStorage.getItem('roleId'))
-
+  // const roleId = parseFloat(localStorage.getItem('roleId'))
+  const activityId = useSelector((state) => state.sideBar.activityId);
+const [defaultValues, setdefaultValues] = useState(null);
 const { get, post, cache,response, loading, error } = useFetch({ data: [] });
 
   const [showAlert, alertMessage, alertVariant] = useSelector((state) => [
@@ -430,6 +431,32 @@ if (reelStatusId) {
     }
   }
 
+  const exportExcel = () => {
+    // const isAnyFieldFilled = filterFields?.some(field => {
+    //   console.log("file====>",field,defaultValues)
+    //   const val = defaultValues?.[field];
+    //   return val !== undefined || val !== null || val !== "" || val !== "0" || val !== "Select";
+    // });
+    const isAnyFieldFilled = defaultValues ?  Object.values(defaultValues).some(val => {
+      return (
+        val !== undefined ||
+        val !== null ||
+        val !== "" ||
+        val !== "0" ||
+        val !== "Select"
+      );
+    }) : false;
+
+
+    if (!isAnyFieldFilled) {
+      AlertHandler("Please fill all filter fields before exporting Excel.", "danger");
+      return;
+    }
+
+    // Call your existing searchDetails for excel export
+    searchDetails({ ...defaultValues, clicked: "print" });
+  };
+
   function onSubmit(values) {
     const status=parseFloat(values.reelStatusId) === 1 ? "Yes" : "No"
     setActive(status);
@@ -471,7 +498,7 @@ if (reelStatusId) {
   return (
     <div className={classes.container} >
 
-        <SearchCard
+        {/* <SearchCard
         title="Search Reel"
      
         buttonName=""
@@ -506,7 +533,29 @@ if (reelStatusId) {
           data={data} 
           striped
           rows={10} /> 
-      </SimpleCard>
+      </SimpleCard> */}
+
+       <NewTable
+        cols={SearchReelTable(
+          showFormHandler,
+          actions,active,activityId)}
+        data={data}
+        striped
+        rows={25}
+        title="Search Reel"
+        // showPlusCircle={true}
+        // handleAddClick={showFormHandler({}, "customerForm", [0, 10, 2])}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        buttonName="Search"
+        showExcelIcon={true}
+        handleExcelIcon={exportExcel}
+
+
+      />
     </div>
   );
 }

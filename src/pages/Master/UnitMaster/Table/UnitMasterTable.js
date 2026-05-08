@@ -8,16 +8,21 @@ import {AiOutlinePullRequest,AiOutlineReconciliation} from 'react-icons/ai'
 export const UnitMasterTable = (showFormHandler,actions) => {
   return [
     {
-      title: 'Name',
-      align:'center',
-      render: rowData => {
-        return <span>{rowData.unitname}</span>;
-      
-      },
-      
+      title: 'Loan No',
+      align: 'center',
+      sticky: true,
+      left: 0,
+      render: rowData => <span>{rowData.loanno}</span>,
     },
     {
-      title: 'Price Last Updated Date',
+      title: 'Client Name',
+      align: 'center',
+      sticky: true,
+      left: 120, // width of Loan No column
+      render: rowData => <span>{rowData.unitname}</span>,
+    },
+    {
+      title: 'Start & End Date',
       align:'center',
       render: rowData => {
         return <span>{rowData.pricedate}</span>;
@@ -26,14 +31,10 @@ export const UnitMasterTable = (showFormHandler,actions) => {
       
     },
       {
-        title: 'Price Upload',
+        title: 'Sanction Amt',
         align:'center',
         render: rowData => {
           return  <div style={{display:"flex",justifyContent:"space-around"}}> 
-         <div title="Price Upload">
-          <FaIcons.FaUpload style={{cursor:"pointer"}} onClick={showFormHandler(rowData,actions[0])}></FaIcons.FaUpload>
-          </div>
-
          <div title="Price Approve" > <FaIcons.FaCheckCircle style={{ cursor: "pointer",color: "green" }} onClick={showFormHandler(rowData,actions[2])} ></FaIcons.FaCheckCircle> 
             </div>
 
@@ -41,7 +42,7 @@ export const UnitMasterTable = (showFormHandler,actions) => {
        
         },
       },  {
-        title: 'Terms Last Updated Date',
+        title: 'Ppl Bal',
         align:'center',
         render: rowData => {
           return <span>{rowData.termsLastDate}</span>;
@@ -50,23 +51,109 @@ export const UnitMasterTable = (showFormHandler,actions) => {
         
       },
       
-      {
-        title: 'Terms Upload',
+       {
+        title: 'Catchup Bal',
         align:'center',
         render: rowData => {
-          return <div style={{display:"flex",justifyContent:"space-around"}}>  
-         
-         <div title="Terms Upload"> 
-          <FaIcons.FaUpload style={{cursor:"pointer"}} onClick={showFormHandler(rowData,actions[1])}></FaIcons.FaUpload>
-          </div>
-         
-         <div title="Terms Approve" > <FaIcons.FaCheckCircle style={{ cursor: "pointer",color: "green" }} onClick={showFormHandler(rowData,actions[2])} ></FaIcons.FaCheckCircle> 
-            </div>
-          </div>
-     
+          return <span>{rowData.catchup}</span>;
+        
         },
-      }
-      ,
+        
+      },
+       {
+        title: 'Ppl Due',
+        align:'center',
+        render: rowData => {
+          return <span>{rowData.ppldue}</span>;
+        
+        },
+        
+      },
+       {
+        title: 'Interest Due',
+        align:'center',
+        render: rowData => {
+          return <span>{rowData.interestdue}</span>;
+        
+        },
+        
+      },
+       {
+        title: 'Overdue Days',
+        align:'center',
+        render: rowData => {
+          return <span>{rowData.duedays}</span>;
+        
+        }, 
+      },
+       {
+        title: 'Total Due',
+        align:'center',
+        render: rowData => {
+          return <span>{rowData.totaldue}</span>;
+        
+        },
+        
+      },
+       {
+        title: 'Int Rate',
+        align:'center',
+        render: rowData => {
+          return <span>{rowData.intrate}</span>;
+        
+        },
+        
+      },
+       {
+        title: 'Catchup',
+        align:'center',
+        render: rowData => {
+          return <span>{rowData.catchup}</span>;
+        
+        },
+        
+      },
+       {
+        title: 'Frequency',
+        align:'center',
+        render: rowData => {
+          return <span>{rowData.Frequency}</span>;
+        
+        },
+        
+      },
+      {
+      title: 'Due Date',
+      align:'center',
+      render: rowData => {
+        return <span>{rowData.duedate}</span>;
+      
+      },
+      
+    },
+    {
+      title: 'Tenure',
+      align:'center',
+      render: rowData => {
+        return <span>{rowData.tenure}</span>;
+      
+      },
+      
+    },
+    {
+      title: 'Due as on Date',
+      align:'center',
+      render: rowData => {
+          return  <div style={{display:"flex",justifyContent:"space-around"}}> 
+         <div title="Price Approve" > <FaIcons.FaCalculator style={{ cursor: "pointer",color: "green" }} onClick={showFormHandler(rowData,actions[2])} ></FaIcons.FaCalculator> 
+            </div>
+
+</div>
+       
+        },
+      
+    },
+      
   ];
 };
 

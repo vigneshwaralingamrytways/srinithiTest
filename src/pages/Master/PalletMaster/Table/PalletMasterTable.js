@@ -11,38 +11,45 @@ export const PalletMasterTable = (showFormHandler,actions) => {
   
   return [
     {
-      title: 'Unit',
+      title: 'Client Type',
       align:'left',
       render: rowData => {
-        return <span>{rowData.unit}</span>;
+        return <span>{rowData.clienttype}</span>;
       },
     },
     {
-      title: 'Pallet Number',
+      title: 'Client',
       align:'left',
       render: rowData => {
-        return <span>{rowData.palletnumber}</span>;
+        return <span>{rowData.client}</span>;
       },
     },
     {
-      title: 'Make',
+      title: 'Loan No',
       align:'left',
       render: rowData => {
-        return <span>{rowData.make}</span>;
+        return <span>{rowData.loanno}</span>;
       },
     },
     {
-      title: 'Description',
+      title: 'Request Type',
       align:'left',
       render: rowData => {
-        return <span>{rowData.description}</span>;
+        return <span>{rowData.requestType}</span>;
       },
     },
     {
-      title: 'Status',
+      title: 'Request Date',
       align:'left',
       render: rowData => {
-        return <span>{rowData.status}</span>;
+        return <span>{rowData.date}</span>;
+      },
+    },
+    {
+      title: 'Remarks',
+      align:'left',
+      render: rowData => {
+        return <span>{rowData.remarks}</span>;
       },
     },
     

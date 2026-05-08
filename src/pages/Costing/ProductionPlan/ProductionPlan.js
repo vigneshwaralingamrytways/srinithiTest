@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {SearchCard,SimpleCard,CreateForm,Table,alertActions,modalActions,useSelector,useDispatch,api,downloadLink,useFetch,Provider,classes, Row, Button} from '../../../Components/CommonImports/CommonImports'
 import ProductionPlanTable from './Table/ProductionPlanTable';
+import NewTable from "../../../Components/NewTable/NewTable";
 
 
 const rowWiseFields = 4;
@@ -176,7 +177,7 @@ function ProductionPlan(props) {
   return (
     <div className={classes.container} >
     
-    <SearchCard
+    {/* <SearchCard
         title="Production Plan"
         // buttonName="Material Cost"
         // // onHeaderClick={showFormHandler({}, "Add")}
@@ -196,7 +197,30 @@ function ProductionPlan(props) {
           data={data} striped
        
           />  
-      </SimpleCard>
+      </SimpleCard> */}
+
+
+      <NewTable
+            cols={ProductionPlanTable(
+              showFormHandler,
+              actions
+              
+            )}
+            data={data}
+            
+            striped
+            
+            rows={25}
+            title="Production Plan"
+            // showPlusCircle={true}
+            // handleAddClick={showFormHandler({},"Add")}
+            template={template}           
+            rowwise={rowWiseFields}       
+            validate={validate}           
+            onSubmit={onSubmit}           
+            onCancel={props.onCancel}     
+            buttonName="Search"
+          />
     </div>
   );
 }

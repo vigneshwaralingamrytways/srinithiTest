@@ -87,9 +87,9 @@ export const OrderTable = (showFormHandler,actions) => {
       render: rowData => {
         return (
         <>{rowData.isDraft==="Yes" ? "Draft Po":
-        ["Awaiting_Approval","Created","Certified","Commercial_And_Purchase_Approved"].includes(`${rowData.status}`) ? 
+        ["Awaiting_Approval","Created","Certified","Commercial_And_Purchase_Approved","Commercial_Approved", "HO_Approved", "Purchase_Approved", "Finance_Approved"].includes(`${rowData.status}`) ? 
         <span style={{cursor:"pointer",color:"blue"}} onClick={showFormHandler(rowData,actions[2])}>{rowData.status}</span> :
-        <span style={{color:"gray"}} >{rowData.status}</span>
+        <span style={{color:"gray"}} onClick={showFormHandler(rowData,actions[2])}>{rowData.status}</span>
         }</>
          )},
     },

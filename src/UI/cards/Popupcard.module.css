@@ -1,54 +1,93 @@
+/* ===== CARD CONTAINER ===== */
 .card {
   display: flex;
-  margin: 0.5rem 0.5rem 0.5rem 0.5em;
+  flex-direction: column;
+
+  /* margin: 0.5rem; */
   box-shadow: 0px 0px 0px 0px rgb(190, 190, 190);
   max-width: 100%;
-  max-height: fit-content;
+
+  height: 100%;          /* fill parent */
+  min-height: 100vh;     /* fallback */
+
   border: none;
   position: relative;
+
+  overflow: hidden;     /* prevents outer scrollbar */
 }
 
+/* ===== TITLE / HEADER ===== */
 .title {
   display: flex;
   justify-content: center;
-  width: 100%;
   align-items: center;
+  
+  width: 100%;
+  height: 2.2em;
+
   background-color: #170462;
   color: aliceblue;
-  height: 2.2em;
-  border-radius: 6px;
-  border-bottom-right-radius: 0px;
-  border-bottom-left-radius: 0px;
+
+  border-radius: 6px 6px 0 0;
   font-size: 1.5rem;
+
   position: relative;
+  flex-shrink: 0;        /* header never shrinks */
 }
+
+/* ===== CLOSE ICON ===== */
 .closeicon {
   position: absolute;
-  top: 10px;
+  top: 6px;
   right: 10px;
+
   background-color: transparent;
   border: none;
   color: #ffffff;
   font-size: 1.5rem;
+
   cursor: pointer;
   transition: transform 0.2s ease, color 0.1s ease, background-color 0.1s ease;
 }
 
 .closeicon:hover {
   transform: scale(1.2);
-  color: #ffffff;
-  background-color: #f04e4e; 
-  border-radius: 50%; 
+  background-color: #f04e4e;
+  border-radius: 50%;
 }
 
+/* ===== BODY (SCROLL AREA) ===== */
 .propsbody {
-  padding: 0.5rem 0.5rem;
-  max-height: 490px;
-  overflow-y: auto;
+  flex: 1;                 /* takes remaining height */
+  padding: 0.5rem;
+
+  overflow-y: auto;        /* scrolling works */
+  overflow-x: hidden;
+
+  max-height: none;        /* remove fixed heights */
 }
 
+/* ===== HIDE SCROLLBAR (BUT KEEP SCROLLING) ===== */
+
+/* Chrome, Edge, Safari */
+.propsbody::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* Firefox */
+.propsbody {
+  scrollbar-width: none;
+}
+
+/* Old Edge / IE */
+.propsbody {
+  -ms-overflow-style: none;
+}
+
+/* ===== MOBILE ===== */
 @media only screen and (max-width: 600px) {
-  .propsbody {
-    max-height: 620px;
+  .title {
+    font-size: 1.2rem;
   }
 }

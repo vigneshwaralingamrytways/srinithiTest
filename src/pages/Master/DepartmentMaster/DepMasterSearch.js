@@ -1,230 +1,183 @@
-import React, { useState, useEffect,useCallback } from 'react';
-import SearchCard from '../../../UI/cards/SearchCard';
-import NavCreateForm from '../../../Components/Forms/NavCreateForm';
-import Table from '../../../Components/tables/Table';
-import SimpleCard from '../../../UI/cards/SimpleCard';
-import classes from '../Master.module.css';
-import { useSelector, useDispatch } from "react-redux";
+import React, { useState } from 'react';
+import { useDispatch } from "react-redux";
 import { alertActions } from '../../../store/alert-slice';
-import { modalActions } from '../../../store/modal-Slice';
-import api, {downloadLink} from '../../../Api';
-import useFetch, { Provider } from "use-http";
-import NewDepartment from './NewDepartment';
+import { NewTable } from '../../../Components/CommonImports/CommonImports';
 import DepTable from './DepTable';
-import CreateForm from '../../../Components/Forms/CreateForm';
+import Memo from './Memo';
+import classes from '../Master.module.css';
+import { moduleActions } from "../../../store/module-slice";
 
-
-
-const rowWiseFields = 4;
-
-function DepMasterSearch(props) {
- 
-  
-    const [loadState,setLoadState] =useState(Math.random())
-  const [department, setDepartment] = useState([]);
-  const { get, post, response, loading, error } = useFetch({ data: [] });
-    const [showAlert, alertMessage, alertVariant] = useSelector((state) => [
-    state.alertProps.showAlert,
-    state.alertProps.alertMessage,
-    state.alertProps.alertVariant,
-  ]);
-
-  const [showModal, selectedForm, selectedData,modalWidth,modalLeft] = useSelector((state) => [
-    state.modalProps.showModal,
-    state.modalProps.selectedForm,
-    state.modalProps.selectedData,
-    state.modalProps.modalWidth,
-    state.modalProps.modalLeft,
-  ]);
-
+function DepMasterSearch() {
   const dispatch = useDispatch();
+
   const AlertHandler = (alertContent, alertType) => {
     dispatch(
       alertActions.showAlertHandler({
-        showAlert: !showAlert,
+        showAlert: true,
         alertMessage: alertContent,
         alertVariant: alertType,
       })
     );
   };
-  
 
-  const loadInitialCustomers = useCallback(async () => {
-    // const { ok } = response // BAD, DO NOT DO THIS
-    const initialRols = await get(api+"/department/department");
-   
-    if (response.ok) setDepartment(initialRols);
-    
-    console.log(initialRols)
-  }, [get, response,loadState]);
-
-  useEffect(() => { loadInitialCustomers() }, [loadInitialCustomers]) // componentDidMount
-
-  const  departmentSave = async (Department)=>{
-    const newDepartment = await post(api+'/department/create', Department)
-    if (response.ok) {
-      if(Department.departmentId){
-        setDepartment(department.map((dep) => dep.departmentId === Department.departmentId ? Department : dep))
-        dispatch(modalActions.hideModalHandler())
-        AlertHandler("Department Updated Successfully","success")
-      }else{
-        setDepartment([...department, newDepartment])
-        dispatch(modalActions.hideModalHandler())
-        AlertHandler("Department Created Succesfully","success")
-      }
-    }else{
-      dispatch(modalActions.hideModalHandler())
-      AlertHandler("Department Details Failed To Save","danger")
+  /* ================= STATIC DATA ================= */
+  const [originalData] = useState([
+    {
+      date: "2025-12-01 / 2025-12-31",
+      applicationNo: "APP001",
+      groupName: "ABC Manufacturing Pvt Ltd",
+      countryName: "Individual",
+      limit: "5,00,000",
+      disperse: "4,50,000",
+      loanStatus: "PENDING",
+      verifiedBy: "Credit Officer",
+      remarks: "Initial review completed",
+      AppNo: "APP001",
+      regionName: "North India"
+    },
+    {
+      date: "2025-11-15 / 2025-12-15",
+      applicationNo: "APP002",
+      groupName: "XYZ Auto Components",
+      countryName: "Firm",
+      limit: "12,50,000",
+      disperse: "10,00,000",
+      loanStatus: "APPROVED",
+      verifiedBy: "Rajesh Kumar",
+      remarks: "Documents verified, limit sanctioned",
+      AppNo: "APP002",
+      regionName: "South India"
+    },
+    {
+      date: "2025-12-10 / 2026-01-10",
+      applicationNo: "APP003",
+      groupName: "PQR Engineering Ltd",
+      countryName: "Company",
+      limit: "75,000",
+      disperse: "0",
+      loanStatus: "REJECTED",
+      verifiedBy: "Suresh Patel",
+      remarks: "Insufficient collateral",
+      AppNo: "APP003",
+      regionName: "North America"
     }
-  }
-  const actions = ["Edit","Add"];
-  const showFormHandler = (item, action) => () => {
-    console.log(action);
-    if (action === "edit") {
-      dispatch(
-        modalActions.showModalHandler({
-          selectedData: { ...item },
-          modalWidth: '24%',
-             modalLeft: '38%',
-           selectedForm: (
-            <NewDepartment
-              onCancel={()=>dispatch(modalActions.hideModalHandler())}
-              selectedItem={selectedData}
-              departmentSave = {departmentSave}
-             
-            />
-          ),
-          showModal: true,
-        })
-      );
-    } else if (action === "Add") {
-      dispatch(
-        modalActions.showModalHandler({
-          selectedData: { ...item },
-          modalWidth: '24%',
-             modalLeft: '38%',
-           selectedForm: (
-            <NewDepartment
-              onCancel={()=>dispatch(modalActions.hideModalHandler())}
-              selectedItem={{...item}}
-              departmentSave = {departmentSave}
-              
-            />
-          ),
-          showModal: true,
-        })
-      );
-    }
-  };
-  
+  ]);
+
+  const [data, setData] = useState([...originalData]);
+  const [filters, setFilters] = useState({});
+  const [anchorEl, setAnchorEl] = useState(null);
+
   const template = {
-   // heading: "Department Search",
     fields: [
-       
-      {   
-      
-        title: "Department Name",
-        type: "text",
-        name: "departmentName",
-        contains: "text",
-        inpprops: {},
-    },{   
-      
-      title: "Department Name",
-      type: "text",
-      name: "departmentHead",
-      contains: "text",
-      inpprops: {},
-  },{   
-      
-    title: "Department Name",
-    type: "text",
-    name: "assDepartmentHead",
-    contains: "text",
-    inpprops: {},
-},
-    ],
+      { title: "Loan No", type: "text", name: "applicationNo" },
+      { title: "Customer Name", type: "text", name: "groupName" },
+      {
+        title: "Loan Type",
+        type: "select",
+        name: "countryName",
+        options: [
+          { value: "Individual", label: "Individual" },
+          { value: "Firm", label: "Firm" },
+          { value: "Company", label: "Company" }
+        ]
+      },
+    ]
   };
 
- 
-  function validate(watchValues, errorMethods) {
-    let { errors, setError, clearErrors } = errorMethods;
-    
+  /* ================= FILTER HANDLERS ================= */
+  const handleFilterClick = (event) => setAnchorEl(event.currentTarget);
+  const handleClose = () => setAnchorEl(null);
 
-   
+  const handleFilterChange = (event) => {
+    const { name, value } = event.target;
+    setFilters(prev => ({ ...prev, [name]: value }));
+  };
 
-  }
-  const searchDetails = async (values) => {
-    console.log("values",values)
-    if(values.clicked=="Search"){
-      const orderapi = "/department/searchDepartment";
+  const handleApplyFilter = () => {
+    const filteredData = originalData.filter(row =>
+      Object.entries(filters).every(([key, value]) => {
+        if (!value) return true;
+        return row[key]?.toString().toLowerCase().includes(value.toLowerCase());
+      })
+    );
+    setData(filteredData);
+    handleClose();
+  };
 
-    const returnObject = await post(api + orderapi, values);
-    
-        if(returnObject.length>0){
-          console.log("returnObject",returnObject)
-      setDepartment(returnObject);
-    }else{
-      setDepartment([])
-    }
-  }
-}
+  const handleResetFilters = () => {
+    setFilters({});
+    setData([...originalData]);
+    handleClose();
+  };
 
+  /* ================= SLIDER STATE ================= */
+  const [activeView, setActiveView] = useState(null);
+  const [selectedRow, setSelectedRow] = useState(null);
 
-  function onSubmit(values) {
-    console.log(values);
-    
-    searchDetails(values);
-  }
-  
-  
- 
+  /* ================= SLIDER HANDLERS ================= */
+  const openSlider = (row, action) => {
+    setSelectedRow(row);
+    setActiveView(action);
+    dispatch(moduleActions.setPopupOpen(true));
+  };
+
+  const closeSlider = () => {
+    setSelectedRow(null);
+    setActiveView(null);
+    dispatch(moduleActions.setPopupOpen(false));
+  };
+
   return (
-    <div className={classes.container}>
-   {/*    <SimpleCard 
-     
-        
-        >
-        <NavCreateForm
-        onHeaderClick={showFormHandler({}, "Add")}
-          AddbuttonName="Add"
-          template={template}
-          rowwise={rowWiseFields}
-         validate={validate}
-         onSubmit={onSubmit}
-          onCancel={props.onCancel}
-               buttonName="Search"
-               bottonShow={showModal}
-        ></NavCreateForm>
-   
-   </SimpleCard> */}
-     <SearchCard
-        title="Department Search"
-        buttonName="Add"
-        onHeaderClick={showFormHandler({}, "Add")}
-        bottonShow={showModal}
+    <div style={{ position: 'relative' }}>
+
+      {/* ================= TABLE ================= */}
+      {!activeView && (
+        <div style={{ width: '80vw', margin: '25px 18px' }}>
+          <NewTable
+            cols={DepTable(openSlider)}
+            data={data}
+            template={template}
+            title="Create Loan Memo"
+            rows={25}
+            filters={filters}
+            setFilters={setFilters}
+            handleFilterChange={handleFilterChange}
+            handleApplyFilter={handleApplyFilter}
+            handleResetFilters={handleResetFilters}
+            anchorEl={anchorEl}
+            handleFilterClick={handleFilterClick}
+            handleClose={handleClose}
+            filterColor={Object.values(filters).some(f => f) ? "red" : "green"}
+          />
+        </div>
+      )}
+
+      {/* ================= FULL WIDTH SLIDER ================= */}
+      <div
+      className="sliderContainer hideScrollbar"
+        style={{
+          position: 'fixed',
+          top: '25px',
+          right: '45px',
+          width: '75%',
+          height: '100vh',
+          backgroundColor: '#fff',
+          transform: activeView ? 'translateX(0)' : 'translateX(100%)',
+          transition: 'transform 0.35s ease-in-out',
+          zIndex: 2000,
+          overflowY: 'auto'
+        }}
       >
-        <CreateForm
-          template={template}
-          rowwise={rowWiseFields}
-          validate={validate}
-          onSubmit={onSubmit}
-          onCancel={props.onCancel}
-          buttonName="Search" /> </SearchCard>
+        {activeView && (
+          <Memo
+            selectedItem={selectedRow}
+            onCancel={closeSlider}
+          />
+        )}
+      </div>
 
-
-
-   <SimpleCard md={12}>
-    
-               <Table cols={DepTable(showFormHandler, actions)} 
-          data={department}   striped
-                  rows={10} />
-        
-  </SimpleCard> 
     </div>
   );
 }
 
 export default DepMasterSearch;
-
-

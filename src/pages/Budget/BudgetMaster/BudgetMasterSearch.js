@@ -7,6 +7,7 @@ import BudgetMasterTable from './Table/BudgetMasterTable';
 import BudgetDepartment from './Popup/BudgetDepartment';
 import AddUser from './Popup/AddUser';
 import { saveAs } from "file-saver"
+import NewTable from "../../../Components/NewTable/NewTable";
 
 const rowWiseFields = 4;
 
@@ -213,6 +214,8 @@ function BudgetMasterSearch(props) {
   };
 
   
+
+  
   function validate(watchValues, errorMethods) {
     let { errors, setError, clearErrors } = errorMethods;
   }
@@ -250,7 +253,7 @@ function BudgetMasterSearch(props) {
   }
   return (
     <div className={classes.container} >
-      <SearchCard
+      {/* <SearchCard
         title="Budget Master"
         buttonName="Add"
         onHeaderClick={showFormHandler({}, "Add")}
@@ -285,7 +288,34 @@ function BudgetMasterSearch(props) {
           rows={10}
           striped
         />
-      </SimpleCard>
+      </SimpleCard> */}
+
+
+      <NewTable
+        cols={BudgetMasterTable(
+          showFormHandler
+
+        )}
+        data={data}
+        // includeCheck = {1}
+          // checkBoxEvent={onCheckBoxEvent}
+        striped
+        rows={25}
+        title="Budget Master"
+        showPlusCircle={true}
+        
+        handleAddClick={showFormHandler({},  "Add")}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        buttonName="Search"
+        showExcelIcon={true}
+        handleExcelIcon={excelDownload}
+
+
+      />
     </div>
   );
 }

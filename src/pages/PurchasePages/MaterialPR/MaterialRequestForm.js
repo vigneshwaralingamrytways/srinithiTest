@@ -26,7 +26,7 @@ const styles = {
     backgroundColor:Ctheme.colors.ttle,
   },
 };
-const rowWiseFields = 3;
+const rowWiseFields = 4;
 
 function PurchaseRequestForm(props) {
   const [callOnce,setCallOnce] = useState(true)
@@ -284,23 +284,6 @@ values.isDraft=1
         },
       }, */
       {
-        title: 'Req Date',
-        type: "disabled",
-        name: 'requestDate',
-        contains:"text",
-        value : indentDate
-        
-         },
-     {
-        title: 'Common Note',
-        type: 'textarea',
-        name: 'purpose',
-        contains:"textarea",
-        inpprops:{
-          maxlength:128,
-          md:4
-        },
-         },{
           title: "Department",
           type: "select",
           name: "department",
@@ -350,15 +333,35 @@ values.isDraft=1
           
           
           ],
-        },{
+        },
+        {
+        title: 'Common Note',
+        type: 'textarea',
+        name: 'purpose',
+        contains:"textarea",
+        inpprops:{
+          maxlength:128,
+          md:12
+        },
+         },
+        {
+        title: 'Req Date',
+        type: "disabled",
+        name: 'requestDate',
+        contains:"text",
+        value : indentDate
+        
+         },
+     {
           title: 'Total Value',
           type: "disabled",
           name: 'stringTotal',
           contains:"text",
-          value : Number(totalValue).toLocaleString('en-IN', { style: 'decimal' ,maximumFractionDigits: 2,}),
+          value : Number(totalValue).toLocaleString('en-IN', { style: 'decimal' , maximumFractionDigits: 2,}),
           inpprops:{
             maxlength:128,
-            md:4
+            md:3,
+            disable:true
           },
            },
           /*  ...(((props?.selectedItem?.status == "Requested")&&
@@ -394,7 +397,7 @@ values.isDraft=1
                   md:4
                 },
                  },{
-                  title: 'pipeLine Amount',
+                  title: 'PipeLine Amount',
                   type: "disabled",
                   name: 'totalPipeBudget',
                   contains:"text",
@@ -403,7 +406,8 @@ values.isDraft=1
                     maxlength:128,
                     md:4
                   },
-                   },{
+                   },
+                   {
             type: "hidden",
             name: 'totalValue',
             contains:"hidden",
@@ -679,7 +683,14 @@ const updatedPipeAmt = props?.selectedItem?.budgetId
       <Button type="submit" name="isDraft" variant="primary"  className={classes.btnEx} disabled={isSaving}>
       {isSaving ? 'Saving...' : 'Draft PR'}
       </Button></>
-     )}
+     )}{/* 
+
+<Button type="submit" name="save" variant="primary"  className={classes.btnEx} disabled={isSaving}>
+      {isSaving ? 'Saving...' : 'Submit'}
+      </Button>
+      <Button type="submit" name="isDraft" variant="primary"  className={classes.btnEx} disabled={isSaving}>
+      {isSaving ? 'Saving...' : 'Draft PR'}
+      </Button> */}
       <Button variant="danger" name="clear"  type="button" onClick = {props.onCancel} className={classes.btnEx}>
         Cancel
       </Button>

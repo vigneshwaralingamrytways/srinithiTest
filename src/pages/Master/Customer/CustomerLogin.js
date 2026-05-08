@@ -12,7 +12,7 @@ import{CreateForm,
     useFetch,
     useSelector} from '../../../Components/CommonImports/CommonImports';
 import CustomerLoginTable from './Table/CustomerLoginTable';
-import { generateToken } from '../../../Components/generateToken';
+import { generateToken } from '../../../Components/GenerateToken';
 
 
 

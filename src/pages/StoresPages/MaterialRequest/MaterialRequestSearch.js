@@ -10,7 +10,7 @@ import PurchaseRequestForm from "./MaterialRequestForm";
 import PurchaseRequestTable from "./MaterialRequestTable";
 import ApprovalForm from './RequestStatusForm/ApprovalForm';
 import ViewApproved from './RequestStatusForm/ViewApproved';
-
+import NewTable from "../../../Components/NewTable/NewTable";
 
 const rowWiseFields = 4;
 const template = {
@@ -259,7 +259,7 @@ function MaterialRequestSearch(props) {
 
   return (
     <div className={classes.container}>
-      <SearchCard
+      {/* <SearchCard
         title="Material Request Search"
         buttonName=""
         onHeaderClick={showFormHandler({}, "productForm", [0, 1, 2, 3, 4])}
@@ -283,7 +283,30 @@ function MaterialRequestSearch(props) {
             striped
           />
         
-      </SimpleCard>
+      </SimpleCard> */}
+
+
+      <NewTable
+        cols={PurchaseRequestTable(
+          showFormHandler,
+          actions
+
+        )}
+        data={storeReqs}
+
+        striped
+
+        rows={25}
+        title="Material Request Search"
+        // showPlusCircle={true}
+        // handleAddClick={showFormHandler({}, "productForm", [0, 1, 2, 3, 4])}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        buttonName="Search"
+      />
     </div>
   );
 }

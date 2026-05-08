@@ -21,7 +21,7 @@ function LoadPallet(props) {
   const [hasreams, setHasReams] = useState(false);
   
   const [defaultValues,setDefaultValues] = useState({loadingDate:new Date().toISOString().split('T')[0],mafDate:new Date().toISOString().split('T')[0]});
-  const roleId = parseFloat(localStorage.getItem('roleId'))
+ 
       
       
     const [data, setData] = useState([]);
@@ -571,7 +571,7 @@ setDefaultValues({"bundleWeight":bundleWeight,"reamWeight":reamWeight,"noOfReams
           onSubmit={onSubmit}
           defaultValues={defaultValues}
           onCancel={props.onCancel}
-          buttonName={[1,14].includes(roleId) ? "Add" : ""}
+          buttonName={"Add"}
           /> </SearchCard>
      <SimpleCard md={12} > 
          

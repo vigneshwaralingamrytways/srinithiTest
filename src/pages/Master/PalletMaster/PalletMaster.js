@@ -1,202 +1,133 @@
-import React, { useState, useEffect,useCallback } from 'react';
+import React, { useState } from "react";
+import * as FaIcons from "react-icons/fa";
+import { useSelector, useDispatch } from "react-redux";
 import {
-  SearchCard,SimpleCard,CreateForm,ApprovalForm,Table,alertActions,modalActions,useSelector,useDispatch,api,downloadLink,useFetch,Provider,classes,Row, Button, NavCreateForm
-  } from '../../../Components/CommonImports/CommonImports'
-import PalletMasterTable from './Table/PalletMasterTable';
+  modalActions,
+  alertActions,
+  classes,
+} from "../../../Components/CommonImports/CommonImports";
+import NewTable from "../../../Components/NewTable/NewTable";
+import PalletMasterTable from "./Table/PalletMasterTable";
+import PalletPopup from "./PalletPopup"
 
-
-
-const rowWiseFields = 3;
+// Popup component to show pallet details
+function PalletDetailPopup({ data, onClose }) {
+  return (
+    <div style={{ padding: 20, minWidth: 300 }}>
+      <h3>Pallet Details</h3>
+      <p>
+        <strong>Client Type:</strong> {data.clienttype}
+      </p>
+      <p>
+        <strong>Client:</strong> {data.client}
+      </p>
+      <p>
+        <strong>Loan No:</strong> {data.loanno}
+      </p>
+      <p>
+        <strong>Request Type:</strong> {data.requestType}
+      </p>
+      <p>
+        <strong>Request Date:</strong> {data.date}
+      </p>
+      <p>
+        <strong>Remarks:</strong> {data.remarks || "N/A"}
+      </p>
+      <button onClick={onClose}>Close</button>
+    </div>
+  );
+}
 
 function PalletMaster(props) {
-  const { orderItems,  selectedPODate, handleEdit, selectedUnit, quality, range, selectedCategory  } = props;
-  const [defaultValues, setDefaultValues] = useState(props.selectedItem && props.selectedItem.id ? props.selectedItem : {});
-  const [selectedItems, setSelectedItems] = useState([]);
-  const [selectedChecks, setSelectedChecks] = useState(0);
-    const [data, setData] = useState([
-      {
-        "unit": "PM 1",
-        
-        "palletnumber": "20240419",
-        "make": "value",
-        "description": "value",
-        "status":"Active",
-      },
-      {
-        "unit": "PM 2",
-        "palletnumber": "2084089",
-        "make": "value",
-        "description": "value",
-        "status":"In-Active",
-      },
-      {
-        "unit": "PM 3",
-        "palletnumber": "8940419",
-        "make": "value",
-        "description": "value",
-        "status":"Active",
-      },
-    ]
-    );
-
-  const { get, post, response, loading, error } = useFetch({ data: [] });
-    const [showAlert, alertMessage, alertVariant] = useSelector((state) => [
-    state.alertProps.showAlert,
-    state.alertProps.alertMessage,
-    state.alertProps.alertVariant,
+  const [data] = useState([
+    {
+      clienttype: "A",
+      client: "20240419",
+      loanno: "Make A",
+      requestType: "Type A",
+      date: "2025-12-01",
+      remarks: "First pallet",
+    },
+    {
+      clienttype: "B",
+      client: "2084089",
+      loanno: "Make B",
+      requestType: "Type B",
+      date: "2025-11-30",
+      remarks: "Second pallet",
+    },
+    {
+      clienttype: "C",
+      client: "8940419",
+      loanno: "Make C",
+      requestType: "Type C",
+      date: "2025-12-05",
+      remarks: "Third pallet",
+    },
   ]);
 
-  const [showModal, selectedForm, selectedData,modalWidth,modalLeft] = useSelector((state) => [
+  const [showModal, selectedForm] = useSelector((state) => [
     state.modalProps.showModal,
     state.modalProps.selectedForm,
-    state.modalProps.selectedData,
-    state.modalProps.modalWidth,
-    state.modalProps.modalLeft,
   ]);
-
   const dispatch = useDispatch();
-  const AlertHandler = (alertContent, alertType) => {
-    dispatch(
-      alertActions.showAlertHandler({
-        showAlert: !showAlert,
-        alertMessage: alertContent,
-        alertVariant: alertType,
-      })
-    );
-  };
-  
-  const template = {
-    fields: [
-      {
-       
-        title: "Unit",
-        type: "select",
-        name: "unit",
-        contains: "select",
-      options:[
-        {value: "",label:"select"},
-            {value:"PM 1",label:"PM 1"},
-            {value:"PM 2",label:"PM 2"},
-            {value:"PM 3",label:"PM 3"},
-            {value:"PM 4",label:"PM 4"},
-            {value:"PM 5",label:"PM 5"},
-      ]    
-      },
-    {
-    
-        title: "Pallet Number",
-        type: "text",
-        name: "palletnumber",
-        contains: "text",
-        inpprops: {          
-        },
-    },   
-        {
-        
-          title: "Make",
-          type: "text",
-          name: "make",
-          contains: "text",
-          inpprops: {          
-          },
-      },    
-        
-    {
-      title: "Description",
-      type: "text",
-      name: "description",
-      contains: "text",
-      inpprops: {          
-      },
-  },   
-  {
-  
-    title: "Status",
-        type: "select",
-        name: "status",
-        contains: "select",
-      options:[
-        {value: "",label:"select"},
-            {value:"Active",label:"Active"},
-            {value:"In-Active",label:"In-Active"},
-           
-      ]    
-      },
 
- 
+  const actions = ["Add", "Edit", "Rejection"];
 
-   ],
-  };
-
-  const actions = ["Add","Edit","Rejection"];
+  // Opens modal on clicking Edit icon, showing pallet details popup
   const showFormHandler = (rowData, action) => () => {
-    console.log(action);
-    
-    // if (action == "Edit") {
-    //   dispatch(
-    //     modalActions.showModalHandler({
-    //    selectedData: { ...rowData},
-     
-    //      selectedForm: (
-    //         <FGform
-    //           onCancel={() => dispatch(modalActions.hideModalHandler())}
-    //           selectedItems={[...selectedItems]}
-    //         />
-    //       ),
-    //       showModal: true,
-    //     })
-    //   );
-    // }
-    // if (action == "Rejection") {
-    //   dispatch(
-    //     modalActions.showModalHandler({
-    //    selectedData: { ...rowData},
-      
-    //       selectedForm: (
-    //         <Rejqtyform
-    //           onCancel={() => dispatch(modalActions.hideModalHandler())}
-    //           selectedItems={[...selectedItems]}
-    //         />
-    //       ),
-    //       showModal: true,
-    //     })
-    //   );
-    // }  
+    if (action === "Add") {
+      dispatch(
+        modalActions.showModalHandler({
+          selectedData: { ...rowData },
+          selectedForm: (
+            <PalletPopup
+              data={rowData}
+              onClose={() => dispatch(modalActions.hideModalHandler())}
+            />
+          ),
+          showModal: true,
+        })
+      );
+    }
   };
 
-  function validate(watchValues, errorMethods) {
-    let { errors, setError, clearErrors } = errorMethods;
-  }
-
-  function onSubmit(values) {
-    console.log(values);  
-  }
- 
   return (
     <div className={classes.container}>
-     <SearchCard
-        title="Pallet Master"
-        buttonName=""
-       
-        bottonShow={true}
-        
-      >
-        <CreateForm
-          template={template}
-          rowwise={rowWiseFields}
-          validate={validate}
-          onSubmit={onSubmit}
-          onCancel={props.onCancel}
-          buttonName="Add"
-          /> </SearchCard>
-     <SimpleCard md={12}> 
-         
-            
-               <Table cols={PalletMasterTable(showFormHandler, actions)} 
-          data={data} 
-           striped
-          rows={10} />  
-  </SimpleCard> 
+      <NewTable
+        cols={PalletMasterTable(showFormHandler, actions)}
+        data={data}
+        striped
+        rows={25}
+        title="Manage Customer IDL"
+        showPlusCircle={true}
+        handleAddClick={showFormHandler({}, "Add")}
+      />
+
+      {showModal && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: "rgba(0,0,0,0.5)",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            zIndex: 9999,
+          }}
+          onClick={() => dispatch(modalActions.hideModalHandler())}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{ background: "white", borderRadius: 8, padding: 20, minWidth: 320, maxWidth: "90%" }}
+          >
+            {selectedForm}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

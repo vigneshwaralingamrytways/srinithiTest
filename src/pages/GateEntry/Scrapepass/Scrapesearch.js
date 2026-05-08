@@ -5,6 +5,8 @@ import {
 import NewScrape from './Popup/NewScrapepass';
 import ScrapeTable from './Table/ScrapeTable';
 import ApprovalScrape from './Popup/ApprovalScrape';
+import NewTable from "../../../Components/NewTable/NewTable";
+
 
 const rowWiseFields = 4;
 
@@ -260,11 +262,29 @@ const saveDetails = async (entry) => {
   function onSubmit(values) {
     console.log(values);
   }
+
+   const searchDetails = async (values) => {};
+  const filterFields = ["fromDate", "toDate", "department", "unit", "costCenter", "priority", "matCat"];
+
+const exportExcel = (formValues) => {
+  const isAnyFieldFilled = filterFields.some(field => {
+    const val = formValues[field];
+    return val !== undefined || val !== null || val !== "" || val !== "0" || val !== "Select";
+  });
+
+  if (!isAnyFieldFilled) {
+    AlertHandler("Please fill all filter fields before exporting Excel.", "danger");
+    return;
+  }
+
+  // Call your existing searchDetails for excel export
+  searchDetails({ ...formValues, clicked: "excel" });
+};
   
   
   return (
     <div className={classes.container} >
-        <SearchCard
+        {/* <SearchCard
         title="Scrape Pass Search"
         buttonName="Scrape Pass"
         onHeaderClick={showFormHandler({}, "Add")}
@@ -298,7 +318,33 @@ const saveDetails = async (entry) => {
           data={scraps} 
           striped
           rows={10} /> 
-      </SimpleCard>
+      </SimpleCard> */}
+
+       <NewTable
+        cols={ScrapeTable(
+          showFormHandler,
+          actions
+        )}
+        data={scraps}
+        // includeCheck = {1}
+          // checkBoxEvent={onCheckBoxEvent}
+        striped
+        rows={25}
+        title="Scrape Pass Search"
+        showPlusCircle={true}
+        // defaultValues={defaultValues}
+        handleAddClick={showFormHandler({}, "Add")}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        buttonName="Search"
+        showExcelIcon={true}
+        handleExcelIcon={exportExcel}
+
+
+      />
     </div>
   );
 }

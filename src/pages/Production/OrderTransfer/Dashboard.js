@@ -1,178 +1,130 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import {SearchCard,SimpleCard,CreateForm,Table,alertActions,modalActions,useSelector,useDispatch,api,downloadLink,useFetch,Provider,classes} from '../../../Components/CommonImports/CommonImports'
+import React, { useState } from 'react';
+import { useDispatch, classes, modalActions, alertActions ,NewTable} from '../../../Components/CommonImports/CommonImports';
+import { motion, AnimatePresence } from 'framer-motion';
+// import NewTable from '../../../Components/CommonImports/CommonImports/NewTable';
 import DashboardTable from './Table/DashboardTable';
 import FgTransfer from './Popup/FgTransfer';
+import { moduleActions } from '../../../store/module-slice';
 
-
-const rowWiseFields = 4;
 
 function Dashboard(props) {
-
-
-  const { get, post, response, loading, error } = useFetch({ data: [] });
-  const [data,setData] =useState ([])
-  
-  const [showAlert, alertMessage, alertVariant] = useSelector((state) => [
-    state.alertProps.showAlert,
-    state.alertProps.alertMessage,
-    state.alertProps.alertVariant,
-  ]);
-
-  const [showModal, selectedForm, selectedData, modalWidth, modalLeft] = useSelector((state) => [
-    state.modalProps.showModal,
-    state.modalProps.selectedForm,
-    state.modalProps.selectedData,
-    state.modalProps.modalWidth,
-    state.modalProps.modalLeft,
-  ]);
-
   const dispatch = useDispatch();
-  const AlertHandler = (alertContent, alertType) => {
-    dispatch(
-      alertActions.showAlertHandler({
-        showAlert: !showAlert,
-        alertMessage: alertContent,
-        alertVariant: alertType,
-      })
-    );
+
+  // Static data
+  const [data, setData] = useState([
+    { storeId: 1, storeName: "Central Warehouse", storeType: "Internal", storeStatus: "Active" },
+    { storeId: 2, storeName: "Document Storage", storeType: "Internal", storeStatus: "In Active" },
+  ]);
+
+  const [activePopup, setActivePopup] = useState(null); // active popup component
+  const [showTable, setShowTable] = useState(true); // table visibility
+
+  const AlertHandler = (msg, variant) => {
+    dispatch(alertActions.showAlertHandler({
+      showAlert: true,
+      alertMessage: msg,
+      alertVariant: variant
+    }));
   };
 
-  const actions = ["transfer", "ItemCode","dashboardrow"];
+  const actions = ["FgTransfer", "UploadDocument", "ViewDocument"];
+
+  // Show popup on action click
   const showFormHandler = (item, action) => () => {
-    console.log(action);
-     if (action === "transfer") {
-      dispatch(
-        modalActions.showModalHandler({
-          selectedData: { ...item },
-          modalWidth: '46%',
-          modalLeft: '26%',
-          selectedForm: (
-            <FgTransfer
-              onCancel={()=>dispatch(modalActions.hideModalHandler())}
-              selectedItem={{...item}}
-              orderNumber={item.orderNumber}
-              itemCode={item.itemCode}    
-            />
-          ),
-          showModal: true,
-        })
+    if (action === "FgTransfer") {
+      setShowTable(false); // hide table
+      dispatch(moduleActions.setPopupOpen(true));
+      setActivePopup(
+        <FgTransfer
+          selectedItem={item}
+          onClose={() => {
+            setShowTable(true); // show table again
+            setActivePopup(null);
+          }}
+          onSave={(values) => {
+            if (values.storeId) {
+              setData(prev => prev.map(d => d.storeId === values.storeId ? { ...values } : d));
+              AlertHandler("Updated Successfully", "success");
+            } else {
+              const newItem = { ...values, storeId: Math.floor(Math.random() * 100000) };
+              setData(prev => [...prev, newItem]);
+              AlertHandler("Created Successfully", "success");
+            }
+            setShowTable(true);
+            setActivePopup(null);
+          }}
+        />
       );
-    } 
+    }
+
+    if (action === "UploadDocument" || action === "ViewDocument") {
+      setShowTable(false);
+        dispatch(moduleActions.setPopupOpen(true));
+      setActivePopup(
+        <div style={{ padding: 20 }}>
+          <h2>{action} Popup</h2>
+          <button onClick={() => { setShowTable(true); setActivePopup(null); }}>Close</button>
+        </div>
+      );
+    }
   };
 
-  const template = {
-    fields: [
-  {
-    title: "Unit Name",
-    type: "text",
-    name: "paymentAmount",
-    contains: "text",
-    inpprops: {},
-},
-{
-  title: "Customer Name",
-  type: "text",
-  name: "paymentAmount",
-  contains: "text",
-  inpprops: {},
-},
-{
-  title: "GSM",
-  type: "text",
-  name: "paymentAmount",
-  contains: "text",
-  inpprops: {},
-},
-{
-  title: "Order No",
-  type: "text",
-  name: "paymentAmount",
-  contains: "text",
-  inpprops: {},
-},
-{
-  title: "CC Date",
-  type: "date",
-  name: "fromDate",
-  contains: "date",
-  inpprops: {
-      format: "dd/mm/yy",
-  },
-},
-{
-title: "CC Date",
-type: "date",
-name: "toDate",
-contains: "date",
-inpprops: {
-    format: "dd/mm/yy",
-},
-},
-    ],
-  };
-
-  const searchTemplate = {
-    heading: "search",
-    fields: [
-     
-    ],
-  };
-
-
-
-  const loadInitialOrders = useCallback(async () => {
-    // const { ok } = response // BAD, DO NOT DO THIS
-    const initialOrds = await get(api+"/orderDetails/orderDetails");
-    if (response.ok) setData(initialOrds);
-    console.log(initialOrds)
-  }, [get, response]);
-
-  useEffect(() => { loadInitialOrders() }, [loadInitialOrders]) 
-  const  customerSave = async (Order)=>{
-   
-  }
-  function validate(watchValues, errorMethods) {
-    let { errors, setError, clearErrors } = errorMethods;
-
-
-  }
-
-  function onSubmit(values) {
-    console.log(values);
-    searchDetails(values);
-    
-  }
-  const searchDetails = async (values) => {
-    console.log(values);
-   }
-
-  
-  
   return (
-    <div className={classes.container} >
-    
-    <SearchCard
-        title="Transfer Order"
-        buttonName=""
-        bottonShow={true}
-      >
-        <CreateForm
-          template={template}
-          rowwise={rowWiseFields}
-          validate={validate}
-          onSubmit={onSubmit}
-          onCancel={props.onCancel}
-          buttonName="Search" /> </SearchCard>
-  <SimpleCard md={12}>
+    <div className={classes.container} style={{ position: 'relative', minHeight: '100vh' }}>
+      {/* Table */}
+      <AnimatePresence>
+        {showTable && (
+          <motion.div
+            key="table"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            style={{
+              margin:'25px auto',
+              width:'98%'
+            }}
+          >
+            <NewTable
+              cols={DashboardTable(showFormHandler, actions)}
+              data={data}
+              striped
+              rows={25}
+              title="Customer Document"
+              showPlusCircle={true}
+              handleAddClick={showFormHandler({}, "FgTransfer")}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-<Table cols={DashboardTable(showFormHandler, actions)}
-          data={data} striped
-          rows={10} />  
-      </SimpleCard>
+      {/* Popup */}
+      <AnimatePresence>
+        {activePopup && (
+          <motion.div
+            key="popup"
+            initial={{ x: '100%', opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={{ x: '100%', opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            style={{
+              position: 'absolute',
+              top: '12px',
+              left: 0,
+              width: '100%',
+              minHeight: '100%',
+              background: 'white',
+              zIndex: 1000,
+              padding: '20px',
+              boxSizing: 'border-box',
+            }}
+          >
+            {activePopup}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
 
 export default Dashboard;
-
-

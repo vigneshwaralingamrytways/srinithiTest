@@ -1,0 +1,37 @@
+.wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ================= TABLE ================= */
+.tableArea {
+  width: 100%;
+  transition: all 0.35s ease-in-out;
+}
+
+.tableHidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-10%);
+}
+
+/* ================= SLIDER ================= */
+.sliderArea {
+  position: relative;
+  top: 0;
+  right: 0;
+  width: 60%;
+  height: 70vh;
+  background: #fff;
+  box-shadow: -4px 0 12px rgba(0, 0, 0, 0.15);
+  transform: translateX(100%);
+  transition: transform 0.35s ease-in-out;
+  z-index: 1000;
+  overflow-y: auto;
+}
+
+.sliderOpen {
+  transform: translateX(0);
+}

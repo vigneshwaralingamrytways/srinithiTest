@@ -1,57 +1,93 @@
-import React from 'react';
-import * as FaIcons from 'react-icons/fa'
-import {
-  Container,
-  Form,
-  Button,
-  Row,
-  Col,
-  // InputGroup,
-  // FormControl
-} from "react-bootstrap";
+import React, { useState } from "react";
+import * as BsIcons from "react-icons/bs";
+import * as FaIcons from "react-icons/fa";
 
+const RoleTable = (showFormHandler) => {
+  const [openRow, setOpenRow] = useState(null);
 
-// This is the table constant/settings which needed to render table elements
+  const toggleMenu = (appNo) => {
+    setOpenRow(openRow === appNo ? null : appNo);
+  };
 
-export const RoleTable = (showFormHandler,actions) => {
-  
   return [
-   {
-      title: 'Role',
-      align:'center',
-      render: rowData => {
-        return <span>{rowData?.role?.roleName || ''}</span>;
-      
-      },
+    {
+      title: "Application Number",
+      render: (row) => row.applicationNo,
     },
-    /* {
-      title: 'Active',
-      align:'center',
-      render: rowData => {
-        return <span>{rowData.active}</span>;
-      
-      },
-    }, */
-    /* {
-        title: 'Access',
-        align:'center',
-        render: rowData => {
-          return <span>{rowData.accesRight}</span>;
-        
-        },
-      },{
-        title: 'Delete',
-        align: 'center',
-        render: (rowData) => {
-          return  <FaIcons.FaTrash  onClick={showFormHandler(rowData,actions[0])} style={{ marginLeft: '5px',cursor:"pointer" }}>
-</FaIcons.FaTrash>
-            
-          
-        },
-      },
-       */
-   
-  ]
+    {
+      title: "Customer Name",
+      render: (row) => row.customerName,
+    },
+    {
+      title: "Customer Type",
+      align: "center",
+      render: (row) => row.customerType,
+    },
+    {
+      title: "Sanction Amount",
+      align: "right",
+      render: (row) => ` ${Number(row.sanctionAmount).toLocaleString()}`,
+    },
+    {
+      title: "Actions",
+      align: "center",
+      render: (row) => (
+        <div style={{ position: "relative" }}>
+          <BsIcons.BsThreeDotsVertical
+            style={{ cursor: "pointer" }}
+            onClick={() => toggleMenu(row.applicationNo)}
+          />
+
+          {openRow === row.applicationNo && (
+            <div
+              style={{
+                position: "absolute",
+                right: 0,
+                top: 22,
+                background: "#fff",
+                boxShadow: "0 4px 10px rgba(0,0,0,0.15)",
+                borderRadius: 6,
+                width: 160,
+                zIndex: 1000,
+              }}
+            >
+              {/* ADD */}
+              <div
+                style={menuItemStyle}
+                onClick={() => {
+                  setOpenRow(null);
+                  showFormHandler(row, "Add")();
+                }}
+              >
+                <FaIcons.FaPlus /> Add
+              </div>
+
+              {/* UPLOAD */}
+              <div
+                style={menuItemStyle}
+                onClick={() => {
+                  setOpenRow(null);
+                  showFormHandler(row, "Upload")();
+                }}
+              >
+                <FaIcons.FaUpload /> Upload
+              </div>
+            </div>
+          )}
+        </div>
+      ),
+    },
+  ];
 };
 
-export default RoleTable ;
+const menuItemStyle = {
+  padding: "10px 12px",
+  display: "flex",
+  alignItems: "center",
+  gap: "10px",
+  cursor: "pointer",
+  fontSize: "14px",
+  borderBottom: "1px solid #f0f0f0",
+};
+
+export default RoleTable;

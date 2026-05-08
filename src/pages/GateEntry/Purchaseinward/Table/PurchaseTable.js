@@ -1,106 +1,139 @@
 import React from 'react';
-import * as BsIcons from 'react-icons/bs'
-import * as FaIcons from 'react-icons/fa'
-import {AiOutlinePullRequest,AiOutlineReconciliation} from 'react-icons/ai'
-import { Button } from 'react-bootstrap';
+import * as FaIcons from 'react-icons/fa';
 
-
-export const PurchaseTable = (showFormHandler,actions,updateTime) => {
- 
+const PrizelistTable = (showFormHandler) => {
   return [
     {
-      title: 'Unit',
-      align:'center',
-      render: rowData => { 
-        return      <span>{rowData.unit.unitName}</span>;
-     } },
-     {
-      title: 'Gate No',
-      align:'center',
-      render: rowData => { 
-        return      <span>{rowData.gate.gateName}</span>;
-     } }, 
-     {
-      title: 'Date',
-      align:'center',
-      render: rowData => { 
-        return      <span>{rowData.entryDate}</span>;
-      } },
-     
-     {
-      title: 'Gate Entry Number',
-      align:'center',
-      render: rowData => {
-        return <span>{rowData.gateEntryNo}</span>;
-      },
+      title: 'Client Name / Voucher No',
+      align: 'left',
+      render: (row) => (
+        <div>
+          <div>{row.clientName}</div>
+          <small style={{ color: '#6b7280' }}>{row.voucherNo}</small>
+        </div>
+      ),
     },
-    
     {
-      title: 'Transport Name',
-      align:'center',
-      render: rowData => { 
-        return      <span>{rowData.transportName}</span>;
-     } }, 
-     
+      title: 'Date / Bank Ref No',
+      align: 'left',
+      render: (row) => (
+        <div>
+          <div>{row.date}</div>
+          <a
+            href="#"
+            style={linkStyle}
+            onClick={(e) => {
+              e.preventDefault();
+              showFormHandler(row, 'viewDocuments')();
+            }}
+          >
+            Bank Ref
+          </a>
+        </div>
+      ),
+    },
     {
-      title: 'Vehicel Number',
-      align:'center',
-      render: rowData => { 
-        return      <span>{rowData.vechileNo}</span>;
-     } },
-   
-     {
-      title: 'Driver Name',
-      align:'center',
-      render: rowData => { 
-        return      <span>{rowData.driverName}</span>;
-     } }, 
-     
-     {
-      title: 'Mobile Number ',
-      align:'center',
-      render: rowData => { 
-        return      <span>{rowData.mobileNo}</span>;
-     } }, 
-   
-      {
-        title: 'Edit',
-        align:'center',
-        render: rowData => {
-          return <FaIcons.FaEdit style={{cursor:"pointer"}} onClick={showFormHandler(rowData,actions[4])}></FaIcons.FaEdit>
-        },
-      },
+      title: 'Received',
+      align: 'right',
+      render: (row) => row.received?.toFixed(2),
+    },
+    {
+      title: 'Adjusted',
+      align: 'right',
+      render: (row) => row.adjusted?.toFixed(2),
+    },
+    {
+      title: 'Balance',
+      align: 'right',
+      render: (row) => row.balance?.toFixed(2),
+    },
+    {
+      title: 'TDS',
+      align: 'right',
+      render: (row) => row.tds?.toFixed(2),
+    },
+    {
+      title: 'Edit / Adjustment / Allocation',
+      align: 'center',
+      render: (row) => (
+        <div style={iconContainer}>
+          {/* <a
+            href="#"
+            title="Edit"
+            onClick={(e) => {
+              e.preventDefault();
+              showFormHandler(row, 'edit')();
+            }}
+          >
+            <FaIcons.FaEdit style={iconStyle} />
+          </a> */}
 
-      {
-        title: 'Material Item ',
-        align:'center',
-        render: rowData => { 
-          return  <span>  <FaIcons.FaAcquisitionsIncorporated style={{cursor:"pointer"}} onClick={showFormHandler(rowData,actions[3])}></FaIcons.FaAcquisitionsIncorporated>
-          </span> 
-       } },      
-       {
-        title: 'In Time',
-        align:'center',
-        render: rowData => { 
-          return  <span onClick={showFormHandler(rowData,"inTime")}>  
-          {rowData.inTime =="" || rowData.inTime == null ?
-            <FaIcons.FaBusinessTime style={{cursor:"pointer"}} 
-          ></FaIcons.FaBusinessTime> : rowData.inTime.substring(0, 16).replace('T', ' ')
-          }</span> 
-       } },       
-       {
-        title: 'Out Time',
-        align:'center',
-        render: rowData => { 
-          return  <span onClick={showFormHandler(rowData,"outTime")}>  
-          {rowData.outTime =="" || rowData.outTime == null ?
-            <FaIcons.FaBusinessTime style={{cursor:"pointer"}} 
-          ></FaIcons.FaBusinessTime>  : rowData.outTime.substring(0, 16).replace('T', ' ')
-          }</span> 
-       } }, 
+          {/* <a
+            href="#"
+            title="View"
+            onClick={(e) => {
+              e.preventDefault();
+              showFormHandler(row, 'viewDocuments')();
+            }}
+          >
+            <FaIcons.FaEye style={iconStyle} />
+          </a> */}
+
+          <a
+            href="#"
+            title="Allocation"
+            onClick={(e) => {
+              e.preventDefault();
+              showFormHandler(row, 'allocate')();
+            }}
+          >
+            <FaIcons.FaCreditCard style={iconStyle} />
+          </a>
+        </div>
+      ),
+    },
+    {
+      title: 'Execution Approval',
+      align: 'left',
+      render: (row) => (
+        <div>
+          <div style={{ fontWeight: 500 }}>
+            {row.approvalStatus || 'Pending'}
+          </div>
+
+          <a
+            href="#"
+            style={linkStyle}
+            onClick={(e) => {
+              e.preventDefault();
+              showFormHandler(row, 'approve')();
+            }}
+          >
+            {row.approvedBy || 'Approve'}
+          </a>
+        </div>
+      ),
+    },
   ];
 };
 
+const iconContainer = {
+  display: 'flex',
+  gap: 14,
+  justifyContent: 'center',
+};
 
-export default PurchaseTable
+const iconStyle = {
+  cursor: 'pointer',
+  color: '#374151',
+  fontSize: 16,
+};
 
+const linkStyle = {
+  color: '#2563eb',
+  textDecoration: 'none',
+  cursor: 'pointer',
+  fontSize: 13,
+};
+
+export default PrizelistTable;

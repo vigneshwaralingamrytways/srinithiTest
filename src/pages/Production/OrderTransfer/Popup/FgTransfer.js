@@ -1,23 +1,22 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Popupcard,CreateForm,alertActions,modalActions,useSelector,useDispatch,api,downloadLink,useFetch,Provider,classes} from '../../../../Components/CommonImports/CommonImports'
-  
+import React, { useState, useEffect,useCallback } from 'react';
+import {
+  SearchCard,SimpleCard,CreateForm,ApprovalForm,Table,alertActions,modalActions,useSelector,useDispatch,api,downloadLink,useFetch,Provider,classes,Row, Button, NavCreateForm,Popupcard
+  } from '../../../../Components/CommonImports/CommonImports'
 
-const rowWiseFields = 4;
+
+
+const rowWiseFields = 3;
 const rowcolumns = [2, 2, 3, 3, 3];
-const rowColors = ["#d9d8d7", "#d9d8d7", ];
 function FgTransfer(props) {
 
-const {selctType, selectedItem} = props;
-useEffect(() => {
-  console.log("selectedItem",selectedItem);
-}, [selectedItem]);
 
     const { get, post, response, loading, error } = useFetch({ data: [] });
     const [prevWatchValues, setPrevWatchValues] = useState([]);
-    const [defaultValues, setDefaultValues] = useState( props.selectedItem);
-    const [selectedType, setSelectedType] = useState("");
-    const [selectedCountry, setSelectedCountry] = useState("");
-    const [showAlert, alertMessage, alertVariant] = useSelector((state) => [
+    // const [defaultValues, setDefaultValues] = useState( props.selectedItem);
+
+   
+
+       const [showAlert, alertMessage, alertVariant] = useSelector((state) => [
         state.alertProps.showAlert,
         state.alertProps.alertMessage,
         state.alertProps.alertVariant,
@@ -42,174 +41,60 @@ useEffect(() => {
         );
     };
 
+const [defaultValues] = useState(props.selectedItem || {});
 
 
 
     const template = {
-      fields: [
-       
-        
-              {
-                legend:"FG Transfer From", 
-                title: "Customer Name",
+        fields: [
+            {
+             
+                title: "Checklist Name",
                 type: "text",
-                name: "customerName",
+                name: "storeName",
                 contains: "text",
-                inpprops: {},
+               inpprops:{},
+            },   
+            {
+                title: 'Type',
+                type: 'select',
+                name: 'storeType',
+                contains: 'Select',
+                options: [
+                    { value: '', label: 'Select' },
+                  { value: 'Internal', label: 'Internal' },
+                  
+                  
+                ]
               },
               {
-                legend:"FG Transfer From", 
-                title: "Order Number",
-                type: "text",
-                name: "orderNumber",
-                contains: "text",
-                inpprops: {},
+                title: 'Status',
+                type: 'select',
+                name: 'storeStatus',
+                contains: 'Select',
+                options: [
+                    { value: '', label: 'Select' },
+                  { value: 'Active', label: 'Active' },
+                  { value: 'In Active', label: 'In Active' },
+                  
+                ]
               },
-              {
-                legend:"FG Transfer From", 
-                title: "Product",
-                type: "text",
-                name: "product",
-                contains: "text",
-                inpprops: {},
-              },
-              {
-                legend:"FG Transfer From", 
-                title: "GSM",
-                type: "text",
-                name: "gsm",
-                contains: "text",
-                inpprops: {},
-              },
-              {
-                legend:"FG Transfer From", 
-                title: "Size A",
-                type: "text",
-                name: "sizeA",
-                contains: "text",
-                inpprops: {},
-              },
-              {
-                legend:"FG Transfer From", 
-                title: "Size B",
-                type: "text",
-                name: "sizeB",
-                contains: "text",
-                inpprops: {},
-              },
-              {
-                legend:"FG Transfer From", 
-                title: "Stock Quantity",
-                type: "text",
-                name: "stockQuantity",
-                contains: "text",
-                inpprops: {},
-              },
-              {
-                legend:"FG Transfer From", 
-                title: "Serial Number",
-                type: "text",
-                name: "serialNumber",
-                contains: "text",
-                inpprops: {},
-              },
+           
             
-          
-
-
-
-
-              {
-                legend:"FG Transfer To", 
-                title: "Customer Name",
-                type: "text",
-                name: "customerName",
-                contains: "text",
-                inpprops: {},
-              },
-              {
-                legend:"FG Transfer To", 
-                title: "Order Number",
-                type: "text",
-                name: "orderNumber",
-                contains: "text",
-                inpprops: {},
-              },
-              {
-                legend:"FG Transfer To", 
-                title: "Product",
-                type: "text",
-                name: "product",
-                contains: "text",
-                inpprops: {},
-              },
-              {
-                legend:"FG Transfer To", 
-                title: "GSM",
-                type: "text",
-                name: "gsm",
-                contains: "text",
-                inpprops: {},
-              },
-              {
-                legend:"FG Transfer To", 
-                title: "Size A",
-                type: "text",
-                name: "sizeA",
-                contains: "text",
-                inpprops: {},
-              },
-              {
-                legend:"FG Transfer To", 
-                title: "Size B",
-                type: "text",
-                name: "sizeB",
-                contains: "text",
-                inpprops: {},
-              },
-              {
-                legend:"FG Transfer To", 
-                title: "Stock Quantity",
-                type: "text",
-                name: "stockQuantity",
-                contains: "text",
-                inpprops: {},
-              },
-              {
-                legend:"FG Transfer To", 
-                title: "Serial Number",
-                type: "text",
-                name: "serialNumber",
-                contains: "text",
-                inpprops: {},
-              },
-            
-    
-        {
-          type: "hidden",
-          name: "id",
-          contains: "text",
-          inpprops: {
-            minlength: 0,
-            maxlength: 999999,
-          },
+             {
+        type: "hidden",
+        name: "storeId",
+        contains: "text",
+        inpprops: {
+         
         },
-        
-      ],
-    };
+      },
       
-    const validateValues = async (param1, param2) => {
-      if (param1) {
-          setSelectedType(param1);
-      }
-      if (param2) {
-          if (param2 === "India") {
-              setDefaultValues({"customerCategory": "Domestic",id:selectedItem.id});
-          } else {
-              setDefaultValues({"customerCategory": "Export",id:selectedItem.id});
-          }
-      }
-  };
+       ],
+      };
+    
+      
+      
 
   function validate(watchValues, errorMethods) {
     let { errors, setError, clearErrors } = errorMethods;
@@ -222,27 +107,29 @@ useEffect(() => {
           value !== undefined
       )
     ) {
-      validateValues(watchValues[0], watchValues[1]);
+    //  validateValues(watchValues[0]);
       setPrevWatchValues([...watchValues]);
     }
   }
     
+    
+     
     async function onSubmit(values) {
-        props.customerSave({...values});
+         props.saveFunction({...values});
      
       }
     
     return (
         <div className={classes.container}>
             <Popupcard
-                title="Transfer Order"
-
+                title="Add Store"
+                showBack onBack={props.onClose}
             >
                 <CreateForm
                     template={template}
                     rowwise={rowWiseFields}
-                    rowcolumns={rowcolumns}
-                   watchFields={["customerType","country"]}
+                   // rowcolumns={rowcolumns}
+                  
                     validate={validate}
                     onSubmit={onSubmit}
                     onCancel={props.onCancel}

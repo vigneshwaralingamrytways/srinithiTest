@@ -243,7 +243,7 @@ function CeoPoSearch(props) {
        loadInitialData();
     
   }, [get, post, response]); // componentDidMount
-const saveApprovalStatus = async (pr) => {
+/* const saveApprovalStatus = async (pr) => {
   //  procMaps
   const orderapi = "/approvalHist/update";
   const returnObject = await post(api + orderapi, pr);
@@ -258,8 +258,24 @@ const saveApprovalStatus = async (pr) => {
     dispatch(modalActions.hideModalHandler());
     AlertHandler(returnObject.retValues.message, "danger");
   }
-};
+}; */
 
+const saveApprovalStatus = async (pr) => {
+  //  procMaps
+  const orderapi = "/approvalHist/updatePoApproval";
+  const returnObject = await post(api + orderapi, pr);
+  console.log(returnObject);
+  if (returnObject) {
+    setPo(po.map((purchase)=>(purchase.poId==pr.id ? 
+      {...returnObject} : purchase)))
+      dispatch(modalActions.hideModalHandler());
+    
+    AlertHandler("Updated Successfully", "success");
+    } else {
+    dispatch(modalActions.hideModalHandler());
+    AlertHandler(returnObject?.error || "Failed to Save", "danger");
+  }
+};
   const saveDetails = async (order) => {
     //  procMaps
     const orderapi = "/poQuotes/uploadFile"  ;
@@ -474,12 +490,16 @@ setInvoices(updatedInvoices); */
         contains: "Select",
         options: [
           { value: "Created", label: "Created" },
-          { value: "Commercial_And_Purchase_Approved", label: "Commercial And Purchase Approved" },
+          { value: "Purchase_Approved", label: "Purchase_Approved" },
+          { value: "Commercial_Approved", label: "Commercial_Approved" },
           { value: "HO_Approved", label: "Ho Approved" },
+          { value: "Finance_Approved", label: "Finance_Approved" },
           { value: "CEO_Approved", label: "CEO_Approved" },
+          { value: "Approved", label: "Approved" },
           { value: "Closed", label: "Closed" },
           { value: "Rejected", label: "Rejected" },
           { value: "Cancelled", label: "Cancelled" },
+          { value: "Commercial_And_Purchase_Approved", label: "Commercial And Purchase Approved" },
           { value: "Draft_Po", label: "Draft Po" },
           { value: "Select", label: "All" },
          
@@ -862,7 +882,7 @@ console.log(newPayment)
           
           selectedForm: (
             <Approval
-                processName = {item.approvalType == "CEO Purchase Order" ?  "CEO Purchase Order" :"Purchase Order"}
+                processName = {item.approvalType}
                 processId = {item.poId}
                 approvalForm = {<></>}
                   selected={item}

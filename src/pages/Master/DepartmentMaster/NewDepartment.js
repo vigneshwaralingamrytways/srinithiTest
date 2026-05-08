@@ -10,7 +10,7 @@ import useFetch, { Provider } from "use-http";
 import Popupcard from '../../../UI/cards/Popupcard';
 
 
-const rowWiseFields = 1;
+const rowWiseFields = 2;
 
 function NewDepartment(props) {
 
@@ -53,7 +53,7 @@ function NewDepartment(props) {
   const template = {
     fields: [
       {
-        title: "Department Name",
+        title: "Doc Name",
         type: "text",
         name: "departmentName",
         contains: "text",
@@ -62,25 +62,33 @@ function NewDepartment(props) {
           maxlength: 80,
         },
       },
-      {
-        title: "Department Head",
-        type: "text",
-        name: "departmentHead",
-        contains: "text",
-        inpprops: {
-          minlength: 4,
-          maxlength: 80,
-        },
+       {
+        title: 'Type',
+        type: 'select',
+        name: 'userType',
+        contains: 'Select',
+        validationProps: "Please Select Type",
+        options: [
+          { value: '', label: 'Select' },
+          { value: 'Internal', label: 'Internal' },
+           { value: 'External', label: 'External' },
+          
+        
+        ]
       },
       {
-        title: "Ass Department Head",
-        type: "text",
-        name: "assDepartmentHead",
-        contains: "text",
-        inpprops: {
-          minlength: 4,
-          maxlength: 80,
-        },
+        title: 'Status',
+        type: 'select',
+        name: 'userType',
+        contains: 'Select',
+        validationProps: "Please Select Type",
+        options: [
+          { value: '', label: 'Select' },
+          { value: 'Approve', label: 'Approve' },
+          { value: 'Pending', label: 'Pending' },
+          
+        
+        ]
       },
       {
         type: "hidden",
@@ -109,7 +117,7 @@ function NewDepartment(props) {
     return (
         <div className={classes.container}>
             <Popupcard
-                title="Add Department" 
+                title="Approve Status" 
 
             >
                 <CreateForm

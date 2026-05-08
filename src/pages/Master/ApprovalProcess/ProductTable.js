@@ -8,7 +8,7 @@ import {AiOutlinePullRequest,AiOutlineReconciliation} from 'react-icons/ai'
 export const ProductTable = (showFormHandler,actions) => {
   return [
     {
-      title: 'Process Name',
+      title: 'Loan Name',
       align:'left',
       render: rowData => {
         return <span>{rowData.processName}</span>;
@@ -16,7 +16,7 @@ export const ProductTable = (showFormHandler,actions) => {
       },
     },
     {
-      title: 'Process Type',
+      title: 'Loan Type',
       align:'left',
       render: rowData => {
         return <span>{rowData.approvalType}</span>;
@@ -29,6 +29,20 @@ export const ProductTable = (showFormHandler,actions) => {
         return <span>{rowData.description}</span>;
       },
     },
+    {
+      title: 'Demand Status',
+      align:'left',
+      render: rowData => {
+        return <span>{rowData.status}</span>;
+      },
+    },
+    {
+        title: 'Upload Doc',
+        align:'center',
+        render: rowData => {
+          return <FaIcons.FaUpload style={{cursor:"pointer"}} onClick={showFormHandler(rowData,"edit")}></FaIcons.FaUpload>
+        },
+      },
       {
         title: 'Edit',
         align:'center',

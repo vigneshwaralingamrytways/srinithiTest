@@ -1,291 +1,137 @@
-import React, { useState, useEffect, useCallback, useReducer } from "react";
-import CreateForm from "../../../Components/Forms/CreateForm";
-import SearchCard from "../../../UI/cards/SearchCard";
-import Modal from "../../../UI/Modal/Modal";
-import OrderTable from "./MaterialIssue";
-import classes from "./orders.module.css";
-import Table from "../../../Components/tables/Table";
-import SimpleCard from "../../../UI/cards/SimpleCard";
-import { Row, Col,Button } from "react-bootstrap";
-import Alert from "react-bootstrap/Alert";
-import { useSelector, useDispatch } from "react-redux";
-import { modalActions } from "../../../store/modal-Slice";
-import { alertActions } from "../../../store/alert-slice";
-import { Fa500Px } from "react-icons/fa";
-import useFetch, { Provider } from "use-http";
-import api,{downloadLink} from "../../../Api";
-import { render } from "@testing-library/react";
-import { loadStateActions } from "../../../store/loadState-Slice";
-import { orderEntryActions } from "../../../store/loadStates/orderEntry-slice";
-import GrnEntry from "../../PurchasePages/PoSearch/GrnEntry/GrnEntry"
-import ServiceGrnEntry from "../../PurchasePages/PoSearch/GrnEntry/ServicePoEntry"
-import PDFView from "../../PurchasePages/PoSearch/ViewPo/PDFView"
-import { PDFDownloadLink, PDFViewer } from '@react-pdf/renderer';
-import { Link } from 'react-router-dom'
-import { usePost } from 'use-http';
-import { saveAs } from 'file-saver';
-import { useNavigate } from "react-router-dom";
+import React, { useState } from "react";
+import { useDispatch, useSelector, classes, NewTable, alertActions } from "../../../Components/CommonImports/CommonImports";
+import { motion, AnimatePresence } from "framer-motion";
+import OrderTable from "./OrderTable";
+import ChecklistForm from "./ChecklistForm";
+import { moduleActions } from "../../../store/module-slice";
 
-//making sure the content reloads from db
 
-const rowWiseFields = 4;
+function POSearch() {
+  const dispatch = useDispatch();
 
-const actions = [
-  "poForm",
-  "grnEntry",
-  "poApproval","viewQuotes"
-];
-function POSearch(props) {
-  const { get, post, response, loading, error } = useFetch({ data: [] });
-  const [po, setPo] = useState([]);
-  const [selectedItems, setSelecetedItems] = useState([]);
-  const [loadState, setLoadState] = useState(Math.random());
-  const [selectedChecks, setSelectedChecks] = useState(0);
-  const [suppliers,setSuppliers]=useState([{ value: "Select", label: "Select" }])
-  const [requestNo, setRequestNo] = useState(0);
-  const [company,setCompany] = useState([{ value: "", label: "Select" }])
-  const [poType,setPoType] = useState()
-   
-  
-  const [showModal, selectedForm, selectedData] = useSelector((state) => [
-    state.modalProps.showModal,
-    state.modalProps.selectedForm,
-    state.modalProps.selectedData,
+  // Table data
+  const [checkdata, setcheckData] = useState([
+    { dataId: 1, dataName: "Central Warehouse", dataType: "Internal", dataStatus: "Active" },
+    { dataId: 2, dataName: "Document Storage", dataType: "Internal", dataStatus: "In Active" },
   ]);
-  
+
   const [showAlert, alertMessage, alertVariant] = useSelector((state) => [
     state.alertProps.showAlert,
     state.alertProps.alertMessage,
-    state.alertProps.alertVariant,
+    state.alertProps.alertVariant
   ]);
-  const dispatch = useDispatch();
 
-
-
-
-
-  
-  const updateItems = (item, action) => {
-    if (action == "update") {
-      console.log("updated from selected");
-      setSelecetedItems(
-        selectedItems.map((matReq) =>
-          matReq.purchaseRequestId === item.purchaseRequestId ? item : matReq
-        )
-      );
-    } else {
-    }
+  const AlertHandler = (msg, variant) => {
+    dispatch(alertActions.showAlertHandler({
+      showAlert: !showAlert,
+      alertMessage: msg,
+      alertVariant: variant
+    }));
   };
 
-  const loadInitialData = useCallback(async () => {
-    // const { ok } = response // BAD, DO NOT DO THIS
-    const initialOrders = await post(api + "/storesReqItems/prItemsForPo" ,{"id":Math.random(),"loadTime":Date().toLocaleString()});
-    const loadedsuppliers = await get(api + "/supplier/loadOptions");
-    const loadedCompany =await get(api + "/company/loadOptions")
-    console.log(loadedCompany)
-    const reqNo = await post(api + "/poMaster/loadReqNo",{"random":Math.random()});
-    const currentYear = new Date().getFullYear()-2000;
-    const currentMonth = new Date().getMonth()+1; 
-       
-    if (response.ok){
-      setPo(initialOrders);  
-      setSuppliers([...suppliers,...loadedsuppliers])
-      setCompany([...company,...loadedCompany])
-      currentMonth>=4 && setRequestNo(`${currentYear}/${currentYear+1}-0000${Number(reqNo)+1}`)
-      currentMonth<4 && setRequestNo(`${currentYear-1}/${currentYear}-0000${Number(reqNo)+1}`)
-    }
-    
-        //  console.log(initialCusts)
-  }, [get, response]);
+  // Table visibility and popup state
+  const [showTable, setShowTable] = useState(true);
+  const [activePopup, setActivePopup] = useState(null);
 
-  useEffect(() => {
-       loadInitialData();
-    
-  }, []); // componentDidMount
+  // Show slide popup
+  const showFormHandler = (item = {}, action) => () => {
+    setShowTable(false); // hide table
+    dispatch(moduleActions.setPopupOpen(true));
 
-  const AlertHandler = (alertContent, alertType) => {
-    dispatch(
-      alertActions.showAlertHandler({
-        showAlert: !showAlert,
-        alertMessage: alertContent,
-        alertVariant: alertType,
-      })
+    setActivePopup(
+      <ChecklistForm
+        selectedItem={item}
+        saveFunction={(values) => {
+          if (values.dataId) {
+            setcheckData((prev) =>
+              prev.map((d) => (d.dataId === values.dataId ? { ...values } : d))
+            );
+            AlertHandler("Updated Successfully", "success");
+          } else {
+            const newItem = { ...values, dataId: Math.floor(Math.random() * 100000) };
+            setcheckData((prev) => [...prev, newItem]);
+            AlertHandler("Created Successfully", "success");
+          }
+          setShowTable(true);
+          setActivePopup(null);
+          dispatch(moduleActions.setPopupOpen(false));
+
+        }}
+        onCancel={() => {
+          setShowTable(true);
+          setActivePopup(null);
+          dispatch(moduleActions.setPopupOpen(false));
+
+        }}
+      />
     );
   };
 
-
-  const handleDownload = async (documentName) => {
-    
-    window.open(`${downloadLink}Generated/${documentName}`,'_blank', 'noreferrer')
-  };
-
-
-  const template = {
-    fields: [
-      {
-        title: "From Date",
-        type: "date",
-        name: "fromDate",
-        contains: "date",
-        inpprops: {
-          format: "dd/mm/yy",
-                },
-      },  {
-        title: "To Date",
-        type: "date",
-        name: "toDate",
-        contains: "date",
-        inpprops: {
-          format: "dd/mm/yy",
-                },
-      },
-      {
-        title: "Department",
-        type: "select",
-        name: "department",
-        contains: "Select",
-        options: [
-          { value: "Select", label: "Select" },
-          { value: "Foundry", label: "Foundry" },
-          { value: "Machining", label: "Machining" },
-          { value: "Machine_Shop", label: "Machine Shop" },
-          { value: "NPD", label: "NPD" },
-          { value: "Maintainence", label: "Maintainence" },
-          { value: "Quality", label: "Quality" },
-          { value: "Stores", label: "Stores" },
-          { value: "Administration", label: "Administration" },
-          { value: "Production", label: "Production" },
-          { value: "Packing", label: "Packing" },
-        ],
-      },
-      {
-        title: "Store Req Status",
-        type: "select",
-        name: "status",
-        contains: "Select",
-        options: [
-          { value: "Select", label: "Select" },
-          { value: "Approved", label: "Approved" },
-          { value: "Partially_Issued", label: "Partially_Issued" },
-          { value: "Closed", label: "Closed" },
-        ],
-      }
-    ],
-  };
-
-  const showFormHandler = (item, action,poType) => () => {
- if (action === "grnEntry") {
-      if(item.poType=="PO" || item.poType == "Jo_Purchase_Order"){
-      dispatch(
-        modalActions.showModalHandler({
-          selectedData: { ...item },
-          selectedForm: (
-            <GrnEntry
-              poType = {poType}
-              onCancel={() => dispatch(modalActions.hideModalHandler())}
-              selectedItem={{ ...item }}
-            />
-          ),
-          showModal: true,
-        })
-      );
-      }else{
-        dispatch(
-          modalActions.showModalHandler({
-            selectedData: { ...item },
-            selectedForm: (
-              <ServiceGrnEntry
-                poType = {poType}
-                onCancel={() => dispatch(modalActions.hideModalHandler())}
-                selectedItem={{ ...item }}
-  
-              />
-            ),
-            showModal: true,
-          })
-        );
-      }
-    }else if (action === "viewPo") {
-
-
-     handleDownload(item.fileName)
-    }
-  };
-
-  const searchDetails = async (values) => {
-    //  procMaps
-    if(values.clicked=="Search"){
-    const orderapi =  "/storesReqItems/searchPrItems";
-    console.log(orderapi);
-    const returnObject = await post(api + orderapi, values);
-    console.log(returnObject);
-    if(returnObject.length>0){
-      setPo(returnObject);
-    }else{
-      setPo([])
-    }
-  }else{
-    const orderapi = `/storesReqItems/excelReport`;
-      console.log(orderapi)
-      const returnObject = await post(api + orderapi,values);
-      if(Number(returnObject.status)!=0){
-        console.log(returnObject)
-        window.open(`${downloadLink}excelDownloads/FY2023/StoresDownloads/${returnObject.fileLocation}`,'_blank', 'noreferrer')
-      }
-  }
-}
-function onSubmit(values) {
-  console.log(values);
-  values.random = Math.random()        
-  searchDetails(values)
-}
   return (
-    <div className={classes.container}>
-      <SearchCard
-        title="Material Issue Search"
-        onHeaderClick={showFormHandler({}, "add", [0, 1, 2, 3, 4])}
-        bottonShow={true}
-      >
-        <CreateForm
-          template={template}
-          rowwise={rowWiseFields}
-          validate={validate}
-          onSubmit={onSubmit}
-          onCancel={props.onCancel}
-          buttonName=""
-          btButtons={
-            <Row className="col-12 d-flex justify-content-end">
-              <Button type="submit" name="Search" variant="primary" className={classes.btn}>
-                Search
-              </Button>
-              <Button  type="submit" name="excel" variant="secondary" className={classes.btn}>
-                Export Excel
-              </Button>
-              <Button variant="danger" className={classes.btn}>
-                Cancel
-              </Button>
-            </Row>
-          }
-        ></CreateForm>
-      </SearchCard>
-      <SimpleCard md={12}>
-        {<Table
-          cols={OrderTable(showFormHandler, actions)}
-          data={po}
-          rows={10}
-        />}
-      </SimpleCard>
+    <div className={classes.container} style={{ position: "relative", minHeight: "100vh" }}>
+      
+      {/* Table */}
+      <AnimatePresence>
+        {showTable && (
+          <motion.div
+            key="table"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            style={{
+              margin:'25px auto',
+              width:'96%'
+            }}
+          >
+            <NewTable
+              cols={OrderTable(showFormHandler)}
+              data={checkdata}
+              striped
+              rows={25}
+              title="Manage Loan Type"
+              showPlusCircle={true}
+              handleAddClick={showFormHandler({}, "add")}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Slide-in popup */}
+      <AnimatePresence>
+        {activePopup && (
+          <motion.div
+            key="popup"
+            initial={{ x: "100%", opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={{ x: "100%", opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            style={{
+              position: "absolute",
+              top: '12px',
+              left: 0,
+              width: "100%",
+              minHeight: "100%",
+              background: "white",
+              zIndex: 1000,
+              padding: "20px",
+              boxSizing: "border-box",
+            }}
+          >
+            {activePopup}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
+
 export default POSearch;
 
-
-
-function validate(watchValues, errorMethods) {
+// Example validation function (remains unchanged)
+export function validate(watchValues, errorMethods) {
   let { errors, setError, clearErrors } = errorMethods;
 
-  // Firstname validation
   if (watchValues["firstname"] === "Admin") {
     if (!errors["firstname"]) {
       setError("firstname", {

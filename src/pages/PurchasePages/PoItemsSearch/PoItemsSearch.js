@@ -23,6 +23,7 @@ import { Link } from 'react-router-dom'
 import { usePost } from 'use-http';
 import { saveAs } from 'file-saver';
 import { useNavigate } from "react-router-dom";
+import NewTable from "../../../Components/NewTable/NewTable";
 
 //making sure the content reloads from db
 
@@ -157,11 +158,15 @@ function POSearch(props) {
         contains: "Select",
         options: [
           { value: "Created", label: "Created" },
-          { value: "Commercial_And_Purchase_Approved", label: "Commercial And Purchase Approved" },
+          { value: "Purchase_Approved", label: "Purchase_Approved" },
+          { value: "Commercial_Approved", label: "Commercial_Approved" },
           { value: "HO_Approved", label: "Ho Approved" },
+          { value: "Finance_Approved", label: "Finance_Approved" },
+          { value: "Approved", label: "Approved" },
           { value: "Closed", label: "Closed" },
           { value: "Rejected", label: "Rejected" },
           { value: "Cancelled", label: "Cancelled" },
+          { value: "Commercial_And_Purchase_Approved", label: "Commercial And Purchase Approved" },
           { value: "Draft_Po", label: "Draft Po" },
           { value: "Select", label: "All" },
          
@@ -267,7 +272,7 @@ function POSearch(props) {
 
   return (
     <div className={classes.container}>
-      <SearchCard
+      {/* <SearchCard
         title="PO Items Search"
         onHeaderClick={showFormHandler({}, "add", [0, 1, 2, 3, 4])}
         bottonShow={true}
@@ -312,7 +317,31 @@ function POSearch(props) {
           data={po}
           rows={10}
         />}
-      </SimpleCard>
+      </SimpleCard> */}
+
+
+      <NewTable
+        cols={OrderTable(
+          showFormHandler,
+          actions
+
+        )}
+        data={po}
+
+        striped
+
+        rows={25}
+        title="PO Items Search"
+        // showPlusCircle={true}
+        // handleAddClick={showFormHandler({}, "add", [0, 1, 2, 3, 4])}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        
+        onCancel={props.onCancel}
+        buttonName="Search"
+      />
     </div>
   );
 }

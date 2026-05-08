@@ -1,111 +1,48 @@
-import React, { useState, useEffect } from "react";
+import React, { useContext } from "react";
 import styled from "styled-components";
-import { Link } from "react-router-dom";
-import * as FaIcons from "react-icons/fa";
-import * as AiIcons from "react-icons/ai";
-import { SidebarData } from "./SidebarModulewise/SidebarData";
-import SubMenu from "./SubMenu";
-import NavBar from "./NavBar";
 import SideBar from "./SideBar";
-import { IconContext } from "react-icons/lib";
-import { useContext } from "react";
 import AuthContext from "../store/auth-context";
 import { useSelector } from "react-redux";
-import { Container, Row, Col } from "react-bootstrap";
-import { useHistory } from 'react-router-dom';
+import { Row, Col } from "react-bootstrap";
+import { useLocation } from "react-router-dom";
 
-
+const ContainerHeaderWrap = styled(Row)`margin: 0; width: 100%; max-width: 100%;`;
 const NavWrap = styled(Col)`
-  display: flex;
-  align-items: center;
-  align-contents: center;
- 
-  border-radius: 5px;
-  margin-left: ${({ sidebar }) => (!sidebar ? "0" : "0")};
-  padding-left:${({ sidebar }) => (!sidebar ? "5%" : "17.6%")};
-  margin-top: 0px;
-  height: max-content;
-  @media (max-width: 600px) {
-    margin-left: ${({ sidebar }) => (!sidebar ? ".1%" : "1%")};
-    width: 45%;
-  }
-  
-  
- 
-`;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  transition: padding-left 0.3s ease, padding-top 0.3s ease;
 
-const ContainerHeaderWrap = styled(Row)`
-  display: flex;
-  flex-direction: row;
-  justify-content: center; 
-  align-items: center;
-  max-width: 100%;
-  margin:0;
-  @media (max-width: 600px) {
-    max-width: 100%;
+  padding-left: ${({ showSidebar }) => (showSidebar ? "17.6%" : "0")};
 
+  @media (max-width: 600px) {
+    padding-left: 0 !important;
+    padding-top: ${({ hideTopBar, isPopupOpen }) =>
+    hideTopBar || isPopupOpen ? "0" : "64px"};
   }
 `;
-
-const Navcl = styled(Row)`
-display: flex;
-justify-content: center;
-align-items: center;
-
-`;
-
-
-
 
 const Header = (props) => {
-  const history = useHistory();
-  const [sidebar, setSidebar] = useState(false);
-  const [navimg, setnavimg] = useState(false);
   const moduleId = useSelector((state) => state.sideBar.moduleId);
-  const showSidebar = () => setSidebar(!sidebar);
-  const hideSidebar = () => setSidebar(false);
-  const shownavimg = () => setnavimg(!navimg);
-  const hidenavimg = () => setnavimg(false);
-
-
-  useEffect(() => {
-    if (moduleId == "") {
-      hideSidebar();
-    }
-  }, [moduleId]);
-  
-  useEffect(() => {
-    if (moduleId == "") {
-      hidenavimg();
-    }
-  }, [moduleId]);
-
- 
+  const isPopupOpen = useSelector((state) => state.sideBar.isPopupOpen);
   const authCtx = useContext(AuthContext);
-
   const isLoggedIn = authCtx.isLoggedIn;
+  const location = useLocation();
+  const activityId = useSelector((state) => state.sideBar.activityId);
+  const showSidebar = isLoggedIn && moduleId > 0 && activityId !== 45 && activityId !== 48;
+  const hideTopBar = location.pathname === "/processModule";
 
-  const logoutHandler = () => {
-    authCtx.logout();
-    // optional: redirect the user
-  };
-
-  const userType = localStorage.getItem('userType')
   return (
-    <>
-      <IconContext.Provider value={{ color: "#FFF" }}>
-      {isLoggedIn &&  (userType === "Internal" ? !moduleId : false ) && (
-      <NavBar></NavBar>
-      )}
-        <ContainerHeaderWrap>
-          {isLoggedIn && (userType === "Internal" ? moduleId > 0 : true ) && (
-            <SideBar sidebar={sidebar} onHide={hideSidebar} onIconClick={showSidebar}></SideBar>
-          )}
-          <NavWrap sidebar={sidebar}  onClick={hideSidebar}>
-          {props.children}</NavWrap>
-        </ContainerHeaderWrap>
-      </IconContext.Provider>
-    </>
+    <ContainerHeaderWrap>
+      {showSidebar && <SideBar />}
+      <NavWrap
+        showSidebar={showSidebar}
+        hideTopBar={hideTopBar}
+        isPopupOpen={isPopupOpen}
+      >
+        {props.children}
+      </NavWrap>
+    </ContainerHeaderWrap>
   );
 };
 

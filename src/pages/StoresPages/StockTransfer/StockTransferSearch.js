@@ -12,7 +12,7 @@ import {
   useFetch,
   useSelector
 } from '../../../Components/CommonImports/CommonImports';
-  
+import NewTable from "../../../Components/NewTable/NewTable";
 
 
 import StockTransferForm from "./StockTransferForm";
@@ -24,10 +24,10 @@ const rowWiseFields = 4;
 function StockTransferSearch(props) {
   const [storeReqs, setStoreReqs] = useState([]);
   const { get, post, response, loading, error } = useFetch({ data: [] });
-  const [loadState,setLoadState] =useState(Math.random());
+  const [loadState, setLoadState] = useState(Math.random());
   const [requestNo, setRequestNo] = useState(0);
-  const [departments,setDepartments] = useState([{value:0,label:"Select"}]);
-  const [materialCat,setMaterialCat] = useState([{value:0,label:"Select"}]);
+  const [departments, setDepartments] = useState([{ value: 0, label: "Select" }]);
+  const [materialCat, setMaterialCat] = useState([{ value: 0, label: "Select" }]);
   const [showAlert, alertMessage, alertVariant] = useSelector((state) => [
     state.alertProps.showAlert,
     state.alertProps.alertMessage,
@@ -61,15 +61,15 @@ function StockTransferSearch(props) {
         contains: "date",
         inpprops: {
           format: "dd/mm/yy",
-                },
-      },  {
+        },
+      }, {
         title: "To Date",
         type: "date",
         name: "toDate",
         contains: "date",
         inpprops: {
           format: "dd/mm/yy",
-                },
+        },
       },
       {
         title: "Depatment",
@@ -96,19 +96,19 @@ function StockTransferSearch(props) {
   };
   const loadInitialstoreReqs = useCallback(async () => {
     // const { ok } = response // BAD, DO NOT DO THIS
-    const loadedcusts = await get(api+"/department/loadOptions");
-    const initialProds = await post(api + "/storesRequest/storeRequests",{"random":Math.random(),"year":new Date().getFullYear(),"departmentIds":localStorage.departments.split(",")});
-   // const initialReqNo = await post(api + "/storesRequest/loadReqNo",{"random":Math.random(),"year":new Date().getFullYear()});
-   console.log(initialProds)
+    const loadedcusts = await get(api + "/department/loadOptions");
+    const initialProds = await post(api + "/storesRequest/storeRequests", { "random": Math.random(), "year": new Date().getFullYear(), "departmentIds": localStorage.departments.split(",") });
+    // const initialReqNo = await post(api + "/storesRequest/loadReqNo",{"random":Math.random(),"year":new Date().getFullYear()});
+    console.log(initialProds)
     const currentYear = new Date().getFullYear();
-    const loadCat =await get(api + "/materialCategory/loadOptions")
+    const loadCat = await get(api + "/materialCategory/loadOptions")
     if (response.ok) {
-    setStoreReqs(initialProds);
-    setDepartments([...departments,...loadedcusts])
-    setMaterialCat([...materialCat,...loadCat ])
-   // setRequestNo(`SR-${currentYear}-00${Number(initialReqNo)+1}`);
+      setStoreReqs(initialProds);
+      setDepartments([...departments, ...loadedcusts])
+      setMaterialCat([...materialCat, ...loadCat])
+      // setRequestNo(`SR-${currentYear}-00${Number(initialReqNo)+1}`);
     }
-    }, [get, response,loadState]);
+  }, [get, response, loadState]);
 
   useEffect(() => {
     loadInitialstoreReqs();
@@ -116,7 +116,7 @@ function StockTransferSearch(props) {
 
   const saveDetails = async (pr) => {
     //  procMaps
-    if(!pr.storesRequestId){
+    if (!pr.storesRequestId) {
 
     }
     const orderapi = pr.storesRequestId ? "/storesRequest/update" : "/storesRequest/create";
@@ -146,45 +146,45 @@ function StockTransferSearch(props) {
     }
   };
 
-/* Commanded For Common Approval
-  const saveApproval = async (pr) => {
-    //  procMaps
-    const orderapi = "/storesRequest/approval";
-    const returnObject = await post(api + orderapi, pr);
-    console.log(returnObject);
-    if (returnObject.retValues.status == 1) {
-      if (pr.storesRequestId) {
-        setStoreReqs(
-          storeReqs.map((odr) =>
-            odr.storesRequestId === returnObject.retValues.storeRequest.storesRequestId
-              ? returnObject.retValues.storeRequest
-              : odr
-          )
-        );
+  /* Commanded For Common Approval
+    const saveApproval = async (pr) => {
+      //  procMaps
+      const orderapi = "/storesRequest/approval";
+      const returnObject = await post(api + orderapi, pr);
+      console.log(returnObject);
+      if (returnObject.retValues.status == 1) {
+        if (pr.storesRequestId) {
+          setStoreReqs(
+            storeReqs.map((odr) =>
+              odr.storesRequestId === returnObject.retValues.storeRequest.storesRequestId
+                ? returnObject.retValues.storeRequest
+                : odr
+            )
+          );
+          dispatch(modalActions.hideModalHandler());
+          AlertHandler(returnObject.retValues.message, "success");
+        } else if (returnObject.retValues.storeRequest.storesRequestId > 0) {
+          setStoreReqs([returnObject.retValues.storeRequest, ...storeReqs]);
+          dispatch(modalActions.hideModalHandler());
+          AlertHandler(returnObject.retValues.message, "success");
+        }
+      } else {
         dispatch(modalActions.hideModalHandler());
-        AlertHandler(returnObject.retValues.message, "success");
-      } else if (returnObject.retValues.storeRequest.storesRequestId > 0) {
-        setStoreReqs([returnObject.retValues.storeRequest, ...storeReqs]);
-        dispatch(modalActions.hideModalHandler());
-        AlertHandler(returnObject.retValues.message, "success");
+        AlertHandler(returnObject.retValues.message, "danger");
       }
-    } else {
-      dispatch(modalActions.hideModalHandler());
-      AlertHandler(returnObject.retValues.message, "danger");
-    }
-  };  */
+    };  */
 
   const saveApproval = async (pr) => {
 
-    
+
     //  procMaps
     const orderapi = "/approvalHist/update";
     const returnObject = await post(api + orderapi, pr);
     console.log(returnObject);
     if (returnObject.retValues.status == 1) {
-        dispatch(modalActions.hideModalHandler());
-        AlertHandler(returnObject.retValues.message, "success");
-      } else {
+      dispatch(modalActions.hideModalHandler());
+      AlertHandler(returnObject.retValues.message, "success");
+    } else {
       dispatch(modalActions.hideModalHandler());
       AlertHandler(returnObject.retValues.message, "danger");
     }
@@ -195,39 +195,39 @@ function StockTransferSearch(props) {
 
     const orderapi = "/jasperReports/materialReport";
 
-    const returnObject = await post(api + orderapi, {storesRequestId:item.storesRequestId,random:Math.random()});   
+    const returnObject = await post(api + orderapi, { storesRequestId: item.storesRequestId, random: Math.random() });
     console.log(returnObject)
 
-    if(response.ok){
-  //    window.open(`${downloadLink}Generated/${returnObject}`,'_blank', 'noreferrer')
+    if (response.ok) {
+      //    window.open(`${downloadLink}Generated/${returnObject}`,'_blank', 'noreferrer')
     }
   };
 
 
-  const actions = ["edit","productForm","approvalForm","viewApproved","materialForm"];
+  const actions = ["edit", "productForm", "approvalForm", "viewApproved", "materialForm"];
 
   const showFormHandler = (item, action) => () => {
     if (action == "productForm") {
-         dispatch(
-            modalActions.showModalHandler({
-              selectedData: { ...item },
-              modalWidth: '92%',
-              modalLeft: '6.5%',
-              selectedForm: (
-                <StockTransferForm
-                  onCancel={()=>dispatch(modalActions.hideModalHandler())}
-                  matcategory={materialCat}
-                  selectedItem={selectedData}
-                  saveFunction = {saveDetails}
-                  reqNo = {requestNo}
-                />
-              ),
-              showModal: true,
-            })
-          )
-    }else if (action === "print") {
-        handleDownload(item)
-      }
+      dispatch(
+        modalActions.showModalHandler({
+          selectedData: { ...item },
+          modalWidth: '92%',
+          modalLeft: '6.5%',
+          selectedForm: (
+            <StockTransferForm
+              onCancel={() => dispatch(modalActions.hideModalHandler())}
+              matcategory={materialCat}
+              selectedItem={selectedData}
+              saveFunction={saveDetails}
+              reqNo={requestNo}
+            />
+          ),
+          showModal: true,
+        })
+      )
+    } else if (action === "print") {
+      handleDownload(item)
+    }
   };
 
   function onSubmit(values) {
@@ -239,30 +239,30 @@ function StockTransferSearch(props) {
 
   const searchDetails = async (values) => {
     //  procMaps
-    const orderapi =  "/storesRequest/search";
+    const orderapi = "/storesRequest/search";
     console.log(orderapi);
     const returnObject = await post(api + orderapi, values);
     console.log(returnObject);
-    if(returnObject.length>0){
+    if (returnObject.length > 0) {
       setStoreReqs(returnObject);
-    }else{
+    } else {
       setStoreReqs([])
     }
   }
-    
+
   const filterFields = [
-    "requestNo","user.userName","requestDate","purpose"
+    "requestNo", "user.userName", "requestDate", "purpose"
   ];
-const [defaultValues,setDefaultValues] = useState({})
-const onCancel =()=> {
+  const [defaultValues, setDefaultValues] = useState({})
+  const onCancel = () => {
     console.log(23);
-    setDefaultValues({"status":"Select","department":"Select","toDate":"","fromDate":""})
+    setDefaultValues({ "status": "Select", "department": "Select", "toDate": "", "fromDate": "" })
     loadInitialstoreReqs()
   }
 
   return (
     <div className={classes.container}>
-      <SearchCard
+      {/* <SearchCard
         title="Stock Transfer Search"
         buttonName="Add"
         onHeaderClick={showFormHandler({}, "productForm", [0, 1, 2, 3, 4])}
@@ -288,7 +288,30 @@ const onCancel =()=> {
             striped
           />
         
-      </SimpleCard>
+      </SimpleCard> */}
+
+
+      <NewTable
+        cols={TransferSearchTable(
+          showFormHandler,
+          actions, localStorage.departmentId
+
+        )}
+        data={storeReqs}
+        filterFields={filterFields}
+        striped
+
+        rows={25}
+        title="Stock Transfer Search"
+        showPlusCircle={true}
+        handleAddClick={showFormHandler({}, "productForm", [0, 1, 2, 3, 4])}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        buttonName="Search"
+      />
     </div>
   );
 }

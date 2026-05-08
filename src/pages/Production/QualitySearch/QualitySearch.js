@@ -4,6 +4,7 @@ import Rejqtyform from './Popup/Rejqtyform';
 import Qualitysearchtable from './Table/Qualitysearchtable';
 import FGform from './Popup/FGform';
 import Statusform from './Popup/Statusform';
+import NewTable from "../../../Components/NewTable/NewTable";
 
 const rowWiseFields = 4;
 
@@ -232,7 +233,7 @@ function QualitySearch(props) {
   return (
     <div className={classes.container} >
     
-    <SearchCard
+    {/* <SearchCard
         title="Quality Search"
         buttonName=""
         bottonShow={true}
@@ -250,7 +251,31 @@ function QualitySearch(props) {
           data={data} striped
        rows={2}
           />  
-      </SimpleCard>
+      </SimpleCard> */}
+
+
+
+      <NewTable
+            cols={Qualitysearchtable(
+              showFormHandler,
+              actions
+              
+            )}
+            data={data}
+            
+            striped
+            
+            rows={25}
+            title="Quality Search"
+            // showPlusCircle={true}
+            // handleAddClick={showFormHandler({},"Add")}
+            template={template}           
+            rowwise={rowWiseFields}       
+            validate={validate}           
+            onSubmit={onSubmit}           
+            onCancel={props.onCancel}     
+            buttonName="Search"
+          />
     </div>
   );
 }

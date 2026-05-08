@@ -1,74 +1,74 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import SearchCard from '../../../UI/cards/SearchCard';
-import NavCreateForm from '../../../Components/Forms/NavCreateForm';
-import Table from '../../../Components/tables/Table';
-import SimpleCard from '../../../UI/cards/SimpleCard';
-import classes from '../Master.module.css';
-import { useSelector, useDispatch } from "react-redux";
-import { alertActions } from '../../../store/alert-slice';
-import { modalActions } from '../../../store/modal-Slice';
-import api, { downloadLink } from '../../../Api';
-import useFetch, { Provider } from "use-http";
-import { Col, Row } from "react-bootstrap";
+// src/Pages/LocationMaster/LocationMaster.jsx
+import React, { useState } from 'react';
+import {
+  NewTable,
+  modalActions,
+  useSelector,
+  useDispatch, actions,
+  classes,
+} from '../../../Components/CommonImports/CommonImports';
+
 import PrizelistTable from './Table/PrizelistTable';
+import ViewDocument from './ViewDocument';
+import ApprovalFormPopup from './ApprovalFormPopup';
+import InvoiceDetailsPopup from './InvoiceDetailsPopup';
+const rowWiseFields = 3;
 
+function ProductkPrizeList(props) {
+  const { selectedItem } = props;
 
-const rowWiseFields = 2;
+  const [defaultValues] = useState(
+    selectedItem && selectedItem.id ? selectedItem : {}
+  );
 
-function ProductPrizeList(props) {
+  const [selectedItems, setSelectedItems] = useState([]);
 
-
-  const { get, post, response, loading, error } = useFetch({ data: [] });
-  const [data,setData] =useState ([  {
-    productCode: 'ABC123',
-    quality: 'Nano Deluxe',
-    gsm: 250,
-    gstPer: 18,
-    segment: '12345'
+  // Static, bank-style data for the search table
+  const [data, setData] = useState([
+  {
+    id: 1,
+    AppNo: '20230401-00171',
+    clientName: 'Sreshta Premium Developers Private Limited',
+    voucherNo: '20230401-00171',
+    date: '04-04-2023',
+    bankRefNo: 'Bank Ref',
+    received: 133151.0,
+    adjusted: 133151.0,
+    balance: 0.0,
+    tds: 0.0,
+    approvalStatus: 'Verified',
+    approvedBy: 'Magesh',
   },
   {
-    productCode: 'XYZ456',
-    quality: 'Nano Super',
-    gsm: 300,
-    gstPer: 12,
-    segment: '67890'
-  }])
-  const [customers, setCustomers] = useState([]);
-  
+    id: 2,
+    AppNo: '20230401-00171_TDS',
+    clientName: 'Sreshta Premium Developers Private Limited',
+    voucherNo: '20230401-00171_TDS',
+    date: '04-04-2023',
+    bankRefNo: 'Bank Ref',
+    received: 0.0,
+    adjusted: 14795.0,
+    balance: 0.0,
+    tds: 14795.0,
+    approvalStatus: 'Verified',
+    approvedBy: 'Renuka',
+  },
+  {
+    id: 3,
+    AppNo: '20230401-00172',
+    clientName: 'PRABHU SANKAR',
+    voucherNo: '20230401-00172',
+    date: '06-04-2023',
+    bankRefNo: 'Bank Ref',
+    received: 173803.0,
+    adjusted: 171746.0,
+    balance: 0.0,
+    tds: 0.0,
+    approvalStatus: 'Auto Verified',
+    approvedBy: '',
+  },
+]);
 
-
-  const loadInitialCustomers = useCallback(async () => {
-    // const { ok } = response // BAD, DO NOT DO THIS
-    const initialCusts = await get(api+"/customer/customers");
-    if (response.ok) setCustomers(initialCusts);
-    console.log(initialCusts)
-  }, [get, response]);
-
-  useEffect(() => { loadInitialCustomers() }, [loadInitialCustomers]) // componentDidMount
-
-  const  customerSave = async (Customer)=>{
-    const newCustomer = await post(api+'/customer/create', Customer)
-    if (response.ok) {
-      if(Customer.customerId){
-        setCustomers(customers.map((cust) => cust.customerId === Customer.customerId ? Customer : cust))
-        dispatch(modalActions.hideModalHandler())
-        AlertHandler("Customer Updated Successfully","success")
-      }else{
-        setCustomers([...customers, newCustomer])
-        dispatch(modalActions.hideModalHandler())
-        AlertHandler("Customer Created Succesfully","success")
-      }
-    }else{
-      dispatch(modalActions.hideModalHandler())
-      AlertHandler("Customer Details Failed To Save","danger")
-    }
-  }
-
-  const [showAlert, alertMessage, alertVariant] = useSelector((state) => [
-    state.alertProps.showAlert,
-    state.alertProps.alertMessage,
-    state.alertProps.alertVariant,
-  ]);
 
   const [showModal, selectedForm, selectedData, modalWidth, modalLeft] = useSelector((state) => [
     state.modalProps.showModal,
@@ -79,81 +79,86 @@ function ProductPrizeList(props) {
   ]);
 
   const dispatch = useDispatch();
-  const AlertHandler = (alertContent, alertType) => {
-    dispatch(
-      alertActions.showAlertHandler({
-        showAlert: !showAlert,
-        alertMessage: alertContent,
-        alertVariant: alertType,
-      })
-    );
-  };
+  const actions = ['Add', 'viewDocuments', 'Rejection'];  // ? Defined here
 
 
-  const actions = ["Add","region"];
   const showFormHandler = (item, action) => () => {
-    console.log(action);
-    
-    
-    };
-    
+    // if (action === "Add") {
+    //   dispatch(modalActions.showModalHandler({
+    //     modalWidth: '50%',
+    //     modalLeft: '30%',
+    //     modalRight: '25%',
+    //     selectedForm: (
+    //       <FGform
+    //         selectedItem={item}
+    //         onCancel={() => dispatch(modalActions.hideModalHandler())}
+    //       />
+    //     ),
+    //     showModal: true,
+    //   }));
+    // }
+    if (action === 'approve') {
+  dispatch(
+    modalActions.showModalHandler({
+      modalWidth: '35%',
+      modalLeft: '32%',
+      selectedForm: (
+        <ApprovalFormPopup
+          selectedItem={item}
+          onCancel={() => dispatch(modalActions.hideModalHandler())}
+        />
+      ),
+      showModal: true,
+    })
+  );
+}
 
-  const template = {
-    heading: "Product Search",
-    fields: [
-    
-    ],
+    if (action === 'viewDocuments') {
+      dispatch(modalActions.showModalHandler({
+        selectedForm: (
+          <ViewDocument
+            selectedItem={item}
+            onCancel={() => dispatch(modalActions.hideModalHandler())}
+          />
+        ),
+        showModal: true,
+        modalWidth: '60%',     // ? Consistent width
+        modalLeft: '25%',      // ? Same positioning for both modals
+        modalRight: '25%',     // ? Right alignment
+      }));
+    }
+    if (action === 'allocate') {
+      dispatch(modalActions.showModalHandler({
+        selectedForm: (
+          <InvoiceDetailsPopup
+            selectedItem={item}
+            onCancel={() => dispatch(modalActions.hideModalHandler())}
+          />
+        ),
+        showModal: true,
+        modalWidth: '60%',     // ? Consistent width
+        modalLeft: '25%',      // ? Same positioning for both modals
+        modalRight: '25%',     // ? Right alignment
+      }));
+    }
+
+
+
   };
 
-  const searchTemplate = {
-    heading: "search",
-    fields: [
-     
-    ],
-  };
-  function validate(watchValues, errorMethods) {
-    let { errors, setError, clearErrors } = errorMethods;
-   
 
-
-  }
-
-  function onSubmit(values) {
-    console.log(values);
-    
-
-  }
-  
-  
   return (
-    <div className={classes.container} >
-      <SimpleCard
-      >
-        <NavCreateForm
-          AddbuttonName="Export Excel"
-            onHeaderClick={showFormHandler({}, "Add")}
-          bottonShow={showModal}
-          template={template}
-          rowwise={rowWiseFields}
-          //watchFields={["region"]}
-          validate={validate}
-          onSubmit={onSubmit}
-          onCancel={props.onCancel}
-          buttonName="Submit"
+    <div className={classes.container}>
+      <NewTable
+        cols={PrizelistTable(showFormHandler, actions)}
+        data={data}
+        striped
+        rows={25}
+        title="Allocate Loan For Receipts"
+      />
 
-        ></NavCreateForm>
-
-      </SimpleCard>
-      <SimpleCard md={12}>
-   
-<Table cols={PrizelistTable(showFormHandler, actions)}
-          data={data} striped
-          rows={10} /> 
-      </SimpleCard>
     </div>
   );
 }
 
-export default ProductPrizeList;
-
-
+export default ProductkPrizeList;

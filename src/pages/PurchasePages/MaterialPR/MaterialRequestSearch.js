@@ -18,6 +18,9 @@ import IndentApproval from "./IndentApproval";
 import ConfirmationBox from "../../../Components/ConfirmationBox";
 import AmendsVersionsIndent from "./PurchaseItems/AmendsVersionsIndent";
 import Spinner from "../../../Components/loader/Spinner";
+
+import NewTable from "../../../Components/NewTable/NewTable";
+
 const rowWiseFields = 4;
 
 
@@ -34,6 +37,7 @@ function MaterialRequestSearch(props) {
   const [pdfUrl, setPdfUrl] = useState(null); // State to hold the PDF URL
   const [showPdfModal, setShowPdfModal] = useState(false); 
   const [waiting, setWaiting]=useState(false);
+  const activityId = useSelector((state) => state.sideBar.activityId);
 
   const idsArray = localStorage.departmentIds.split(',');
   const namesArray = localStorage.departments.split(',');
@@ -43,6 +47,7 @@ function MaterialRequestSearch(props) {
   }))
  const[departments,setDepartments] = useState([{ value: "", label: "Select" },...localDept]);
  const [totalAmount, setTotalAmount]=useState(0);
+      const [defaultValues, setdefaultValues] = useState(null);
   const [showAlert, alertMessage, alertVariant] = useSelector((state) => [
     state.alertProps.showAlert,
     state.alertProps.alertMessage,
@@ -93,9 +98,9 @@ function MaterialRequestSearch(props) {
     const day = String(currentDate.getDate()).padStart(2, '0');
     
     const date =  `${year}-${month}-${day}`
-   const user = localStorage.roleId== 1 || localStorage.roleId== 15 || localStorage.roleId== 10 || localStorage.roleId== 16 || localStorage.roleId== 19 || localStorage.roleId== 18 || localStorage.userId == 1
+   const user = activityId == "165"
    ? 0 :localStorage.userId 
-   const statusToLoad = localStorage.roleId== 15 || localStorage.roleId ==19 || localStorage.roleId ==18 || localStorage.roleId ==10? ["Requested"] : localStorage.roleId ==16 ? ["Verified"] : ["Requested","Verified","Draft_PR"]
+   const statusToLoad = ["Requested","Verified","Draft_PR"]
  /*  const statusToLoad = 
     (localStorage.roleId === "15" || 
      localStorage.roleId === "19" || 
@@ -699,9 +704,7 @@ const handleViewPdf = async (item) => {
     values.departmentIds=[...localStorage.departmentIds.split(",")] :
     values.departmentIds=[values.department]
     values.unit == "" || values.unit == undefined ? values.unit = localStorage.machineName : values.unit = values.unit
-    values.userId = localStorage.roleId== 1 || localStorage.roleId== 15 || localStorage.roleId== 16 || localStorage.roleId== 10 || localStorage.roleId== 19 || localStorage.roleId== 18
-    || localStorage.userId == 1/*  || (localStorage.userId == 124 && values.department==25) */
-    ? 0 :localStorage.userId 
+    values.userId = localStorage.userId 
 //     if (values.fromDate=="" || values.fromDate==undefined){
 //       const date = new Date();
 // const firstDayOfYear = new Date(date.getFullYear(), 0, 1);
@@ -713,27 +716,16 @@ const fromDate = values.fromDate ? values.fromDate : new Date(new Date().setDate
   
     values.fromDate = values.fromDate ? values.fromDate : ["Requested","Verified","Draft_PR"].includes(values.status) ? "" : fromDate
     searchDetails(values)
+    setdefaultValues(values)
   }
 
   const searchDetails = async (values) => {
     //  procMaps
     setWaiting(true);
-    console.log(values);
-    if(values.clicked=="Search"){
-      const orderapi =  "/materialPr/search";
-      console.log(orderapi);
-      const returnObject = await post(api + orderapi, values);
-   //   values.
-      console.log(returnObject);
-      if(returnObject.length>0){
-        setWaiting(false);
-        setMaterialPRs(returnObject);
-       }else{
-        setWaiting(false);
-        setMaterialPRs([])
-      }
-    }else if(values.clicked=="excel"){
-      const orderapi = `/materialPr/excelReport`;
+    console.log("called======",values);
+    if(values.clicked=="excel"){
+
+       const orderapi = `/materialPr/excelReport`;
         console.log(orderapi)
         const returnObject = await post(api + orderapi,values);
         if (returnObject) {
@@ -746,17 +738,54 @@ const fromDate = values.fromDate ? values.fromDate : new Date(new Date().setDate
           // Generate the file name with the date
           const fileName = `Purchase_Indent_${formattedDate}.xlsx`;
           console.log("genereatedfile",fileName)
-           saveAs(blob, fileName)
+           saveAs(blob, fileName);
+            setWaiting(false);
        
       }else{
         setWaiting(false);
       }
-  }
+    }else{
+      const orderapi =  "/materialPr/search";
+      console.log(orderapi);
+      const returnObject = await post(api + orderapi, values);
+   //   values.
+      console.log(returnObject);
+      if(returnObject.length>0){
+        setWaiting(false);
+        setMaterialPRs(returnObject);
+        setDefValues(values)
+       }else{
+        setWaiting(false);
+        setMaterialPRs([]);
+        setDefValues(values)
+      }
+    }
+  //   }
+  //   else if(values.clicked=="excel"){
+  //     const orderapi = `/materialPr/excelReport`;
+  //       console.log(orderapi)
+  //       const returnObject = await post(api + orderapi,values);
+  //       if (returnObject) {
+        
+  //         setWaiting(false);
+  //         const blob = await response.blob();
+  //         const now = new Date();
+  //         const formattedDate = `${String(now.getDate()).padStart(2, '0')}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getFullYear()).slice(-2)}_${String(now.getHours()).padStart(2, '0')}-${String(now.getMinutes()).padStart(2, '0')}-${String(now.getSeconds()).padStart(2, '0')}`;
+    
+  //         // Generate the file name with the date
+  //         const fileName = `Purchase_Indent_${formattedDate}.xlsx`;
+  //         console.log("genereatedfile",fileName)
+  //          saveAs(blob, fileName)
+       
+  //     }else{
+  //       setWaiting(false);
+  //     }
+  // }
 }
 
-  const filterFields = [
-    "requestNo","user.userName","requestDate","purpose"
-  ];
+  // const filterFields = [
+  //   "requestNo","user.userName","requestDate","purpose"
+  // ];
 
   const[defValues,setDefValues]=useState({})
   const onCancel =()=> {
@@ -765,10 +794,36 @@ const fromDate = values.fromDate ? values.fromDate : new Date(new Date().setDate
     loadInitialmaterialPRs()
   }
 
+   const exportExcel = () => {
+    // const isAnyFieldFilled = filterFields?.some(field => {
+    //   console.log("file====>",field,defaultValues)
+    //   const val = defaultValues?.[field];
+    //   return val !== undefined || val !== null || val !== "" || val !== "0" || val !== "Select";
+    // });
+    const isAnyFieldFilled = defaultValues ?  Object.values(defaultValues).some(val => {
+      return (
+        val !== undefined ||
+        val !== null ||
+        val !== "" ||
+        val !== "0" ||
+        val !== "Select"
+      );
+    }) : false;
+
+
+    if (!isAnyFieldFilled) {
+      AlertHandler("Please fill all filter fields before exporting Excel.", "danger");
+      return;
+    }
+
+    // Call your existing searchDetails for excel export
+    searchDetails({ ...defaultValues, clicked: "excel" });
+  };
+
   return (
     <div className={classes.container}>
       {waiting && <Spinner />}
-      <SearchCard
+      {/* <SearchCard
         title="Material Purchase Request Search"
         buttonName="New PR"
         onHeaderClick={showFormHandler({}, "productForm", [0, 1, 2, 3, 4])}
@@ -812,7 +867,31 @@ const fromDate = values.fromDate ? values.fromDate : new Date(new Date().setDate
             striped
           />
         
-      </SimpleCard>
+      </SimpleCard> */}
+
+
+       <NewTable
+        cols={PurchaseRequestTable(
+          showFormHandler,
+          actions,activityId
+        )}
+        data={materialPRs}
+        striped
+        rows={25}
+        title="Material Purchase Request Search"
+        showPlusCircle={[165].includes(activityId) ? true : false}
+        handleAddClick={showFormHandler({}, "productForm", [0, 1, 2, 3, 4])}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        buttonName="Search"
+        showExcelIcon={true}
+        handleExcelIcon={exportExcel}
+
+
+      />
     </div>
   );
 }

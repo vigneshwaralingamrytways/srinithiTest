@@ -6,7 +6,7 @@ import {FaDailymotion} from 'react-icons/fa';
 import { format, differenceInDays } from 'date-fns';
 
 
-export const SearchPalletTable = (showFormHandler,actions,active,roleId) => {
+export const SearchPalletTable = (showFormHandler,actions,active,activityId) => {
   const getRowStyle = (rowData) => {
     const noOfDays = differenceInDays(new Date(), new Date(rowData.mafDate));
     let backgroundColor = '';
@@ -81,7 +81,6 @@ export const SearchPalletTable = (showFormHandler,actions,active,roleId) => {
     {
       title: 'GSM',
       align:'center',
-      val:"gsm",
       render: rowData => {
         return <span>{rowData.gsm}</span>;
       },
@@ -89,7 +88,6 @@ export const SearchPalletTable = (showFormHandler,actions,active,roleId) => {
     {
       title: 'Size A',
       align:'center',
-      val:"sizeA",
       render: rowData => {
         return <span>{rowData.sizeA}</span>;
       },
@@ -97,7 +95,6 @@ export const SearchPalletTable = (showFormHandler,actions,active,roleId) => {
     {
       title: 'Size B',
       align:'center',
-      val:"sizeB",
       render: rowData => {
         return <span>{rowData.sizeB}</span>;
       },
@@ -157,11 +154,11 @@ export const SearchPalletTable = (showFormHandler,actions,active,roleId) => {
     {
       title: 'Rack Number',
       align:'left',
-      val:"rackMaster.rackNumber",
+     // val:"rackMaster.rackNumber",
       render: rowData => {
         return <span>{rowData.rackMaster?.rackNumber ?? ''}</span>;
       },
-    }, ...([1,14].includes(roleId) ? [
+    }, ...([138].includes(activityId) ? [
     {
       title: 'Rack',
       align:'left',
@@ -190,7 +187,7 @@ export const SearchPalletTable = (showFormHandler,actions,active,roleId) => {
         const noOfDays = differenceInDays(currentDate, expecDate);
         return <span style={getRowStyle(rowData)}>{noOfDays}</span>;
       },
-    }, ...([1,14].includes(roleId) ? [
+    }, ...([138].includes(activityId) ? [
     {
       title: 'Edit',
       align:'center',

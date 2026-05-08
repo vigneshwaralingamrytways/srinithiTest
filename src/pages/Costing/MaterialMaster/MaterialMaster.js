@@ -2,6 +2,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {SearchCard,SimpleCard,CreateForm,Table,alertActions,modalActions,useSelector,useDispatch,api,downloadLink,useFetch,Provider,classes, Row, Button} from '../../../Components/CommonImports/CommonImports'
 import MaterialMasterForm from "./Popup/MaterialMasterForm";
 import MaterialMasterTable from "./Table/MasterialMasterTable";
+import NewTable from "../../../Components/NewTable/NewTable";
+
+
 const rowWiseFields = 3.5;
 
 const actions = ["edit","customerForm", "dispatch", "approval"];
@@ -9,6 +12,7 @@ const actions = ["edit","customerForm", "dispatch", "approval"];
 function MaterialMaster(props) {
   const { get, post, response, loading, error } = useFetch({ data: [] });
   const [loadState,setLoadState] =useState(Math.random())
+       const [defaultValues, setdefaultValues] = useState(null);
   const [data,setData] =useState ([
     {
       "unit": "PM 1",
@@ -110,10 +114,38 @@ function MaterialMaster(props) {
       );
     }
   };
+
+   const exportExcel = () => {
+    // const isAnyFieldFilled = filterFields?.some(field => {
+    //   console.log("file====>",field,defaultValues)
+    //   const val = defaultValues?.[field];
+    //   return val !== undefined || val !== null || val !== "" || val !== "0" || val !== "Select";
+    // });
+    const isAnyFieldFilled = defaultValues ?  Object.values(defaultValues).some(val => {
+      return (
+        val !== undefined ||
+        val !== null ||
+        val !== "" ||
+        val !== "0" ||
+        val !== "Select"
+      );
+    }) : false;
+
+
+    if (!isAnyFieldFilled) {
+      AlertHandler("Please fill all filter fields before exporting Excel.", "danger");
+      return;
+    }
+
+    // Call your existing searchDetails for excel export
+    searchDetails({ ...defaultValues, clicked: "excel" });
+  };
+
   
   function onSubmit(values) {
     values.random = Math.random();
     console.log(values);
+    setdefaultValues(values)
     searchDetails(values);
   }
 
@@ -195,7 +227,7 @@ function MaterialMaster(props) {
 
   return (
     <div className={classes.container}>
-      <SearchCard
+      {/* <SearchCard
         title="Materials Search"
         buttonName="New Materials"
         onHeaderClick={showFormHandler({}, "customerForm",[0,10,2])}
@@ -228,7 +260,34 @@ function MaterialMaster(props) {
           cols={MaterialMasterTable(showFormHandler, actions)}
           data={data}
         />
-      </SimpleCard>
+      </SimpleCard> */}
+
+
+      <NewTable
+        cols={MaterialMasterTable(
+          showFormHandler,
+          actions
+        )}
+        data={data}
+        // includeCheck = {1}
+          // checkBoxEvent={onCheckBoxEvent}
+        striped
+        rows={25}
+        title="Materials Search"
+        showPlusCircle={true}
+        // defaultValues={defaultValues}
+        handleAddClick={showFormHandler({}, "customerForm",[0,10,2])}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        buttonName="Search"
+        showExcelIcon={true}
+        handleExcelIcon={exportExcel}
+
+
+      />
     </div>
   );
 }

@@ -1,0 +1,105 @@
+/* ==================================================
+   CONTAINER (POPUP / CARD WRAPPER)
+================================================== */
+.container {
+  width: 100%;
+  padding: 0;
+  margin: 0 auto;
+}
+
+/* ==================================================
+   FORM GRID
+================================================== */
+.responsiveTable {
+  display: grid;
+  grid-template-columns: 150px 1fr 150px 1fr;
+  gap: 0;
+  border: 2px solid #dee2e6;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+/* Label Cell */
+.labelCell {
+  padding: 12px 16px;
+  border-right: 1px solid #dee2e6;
+  border-bottom: 1px solid #dee2e6;
+  background-color: #f8f9fa;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+}
+
+.labelCell:nth-child(4n) {
+  border-right: none;
+}
+
+/* Value Cell */
+.valueCell {
+  padding: 10px 16px;
+  border-bottom: 1px solid #dee2e6;
+  background-color: #f1f3f5;
+  display: flex;
+  flex-direction: column;
+}
+
+.valueCell:nth-child(4n) {
+  border-right: none;
+}
+
+/* Inputs / Selects */
+.valueCell input,
+.valueCell select {
+  width: 100%;
+  height: 36px;
+  border-radius: 6px;
+  border: 1px solid #ced4da;
+  padding: 6px 10px;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.valueCell input:disabled,
+.valueCell select:disabled {
+  background-color: #e9ecef;
+}
+
+/* Footer Buttons */
+.popupFooter {
+  display: flex;
+  justify-content: flex-end;
+  padding: 14px 12px;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* Table Wrapper */
+.tableWrapper {
+  margin-top: 30px;
+}
+
+/* ==================================================
+   MOBILE FIXES
+================================================== */
+@media (max-width: 600px) {
+
+  /* ?? MOVE POPUP BELOW NAVBAR */
+  .container {
+    width: 100vw;                 /* ?? 90% width */
+    max-width: 1200vw;
+    margin-top: 2.5rem;
+    
+  }
+
+  /* STACK FORM FIELDS */
+  .responsiveTable {
+    grid-template-columns: 1fr;
+  }
+
+  .labelCell,
+  .valueCell {
+    border-right: none !important;
+    grid-column: span 1 !important;
+  }
+}

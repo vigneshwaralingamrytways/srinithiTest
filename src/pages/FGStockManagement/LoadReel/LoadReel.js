@@ -18,7 +18,7 @@ function LoadReel(props) {
   const [product, setProduct] = useState([{ value: "", label: "Select" }]);
   const [prevWatchValues, setPrevWatchValues] = useState([]);
   const [defaultValues,setDefaultValues] = useState({loadingDate:new Date().toISOString().split('T')[0],mafDate:new Date().toISOString().split('T')[0]});
-  const roleId = parseFloat(localStorage.getItem('roleId'))
+
       
       
     const [data, setData] = useState([]);
@@ -355,7 +355,7 @@ if(response.ok){
           onSubmit={onSubmit}
           defaultValues={defaultValues}
           onCancel={props.onCancel}
-          buttonName={[1,14].includes(roleId) ? "Add" : ""}
+          buttonName={"Add"}
           /> </SearchCard>
      <SimpleCard md={12} > 
          

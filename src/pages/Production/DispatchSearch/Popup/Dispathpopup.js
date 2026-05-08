@@ -1,160 +1,119 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import {
-  SearchCard,PopupSimpleCard,Popupcard,SimpleCard,CreateForm,Table,alertActions,modalActions,useSelector,useDispatch,api,downloadLink,useFetch,Provider,classes,Row, Button, NavCreateForm
-  } from '../../../../Components/CommonImports/CommonImports'
+import React, { useState } from 'react';
+import { useDispatch } from 'react-redux';
+import { Button, Popupcard, Table, classes } from '../../../../Components/CommonImports/CommonImports';
+import { alertActions } from '../../../../store/alert-slice';
 import Dispathpopuptable from '../Table/Dispathpopuptable';
+import styles from './Dispathpopup.module.css';
 
-const rowWiseFields = 4;
-const rowcolumns = [2, 2, 3, 3, 3];
 function Dispathpopup(props) {
+  const dispatch = useDispatch();
+  const [values, setValues] = useState(props.selectedItem || {});
+  const [data, setData] = useState([]);
 
+  const handleChange = (key, val) => {
+    setValues(prev => ({ ...prev, [key]: val }));
+  };
 
-
-  const { regionId } = props;
-
-    const { get, post, response, loading, error } = useFetch({ data: [] });
-    const [defaultValues,setDefaultValues] = useState({});
-    const [data,setData] = useState([{
-      "unit": "PM 1",
-      "ordernumber": "6889979",
-      "MAdate":"12/23/2001" ,
-      "dealername": "Sripathi",
-      "productname": "net",
-      "gsn": "567",
-      "sizeA": "9376",
-      "sizeB": "9689",
-      "edit": "Started",
-      "dispathquantity": "638", 
-    },]);
-
-     
-      function onSubmit(values) {
-      
-        props.saveFunction(values);
-        console.log(values);       
-      }
-  
-  
-
-    const template = {
-        fields: [
-          {
-            title: "Unit",
-            type: "select",
-            name: "unit",
-            contains: "select",
-          options:[
-            {value: "",label:"select"},
-                {value:"PM 1",label:"PM 1"},
-                {value:"PM 2",label:"PM 2"},
-                {value:"PM 3",label:"PM 3"},
-                {value:"PM 4",label:"PM 4"},
-                {value:"PM 5",label:"PM 5"},
-          ]
-           
-          },
-          {
-            title: "Order Number",
-            type: "text",
-            name: "Order Number",
-            contains: "text",
-            inpprops: {
-            },},
-            {
-              title: "Dealer Name",
-              type: "select",
-              name: "dealername",
-              contains: "select",
-            options:[
-              {value: "",label:"select"},
-                  {value:"Sripathi",label:"Sripathi"},
-                  {value:"Olo",label:"olo"},
-                  {value:"Material-mode",label:"Material-mode"},    
-            ]  
-            },
-            {
-              title: "Production Name",
-              type: "select",
-              name: "productionname",
-              contains: "select",
-            options:[
-              {value: "",label:"select"},
-                  {value:"metal",label:"metal"},
-                  {value:"steel",label:"steel"},
-                  {value:"net",label:"net"},    
-            ]  
-            },
-            {
-              title: "GSM",
-              type: "text",
-              name: "gsm",
-              contains: "text",
-              inpprops: {},
-          },
-          {
-            title: "Size A",
-            type: "text",
-            name: "sizeA",
-            contains: "text",
-            inpprops: {},
-        },
-        {
-          title: "Size B",
-          type: "text",
-          name: "sizeB",
-          contains: "text",
-          inpprops: {},
-      },
-          
-        {
-          title: "FG Quantity",
-          type: "text",
-          name: "balancedquantity",
-          contains: "text",
-          inpprops: {},
-      },
-      {
-        title: "Dispath Quantity",
-        type: "text",
-        name: "maquantity",
-        contains: "text",
-        inpprops: {},
-    }, 
-          ],
-      };
-
-    function validate(watchValues, errorMethods) {
-        let { errors, setError, clearErrors } = errorMethods;
-    }
- 
-
-    const actions = ["Add","edit"];
-    const showFormHandler = (rowData, action) => () => {}
-      
-    
-    return (
-        <div className={classes.container}>
-            <Popupcard
-                title= "Dispath Entry"
-            >
-                <CreateForm
-                    template={template}
-                    rowwise={rowWiseFields}
-                    validate={validate}
-                    onSubmit={onSubmit}
-                    onCancel={props.onCancel}
-                    defaultValues={defaultValues}
-                    buttonName="Add"  
-                ></CreateForm>
-                <PopupSimpleCard><Table  cols={Dispathpopuptable(showFormHandler,actions)}  
-                data={data}></Table>
-                </PopupSimpleCard>
-            </Popupcard>
-
-        </div>
+  const onSave = () => {
+    setData(prev => [...prev, { ...values, id: prev.length + 1 }]);
+    dispatch(
+      alertActions.showAlertHandler({
+        showAlert: true,
+        alertMessage: 'Client added successfully',
+        alertVariant: 'success',
+      })
     );
+    setValues({});
+  };
+
+  const actions = ['edit'];
+  const showFormHandler = (rowData, action) => () => setValues(rowData);
+
+  return (
+    <div className={classes.container}>
+      <Popupcard title="Client Master" showBack onBack={props.onCancel}>
+
+        {/* ===== Form Section ===== */}
+        <div className={styles.responsiveTable}>
+
+          {/* ===== Row 1 ===== */}
+          <div className={styles.labelCell}>Client Name</div>
+          <div className={styles.valueCell}>
+            <input value={values.clientName || ''} onChange={e => handleChange('clientName', e.target.value)} />
+          </div>
+
+          <div className={styles.labelCell}>Client Type</div>
+          <div className={styles.valueCell}>
+            <select value={values.clientType || ''} onChange={e => handleChange('clientType', e.target.value)}>
+              <option value="">Select</option>
+              <option value="Individual">Individual</option>
+              <option value="Firm">Firm</option>
+              <option value="Company">Company</option>
+            </select>
+          </div>
+
+          {/* ===== Row 2 ===== */}
+          <div className={styles.labelCell}>PAN No</div>
+          <div className={styles.valueCell}>
+            <input value={values.panNo || ''} onChange={e => handleChange('panNo', e.target.value)} />
+          </div>
+
+          <div className={styles.labelCell}>City</div>
+          <div className={styles.valueCell}>
+            <input value={values.city || ''} onChange={e => handleChange('city', e.target.value)} />
+          </div>
+
+          {/* ===== Row 3 ===== */}
+          <div className={styles.labelCell}>State</div>
+          <div className={styles.valueCell}>
+            <input value={values.state || ''} onChange={e => handleChange('state', e.target.value)} />
+          </div>
+
+          <div className={styles.labelCell}>PinCode</div>
+          <div className={styles.valueCell}>
+            <input value={values.pinCode || ''} onChange={e => handleChange('pinCode', e.target.value)} />
+          </div>
+
+          {/* ===== Row 4 ===== */}
+          <div className={styles.labelCell}>Email Id</div>
+          <div className={styles.valueCell}>
+            <input value={values.emailId || ''} onChange={e => handleChange('emailId', e.target.value)} />
+          </div>
+
+          <div className={styles.labelCell}>Phone No</div>
+          <div className={styles.valueCell}>
+            <input value={values.phoneNo || ''} onChange={e => handleChange('phoneNo', e.target.value)} />
+          </div>
+
+          {/* ===== Row 5: Full-width Address ===== */}
+          <div className={styles.labelCell}>Address</div>
+          <div className={styles.valueCell} style={{ gridColumn: 'span 3' }}>
+            <input value={values.address1 || ''} onChange={e => handleChange('address1', e.target.value)} placeholder="Address Line 1" />
+            <input value={values.address2 || ''} onChange={e => handleChange('address2', e.target.value)} placeholder="Address Line 2" />
+            <input value={values.address3 || ''} onChange={e => handleChange('address3', e.target.value)} placeholder="Address Line 3" />
+          </div>
+        </div>
+
+        {/* ===== Footer Buttons ===== */}
+        <div className={styles.popupFooter}>
+          <Button variant="primary" onClick={onSave}>Save</Button>
+          <Button variant="danger" onClick={props.onCancel}>Cancel</Button>
+        </div>
+
+        {/* ===== Table Section ===== */}
+        {/* <div className={styles.tableWrapper}>
+          <Table
+            cols={Dispathpopuptable(showFormHandler, actions)}
+            data={data}
+            striped
+            title="Client List"
+            rows={5}
+          />
+        </div> */}
+
+      </Popupcard>
+    </div>
+  );
 }
 
 export default Dispathpopup;
-
-

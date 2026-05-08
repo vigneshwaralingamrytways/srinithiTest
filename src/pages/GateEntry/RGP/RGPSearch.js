@@ -6,6 +6,7 @@ import {
 import NewRGP from './Popup/NewRGP';
 import RGPTable from './Table/RGPTable';
 import Returndatefrom from './Popup/Returndateform';
+import NewTable from "../../../Components/NewTable/NewTable";
 
 
 
@@ -275,10 +276,30 @@ const { get, post, cache,response, loading, error } = useFetch({  });
   function onSubmit(values) {
     console.log(values); 
   }
+
+
+  const searchDetails = async (values) => {};
+  const filterFields = ["fromDate", "toDate", "department", "unit", "costCenter", "priority", "matCat"];
+
+const exportExcel = (formValues) => {
+  const isAnyFieldFilled = filterFields.some(field => {
+    const val = formValues[field];
+    return val !== undefined || val !== null || val !== "" || val !== "0" || val !== "Select";
+  });
+
+  if (!isAnyFieldFilled) {
+    AlertHandler("Please fill all filter fields before exporting Excel.", "danger");
+    return;
+  }
+
+  // Call your existing searchDetails for excel export
+  searchDetails({ ...formValues, clicked: "excel" });
+};
+
    
   return (
     <div className={classes.container} >
-        <SearchCard
+        {/* <SearchCard
         title="RGP/NRGP Search"
         buttonName="RGP/NRGP"
         onHeaderClick={showFormHandler({}, "Add")}
@@ -312,7 +333,34 @@ const { get, post, cache,response, loading, error } = useFetch({  });
           data={rgp} 
           striped
           rows={10} /> 
-      </SimpleCard>
+      </SimpleCard> */}
+
+
+       <NewTable
+        cols={RGPTable(
+          showFormHandler,
+          actions
+        )}
+        data={rgp}
+        // includeCheck = {1}
+          // checkBoxEvent={onCheckBoxEvent}
+        striped
+        rows={25}
+        title="RGP/NRGP Search"
+        showPlusCircle={true}
+        // defaultValues={defaultValues}
+        handleAddClick={showFormHandler({}, "Add")}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        buttonName="Search"
+        showExcelIcon={true}
+        handleExcelIcon={exportExcel}
+
+
+      />
     </div>
   );
 }

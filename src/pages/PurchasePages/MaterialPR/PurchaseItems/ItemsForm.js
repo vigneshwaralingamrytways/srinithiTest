@@ -199,7 +199,7 @@ function ItemsForm(props) {
      <Col >
         ** Please note that you may only suggest vendors for procurement. The Purchase Team is solely responsible for obtaining quotations directly from vendors. Any quotation obtained independently will be considered invalid.
       </Col>
-      <Row style={{ backgroundColor: "#f2f2f0", borderRadius: "0 .5rem", paddingTop: "1rem", margin: "0rem .5rem" }}>
+      <Row style={{ backgroundColor: "#eef3f5ff", borderRadius: "0 .5rem", paddingTop: "1rem", margin: "0rem .5rem" }}>
      {/*    <Col md={{ span: 3 }}> */}
           {/*  <Form.Group key="lineNo">
                             <Form.Label htmlFor="lineNo">Material Category</Form.Label>
@@ -301,70 +301,7 @@ function ItemsForm(props) {
             )}
           </Form.Group>
         </Col>
-
-        <Col md={3}>
-          <Form.Group key="quantity">
-            <Form.Label htmlFor="quantity">Quantity</Form.Label>
-            <Form.Control type="text" id="reqQty" name="reqQty"
-              // {...register("reqQty", { required: "Quantity is Required" })
-              // }
-
-              {...register("reqQty", {
-                required: "Quantity is required",
-                validate: (value) => {
-                  if (isNaN(value) || value.trim() === "") {
-                    return "Please enter a valid number";
-                  } else if (Number(value) <= 0) {
-                    return "Quantity must be greater than 0";
-                  }else if (!/^\d+(\.\d{1,2})?$/.test(value)) {
-                    return "Unit Price can have up to 2 decimal places only";
-                  }
-                  return true;
-                },
-              })}
-
-              className={classes.formBorder}
-            />
-            {errors["reqQty"] && ((
-              <Form.Text className="text-danger" >
-                {errors["reqQty"]['message']}
-              </Form.Text>
-            ))}
-          </Form.Group>
-        </Col>
-        <Col md={3}>
-          <Form.Group key="expectedDate">
-            <Form.Label htmlFor="expectedDate">Expected Date</Form.Label>
-            <Form.Control type="date" id="expectedDate" name="expectedDate"
-              {...register("expectedDate",
-                { required: "Enter Expected Date" },
-
-              )} className={classes.formBorder}
-            // onChange={(e)=>validateDate(e.target.value)}
-            // onBlur={(e)=>validateDate(e.target.value)}
-            />
-            {errors["expectedDate"] && ((
-              <Form.Text className="text-danger">
-                {errors["expectedDate"]['message']}
-              </Form.Text>
-            ))}
-          </Form.Group>
-        </Col>
-
-        <Col md={3}>
-          <Form.Group key="quantity">
-            <Form.Label htmlFor="quantity">Specifications</Form.Label>
-            <Form.Control type="textarea" as="textarea" id="specification" name="specification"
-              {...register("specification")}
-              min={1} step={1} className={classes.formBorder} />
-            {errors["specification"] && ((
-              <Form.Text className="text-danger" >
-                {errors["specification"]['message']}
-              </Form.Text>
-            ))}
-          </Form.Group>
-        </Col>
-        <Col md={{ span: 3 }}>
+<Col md={{ span: 3 }}>
           <Form.Group key="lineNo">
             <Form.Label htmlFor="lineNo">Cost Center</Form.Label>
             <Form.Select type="text" id="costCenter" name="costCenter"
@@ -454,14 +391,52 @@ function ItemsForm(props) {
             ))}
           </Form.Group>
         </Col>
-        <Col md={{ span: 3 }}>
+       
+        <Col md={3}>
+          <Form.Group key="quantity">
+            <Form.Label htmlFor="quantity">Quantity</Form.Label>
+            <Form.Control type="text" id="reqQty" name="reqQty"
+              // {...register("reqQty", { required: "Quantity is Required" })
+              // }
+
+              {...register("reqQty", {
+                required: "Quantity is required",
+                validate: (value) => {
+                  if (isNaN(value) || value.trim() === "") {
+                    return "Please enter a valid number";
+                  } else if (Number(value) <= 0) {
+                    return "Quantity must be greater than 0";
+                  }else if (!/^\d+(\.\d{1,2})?$/.test(value)) {
+                    return "Unit Price can have up to 2 decimal places only";
+                  }
+                  return true;
+                },
+              })}
+
+              className={classes.formBorder}
+            />
+            {errors["reqQty"] && ((
+              <Form.Text className="text-danger" >
+                {errors["reqQty"]['message']}
+              </Form.Text>
+            ))}
+          </Form.Group>
+        </Col>
+       
+
+       
+         <Col md={{ span: 3 }}>
           <Form.Group key="uom">
             <Form.Label htmlFor="uom">Uom</Form.Label>
             <Form.Control type="text" id="uom" name="uom" defaultValue={props.uom.uomName}
               {...register("uom")}
-              diabled readOnly className={classes.formBorder} disabled />
+              // diabled readOnly 
+              className={classes.formBorder} 
+              // disabled 
+              />
           </Form.Group>
         </Col>
+
         <Col md={{ span: 3 }}>
           <Form.Group key="unitPrice">
             <Form.Label htmlFor="uom">Unit Price</Form.Label>
@@ -491,7 +466,41 @@ function ItemsForm(props) {
             )}
           </Form.Group>
         </Col>
+        
         <Col md={3}>
+          <Form.Group key="expectedDate">
+            <Form.Label htmlFor="expectedDate">Expected Date</Form.Label>
+            <Form.Control type="date" id="expectedDate" name="expectedDate"
+              {...register("expectedDate",
+                { required: "Enter Expected Date" },
+
+              )} className={classes.formBorder}
+            // onChange={(e)=>validateDate(e.target.value)}
+            // onBlur={(e)=>validateDate(e.target.value)}
+            />
+            {errors["expectedDate"] && ((
+              <Form.Text className="text-danger">
+                {errors["expectedDate"]['message']}
+              </Form.Text>
+            ))}
+          </Form.Group>
+        </Col>
+        
+
+         <Col md={6}>
+          <Form.Group key="quantity">
+            <Form.Label htmlFor="quantity">Specifications</Form.Label>
+            <Form.Control type="textarea" as="textarea" id="specification" name="specification"
+              {...register("specification")}
+              min={1} step={1} className={classes.formBorder} />
+            {errors["specification"] && ((
+              <Form.Text className="text-danger" >
+                {errors["specification"]['message']}
+              </Form.Text>
+            ))}
+          </Form.Group>
+        </Col>
+        <Col md={12}>
           <Form.Group key="quantity">
             <Form.Label htmlFor="quantity">Purpose</Form.Label>
             <Form.Control type="textarea" as="textarea" id="remarks" name="remarks"

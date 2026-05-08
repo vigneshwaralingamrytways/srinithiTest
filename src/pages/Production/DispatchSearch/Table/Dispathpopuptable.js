@@ -1,102 +1,45 @@
 import React from 'react';
-import * as BsIcons from 'react-icons/bs'
-import * as FaIcons from 'react-icons/fa'
-import {AiOutlinePullRequest,AiOutlineReconciliation} from 'react-icons/ai'
-import {FaDailymotion} from 'react-icons/fa';
-import { format, differenceInDays } from 'date-fns';
+import * as FaIcons from 'react-icons/fa';
 
-
-export const Dispathpopuptable = (showFormHandler,actions) => {
- 
-  
+export const Dispathpopuptable = (showFormHandler, actions) => {
   return [
+
+
+    { title: 'Client Type', align: 'left', render: rowData => <span>{rowData.clientType}</span> },
+    { title: 'Client Name', align: 'left', render: rowData => <span>{rowData.clientName}</span> },
+    { title: 'PAN No', align: 'left', render: rowData => <span>{rowData.panNo}</span> },
+    { title: 'Address 1', align: 'left', render: rowData => <span>{rowData.address1}</span> },
+    { title: 'Address 2', align: 'left', render: rowData => <span>{rowData.address2}</span> },
+    { title: 'Address 3', align: 'left', render: rowData => <span>{rowData.address3}</span> },
+    { title: 'City', align: 'left', render: rowData => <span>{rowData.city}</span> },
+    { title: 'State', align: 'left', render: rowData => <span>{rowData.state}</span> },
+    { title: 'PinCode', align: 'left', render: rowData => <span>{rowData.pinCode}</span> },
+    { title: 'Email Id', align: 'left', render: rowData => <span>{rowData.emailId}</span> },
+    { title: 'Phone No', align: 'left', render: rowData => <span>{rowData.phoneNo}</span> },
+    { title: 'Status', align: 'center', render: rowData => <span>{rowData.status}</span> },
+
+
+    // {
+    //   title: 'Edit',
+    //   align: 'center',
+    //   render: rowData => (
+    //     <FaIcons.FaEdit
+    //       style={{ cursor: "pointer" }}
+    //       onClick={showFormHandler(rowData, "Edit")}
+    //     />
+    //   )
+    // },
     {
-      title: 'Unit',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.unit}</span>;
-      },
-    },
-    {
-      title: 'MA Date',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.MAdate}</span>;
-      },
-    },
-    {
-      title: 'Order Number',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.ordernumber}</span>;
-      },
-    },
-    {
-      title: 'Dealer Name',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.dealername}</span>;
-      },
-    },
-   
-    {
-        title: 'Product Name',
-        align:'left',
-        render: rowData => {
-          return <span>{rowData.productname}</span>;
-        },
-      },
-      {
-        title: 'Gsn',
-        align:'left',
-        render: rowData => {
-          return <span>{rowData.gsn}</span>;
-        },
-      },
-      {
-        title: 'Size A',
-        align:'left',
-        render: rowData => {
-          return <span>{rowData.sizeA}</span>;
-        },
-      },
-      {
-        title: 'Size B',
-        align:'left',
-        render: rowData => {
-          return <span>{rowData.sizeB}</span>;
-        },
-      },
-      {
-        title: 'Dispath Quantity',
-        align:'left',
-        render: rowData => {
-          return <span>{rowData.dispathquantity}</span>;
-        },
-      },
-      {
-        title: 'Edit',
-        align:'center',
-        render: rowData => {
-          return <FaIcons.FaEdit style={{cursor:"pointer"}} onClick={showFormHandler(rowData,"Edit")}></FaIcons.FaEdit>
-        },
-      },
-      {
-        title: 'Delete',
-        align:'center',
-        render: rowData => {
-            return  <FaIcons.FaTrashAlt  onClick={showFormHandler(rowData,actions[2])} style={{ marginLeft: '5px',cursor:"pointer"}}>
-            </FaIcons.FaTrashAlt>
-        },
-      },
-     
-  
-    
-   
-   
-      
-    ];
-  };
-  
-  export default Dispathpopuptable;
-  
+      title: 'Delete',
+      align: 'center',
+      render: rowData => (
+        <FaIcons.FaTrashAlt
+          style={{ marginLeft: '5px', cursor: "pointer" }}
+          onClick={showFormHandler(rowData, actions[2])}
+        />
+      )
+    }
+  ];
+};
+
+export default Dispathpopuptable;

@@ -5,8 +5,8 @@ import api from '../../../../Api';
 import Popupcard from '../../../../UI/cards/Popupcard';
 import Table from '../../../../Components/tables/Table';
 import AmendIndentTable from './AmendIndentTable';
-import { generateToken } from '../../../../Components/generateToken';
 import { alertActions } from '../../../../store/alert-slice';
+import { generateToken } from '../../../../Components/GenerateToken';
 
 const rowWiseFields=3
 const actions = ["acceptedEdit"];

@@ -10,7 +10,7 @@ import PurchaseRequestForm from "./DamagedGoodsForm";
 import PurchaseRequestTable from "./DamagedGoodsTable";
 import QtyForm from "./PoStatusForm/QtyForm";
 import TransferForm from './PoStatusForm/TransferForm';
-
+import NewTable from "../../../Components/NewTable/NewTable";
 const rowWiseFields = 4;
 const template = {
   fields: [
@@ -205,7 +205,7 @@ function MaterialSearch(props) {
 
   return (
     <div className={classes.container}>
-      <SearchCard
+      {/* <SearchCard
         title="Damaged Goods Search"
         buttonName="Add"
         onHeaderClick={showFormHandler({}, "productForm", [0, 1, 2, 3, 4])}
@@ -226,7 +226,29 @@ function MaterialSearch(props) {
             data={products}
             striped
           />
-      </SimpleCard>
+      </SimpleCard> */}
+
+      <NewTable
+        cols={PurchaseRequestTable(
+          showFormHandler,
+          actions
+
+        )}
+        data={products}
+
+        striped
+
+        rows={25}
+        title="Damaged Goods Search"
+        showPlusCircle={true}
+        handleAddClick={showFormHandler({}, "productForm", [0, 1, 2, 3, 4])}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        buttonName="Search"
+      />
     </div>
   );
 }

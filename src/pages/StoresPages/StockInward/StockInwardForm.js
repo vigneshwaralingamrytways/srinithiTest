@@ -1,186 +1,148 @@
-import React, { useState, useEffect, useCallback } from "react";
-import CreateForm from "../../../Components/Forms/CreateForm";
-import api from "../../../Api";
-import useFetch, { Provider } from "use-http";
-import Popupcard from "../../../UI/cards/Popupcard";
+import React, { useState, useEffect,useCallback } from 'react';
+import {
+  SearchCard,SimpleCard,CreateForm,ApprovalForm,Table,alertActions,modalActions,useSelector,useDispatch,api,downloadLink,useFetch,Provider,classes,Row, Button, NavCreateForm,Popupcard
+  } from '../../../Components/CommonImports/CommonImports'
+// import StockInwardForm from '../GateEntryW/GateEntryForm';
+
+
 
 const rowWiseFields = 3;
-
+const rowcolumns = [2, 2, 3, 3, 3];
 function StockInwardForm(props) {
-  const { get, post, response, loading, error } = useFetch({ data: [] });
 
-  const [materials,setMaterials] = useState(props.materials)
-  let [deliveries, setDeliveries] = useState(props.selectedItem.deliveries
-    ? props.selectedItem.deliveries
-    : []);
 
-  const [maxQty,setMaxQty] = useState(props.selectedItem ? props.selectedItem.quantity : 1);
-  const addDeliveriesHandler = (values,action) => {
-    if(action==="add"){
-      setDeliveries(oldDeli=>[...oldDeli,values])
-    }else{
-      console.log({...values})
-      setDeliveries(deliveries.filter(function( obj ) {
-             return obj.lineNo !== values.lineNo;
-         }))
-    }
-  };
+    const { get, post, response, loading, error } = useFetch({ data: [] });
+    const [prevWatchValues, setPrevWatchValues] = useState([]);
+    // const [defaultValues, setDefaultValues] = useState( props.selectedItem);
 
-  const [prods, setProds] = useState([{ value: "", label: "Select" }]);
+   
 
-  const loadInitialOptions1 = useCallback(async () => {
-    // const { ok } = response // BAD, DO NOT DO THIS
-    const loadedprods = await get(api + "/product/loadOptions");
-    setProds([...prods, ...loadedprods]);
-    // console.log({...props.selectedItem})
-  }, [get, response]);
+       const [showAlert, alertMessage, alertVariant] = useSelector((state) => [
+        state.alertProps.showAlert,
+        state.alertProps.alertMessage,
+        state.alertProps.alertVariant,
+    ]);
 
-  useEffect(() => {
-    loadInitialOptions1();
-  }, []); // componentDidMount
+    const [showModal, selectedForm, selectedData, modalWidth, modalLeft] = useSelector((state) => [
+        state.modalProps.showModal,
+        state.modalProps.selectedForm,
+        state.modalProps.selectedData,
+        state.modalProps.modalWidth,
+        state.modalProps.modalLeft,
+    ]);
 
-  function onSubmit(values) {
-   // values.deliveries = deliveries;
-    props.saveFunction(values);
-    console.log(values);
-    //props.saveFunction(values);
-  }
+    const dispatch = useDispatch();
+    const AlertHandler = (alertContent, alertType) => {
+        dispatch(
+            alertActions.showAlertHandler({
+                showAlert: !showAlert,
+                alertMessage: alertContent,
+                alertVariant: alertType,
+            })
+        );
+    };
 
-  const template = {
-   // heading: "Stock Inward Entry",
-    fields: [
-      {
-        title: "Inward Date",
-        type: "date",
-        name: "inwardDate",
-        contains: "date",
-        validationProps: "Internal Part No is required",
-        inpprops: {
-          format: "dd/mm/yyyy",
-        },
-      },
-      {
-        title: "Material Category",
-        type: "select",
-        name: "category",
-        contains: "select",
-        inpprops: {
-          format: "dd/mm/yyyy",
-        },
-        options:[ { value: "", label: "Select" },
-        { value: "Raw_Materials", label: "Raw Materials" },
-        { value: "Consumables", label: "Consumables" },
-        { value: "Packing", label: "Packing" },
-        { value: "Stores", label: "Stores" },
-        { value: "Machine_Tool_Shop", label: "Machine Tool Shop" },
-        { value: "NPD", label: "NPD" },
-        { value: "ToolRoom", label: "ToolRoom" },
-        { value: "Maintainence", label: "Maintainence" },
-        { value: "Others", label: "Others" }]
-      },
-      {
-        title: "Material",
-        type: "autocomplete",
-        name: "materialId",
-        validationProps: "Please select material",
-        contains: "autocomplete",
-        options:materials,
-      },{
-        title: "Inward Type",
-        type: "select",
-        name: "inwardType",
-        contains: "select",
-        options:[ { value: "", label: "Select" },
-        { value: "Internal_Movement", label: "Internal Stock Movement" },
-        { value: "Customer_Returns", label: "Customer Returns" },
-        { value: "Bill_Entry", label: "Bill Entry" },
-        { value: "Return_Reject", label: "Return Reject" },
-        { value: "Return", label: "Return" }]
-      },{
-        title: "From Department",
-        type: "select",
-        name: "inwardDepartment",
-        contains: "select",
-        options: [
-          { value: "Select", label: "Select" },
-          { value: "Foundry", label: "Foundry" },
-          { value: "Machine_Shop", label: "Machine_Shop" },
-          { value: "Quality", label: "Quality" },
-          { value: "Stores", label: "Stores" },
-           { value: "Administration", label: "Administration" },
-          { value: "HR", label: "HR" },
-          { value: "IT", label: "IT" },
-          { value: "Maintainence", label: "Maintainence" },
-          { value: "OutSource", label: "OutSource" },
-          {value: "Packing", label: "Packing" },
-          { value: "NPD", label: "NPD" },
-          { value: "ToolRoom", label: "ToolRoom" },
-        ],
-      },
-      {
-        title: "Quantity",
-        type: "text",
-        name: "inwardQty",
+const [defaultValues] = useState(props.selectedItem || {});
+
+
+
+    const template = {
+        fields: [
+            {
+             
+                title: "Document Name",
+                type: "text",
+                name: "inwardName",
+                contains: "text",
+               inpprops:{},
+            },   
+            {
+                title: 'Type',
+                type: 'select',
+                name: 'inwardType',
+                contains: 'Select',
+                options: [
+                    { value: '', label: 'Select' },
+                  { value: 'Closure', label: 'Closure' },
+                  
+                  
+                ]
+              },
+              {
+                title: 'Status',
+                type: 'select',
+                name: 'inwardStatus',
+                contains: 'Select',
+                options: [
+                    { value: '', label: 'Select' },
+                  { value: 'Active', label: 'Active' },
+                  { value: 'In Active', label: 'In Active' },
+                  
+                ]
+              },
+           
+            
+             {
+        type: "hidden",
+        name: "storeId",
         contains: "text",
-        validationProps: "Internal Part No is required",
         inpprops: {
-          format: "dd/mm/yyyy",
-        },
-      },{
-        title: "Unit Price",
-        type: "text",
-        name: "unitPrice",
-        contains: "text",
-        validationProps: "Internal Part No is required",
-        inpprops: {
-          format: "dd/mm/yyyy",
+         
         },
       },
-    ],
-  };
+      
+       ],
+      };
+    
+      
+      
 
-  const loadCatMaterials = async (category) => {
-    // console.log(materialId);
-     const material = await post(api + "/material/loadOptionsByCategory", {
-       category: category,
-     });
-     if (response.ok) {
-       setMaterials([{ value: "", label: "Select" },...material])
-     } 
-     };
-
-  const [formsValues, setFormValues] = useState("");
   function validate(watchValues, errorMethods) {
     let { errors, setError, clearErrors } = errorMethods;
-    console.log(watchValues);
-    // Firstname validation
-    if (watchValues[0] != formsValues) {
-      setFormValues(watchValues[0])
-      loadCatMaterials(watchValues[0]);
-      
-      
+
+    if (
+      watchValues.some(
+        (value, index) =>
+          value !== prevWatchValues[index] &&
+          value !== "" &&
+          value !== undefined
+      )
+    ) {
+    //  validateValues(watchValues[0]);
+      setPrevWatchValues([...watchValues]);
     }
-    
-    console.log(formsValues)
   }
+    
+    
+     
+    async function onSubmit(values) {
+         props.saveFunction({...values});
+     
+      }
+    
+    return (
+        <div className={classes.container}>
+            <Popupcard
+                title="Loan Closure Checklist"
+                showBack onBack={props.onCancel}
 
-  return (
-    <Popupcard
-    title="Stock Inward Entry"
+            >
+                <CreateForm
+                    template={template}
+                    rowwise={rowWiseFields}
+                   // rowcolumns={rowcolumns}
+                  
+                    validate={validate}
+                    onSubmit={onSubmit}
+                    onCancel={props.onCancel}
+                    defaultValues={defaultValues}
+                    buttonName="Save"
 
->
-    <CreateForm
-      template={template}
-      rowwise={rowWiseFields}
-      watchFields={["category","quantity"]}
-      validate={validate}
-      onSubmit={onSubmit}
-      onCancel={props.onCancel}
-      buttonName="Submit"
-      defaultValues={props.selectedItem}
-    ></CreateForm>
-    </Popupcard>
-  );
+                ></CreateForm>
+            </Popupcard>
+
+        </div>
+    );
 }
 
 export default StockInwardForm;

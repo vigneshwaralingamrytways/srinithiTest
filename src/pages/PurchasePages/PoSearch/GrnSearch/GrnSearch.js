@@ -10,7 +10,7 @@ import GrnApproval from './GrnApproval';
 import Csapproval from '../../../ApprovalPageCommon/Approval';
 import StockInwardForm from './StockInwardForm';
 
-
+import NewTable from "../../../../Components/NewTable/NewTable";
 
 
 
@@ -327,7 +327,7 @@ console.log(values)
   return (
     <div className={classes.container} >
 
-        <SearchCard
+        {/* <SearchCard
         title="Search GRN Entry"
      
         buttonName=""
@@ -350,7 +350,29 @@ console.log(values)
           data={po} 
           striped
           rows={10} /> 
-      </SimpleCard>
+      </SimpleCard> */}
+
+      <NewTable
+        cols={GrnSearchTable(
+          showFormHandler,
+          actions
+
+        )}
+        data={po}
+
+        striped
+
+        rows={25}
+        title="Search GRN Entry"
+        // showPlusCircle={true}
+        // handleAddClick={showFormHandler({}, "productForm", [0, 1, 2, 3, 4])}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        buttonName="Search"
+      />
     </div>
   );
 }

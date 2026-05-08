@@ -1,52 +1,40 @@
 import React from 'react';
-import * as BsIcons from 'react-icons/bs'
-import * as FaIcons from 'react-icons/fa'
+import { FaEdit } from 'react-icons/fa'; 
 import {AiOutlinePullRequest,AiOutlineReconciliation} from 'react-icons/ai'
 
 // This is the table constant/settings which needed to render table elements
 
 export const StockInwardTable = (showFormHandler,actions) => {
   return [
-    {
-      title: 'Inward Date',
+    
+     {
+      title: 'Checklist Name',
       align:'left',
       render: rowData => {
-        return <span>{rowData.inwardDate}</span>;
+        return <span>{rowData.inwardName}</span>;
       
       },
-    },
+    },  
     {
-      title: 'Material Name',
+      title: 'Checklist Description',
       align:'left',
       render: rowData => {
-        return <span>{rowData.material.materialName}</span>;
+        return <span>{rowData.inwardType}</span>;
       
       },
-    },
-   {
-      title: 'Inward Quantity',
-      align:'right',
+    }, 
+    {
+      title: ' Status',
+      align:'center',
       render: rowData => {
-        return (
-        <>
-        <span>{rowData.inwardQty}</span></>
-        )
-      },   
-  }, {
-    title: 'Purchase Price',
-    align:'right',
-    render: rowData => {
-      return (
-      <>
-      <span>{rowData.unitPrice}</span></>
-      )
-    },   
-},
+        return <span>{rowData.inwardStatus}</span>;
+      },
+    },
       {
         title: 'Edit',
         align:'center',
         render: rowData => {
-          return <FaIcons.FaEdit style={{cursor:"pointer"}} onClick={showFormHandler(rowData,actions[0])}></FaIcons.FaEdit>
+          return <FaEdit style={{cursor:"pointer"}} onClick={showFormHandler(rowData,actions[0])}></FaEdit>
         },
       },
   ];

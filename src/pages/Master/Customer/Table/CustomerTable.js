@@ -1,88 +1,168 @@
-import React from 'react';
-import * as BsIcons from 'react-icons/bs'
-import * as FaIcons from 'react-icons/fa'
-import {AiOutlinePullRequest,AiOutlineReconciliation} from 'react-icons/ai'
-import { MdRefresh, MdCheckCircle } from 'react-icons/md';
-import CustomerMenu from '../CustomerMenu';
+import React, { useState, useEffect, useRef } from 'react';
+import * as BsIcons from 'react-icons/bs';
+import * as FaIcons from 'react-icons/fa';
+import jsPDF from 'jspdf';
 
-// This is the table constant/settings which needed to render table elements
+const CustomerTable = ({ showFormHandler }) => {
+  const [openMenuRow, setOpenMenuRow] = useState(null);
+const menuRef = useRef(null);
 
-export const CustomerTable = (showFormHandler,actions) => {
+  const toggleMenu = (appNo) => {
+    setOpenMenuRow(openMenuRow === appNo ? null : appNo);
+  };
+  useEffect(() => {
+  const handleOutsideClick = (e) => {
+    if (menuRef.current && !menuRef.current.contains(e.target)) {
+      setOpenMenuRow(null);
+    }
+  };
+
+  document.addEventListener("click", handleOutsideClick);
+  return () => document.removeEventListener("click", handleOutsideClick);
+}, []);
+
+
+  const generatePDF = (rowData) => {
+    const doc = new jsPDF();
+    doc.setFontSize(16);
+    doc.text('Loan Application Summary', 20, 20);
+
+    doc.setFontSize(12);
+    doc.text(`Application No: ${rowData.applicationNo || 'N/A'}`, 20, 40);
+    doc.text(`Customer: ${rowData.groupName || 'N/A'}`, 20, 50);
+    doc.text(`Country: ${rowData.countryName || 'N/A'}`, 20, 60);
+    doc.text(`Status: ${rowData.loanStatus || 'PENDING'}`, 20, 70);
+    doc.text(`Verified By: ${rowData.verifiedBy || 'Credit Officer'}`, 20, 80);
+    doc.text(`Remarks: ${rowData.Remarks || 'None'}`, 20, 90);
+
+    const fileName = `Application_${rowData.applicationNo || 'Unknown'}_${new Date().toISOString().slice(0, 10)}.pdf`;
+    doc.save(fileName);
+  };
+
   return [
     {
-      title: 'Type',
-      align:'left',
-      val:"customerType",
-      render: rowData => {
-        return <span>{rowData.customerType}</span>;
-      
-      },
+      title: 'Loan No',
+      render: rowData => <span>{rowData.applicationNo}</span>,
     },
     {
       title: 'Customer Name',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.customerName}</span>;
-      
-      },
-    }, {
-      title: 'Contact No',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.mobileNo}</span>;
-      },
-    }, {
-      title: 'Customer Email',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.emailId}</span>;
-      },
+      render: rowData => <span>{rowData.groupName}</span>,
     },
     {
-      title: 'Customer Category',
-      align:'center',
-      render: rowData => {
-        return <span>{rowData.customerCategory}</span>;
-      },
-    },{
-      title: 'Customer Segment',
-      align:'center',
-      render: rowData => {
-        return <span>{rowData.customerSegment}</span>;
-      },
-    },{
-      title: 'Customer Status',
-      align:'center',
-      render: rowData => {
-        return <span>{rowData.custStatus}</span>;
-      },
+      title: 'Loan Type',
+      render: rowData => <span>{rowData.countryName || ''}</span>,
+    },
+    {
+      title: 'Sanc Amount',
+      render: rowData => <span>{rowData.limit}</span>,
+    },
+    {
+      title: 'Approved By',
+      align: 'left',
+      render: (row) => (
+        <div>
+          <div style={{ fontWeight: 500 }}>
+            {row.approvalStatus || 'Pending'}
+          </div>
+
+          <a
+            href="#"
+            style={linkStyle}
+            onClick={(e) => {
+              e.preventDefault();
+              showFormHandler(row, 'approve'); // ? Removed extra ()
+            }}
+          >
+            {row.approvedBy || 'Approve'}
+          </a>
+        </div>
+      ),
+    },
+    {
+      title: 'Actions',
+      align: 'center',
+      render: (rowData) => (
+        <div
+          style={{ position: 'relative' }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <BsIcons.BsThreeDotsVertical
+            style={{ cursor: 'pointer' }}
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleMenu(rowData.applicationNo);
+            }}
+          />
+
+          {openMenuRow === rowData.applicationNo && (
+            <div
+             ref={menuRef}
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                position: 'absolute',
+                top: 25,
+                right: 0,
+                background: '#fff',
+                boxShadow: '0 4px 10px rgba(0,0,0,0.15)',
+                borderRadius: 6,
+                zIndex: 1000,
+                width: 180,
+              }}
+              
+            >
+              <div
+                style={menuItemStyle}
+                onClick={() => {
+                  setOpenMenuRow(null);
+                  showFormHandler(rowData, 'edit');
+                }}
+              >
+                <FaIcons.FaEye /> View Loan Terms
+              </div>
+
+              <div
+                style={menuItemStyle}
+                onClick={() => {
+                  setOpenMenuRow(null);
+                  showFormHandler(rowData, 'View');
+                }}
+              >
+                <FaIcons.FaEye /> View Internal Docs
+              </div>
+
+              <div
+                style={menuItemStyle}
+                onClick={() => {
+                  setOpenMenuRow(null);
+                  showFormHandler(rowData, 'ClientDocuments');
+                }}
+              >
+                <FaIcons.FaEye /> View Client Docs
+              </div>
+            </div>
+          )}
+        </div>
+      ),
     }
-      /* {
-        title: 'Edit',
-        align:'center',
-        render: rowData => {
-          return <FaIcons.FaEdit style={{cursor:"pointer"}} onClick={showFormHandler(rowData,actions[1])}></FaIcons.FaEdit>
-        },
-      }, {
-        title: 'Resent OTP',
-        align:'center',
-        render: rowData => {
-          return <MdRefresh style={{cursor:"pointer"}} onClick={showFormHandler(rowData,actions[2])}></MdRefresh>
-        },
-      },{
-        title: 'OTP Verify',
-        align:'center',
-        render: rowData => {
-          return <MdCheckCircle style={{cursor:"pointer"}} onClick={showFormHandler(rowData,actions[3])}></MdCheckCircle>
-        },
-      } */,{
-        title: 'Action',
-        align: 'center',
-        render: rowData => <CustomerMenu rowData={rowData} showFormHandler={(data,type)=>showFormHandler(data,type)} />,
-      }
+
   ];
 };
 
+const menuItemStyle = {
+  padding: '10px 12px',
+  display: 'flex',
+  alignItems: 'center',
+  gap: '10px',
+  cursor: 'pointer',
+  fontSize: '14px',
+  borderBottom: '1px solid #f0f0f0',
+};
 
-export default CustomerTable
+const linkStyle = {
+  color: '#2563eb',
+  textDecoration: 'none',
+  cursor: 'pointer',
+  fontSize: 13,
+};
 
+export default CustomerTable;

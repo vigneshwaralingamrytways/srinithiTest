@@ -1,336 +1,242 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
-  Button,
-  CreateForm,
-  Row, SearchCard, SimpleCard, Table,
-  alertActions, api, classes, downloadLink, modalActions, useDispatch, useFetch,
-  useSelector
-} from '../../../Components/CommonImports/CommonImports';
+  NewTable,
+  alertActions,
+  useSelector,
+  useDispatch,
+  classes,
+} from "../../../Components/CommonImports/CommonImports";
+import { moduleActions } from "../../../store/module-slice";
+import MaterialMasterTable from "./MaterialsMasterTable";
 import MaterialMasterForm from "./MaterialMasterForm";
-import MaterialsMasterTable from "./MaterialsMasterTable";
-import { saveAs } from 'file-saver';
+import UploadCategoryDocument from "./UploadCategoryDocument";
 
-const rowWiseFields = 4;
+const STATIC_DATA = [
+  {
+    date: "2025-12-01 / 2025-12-31",
+    applicationNo: "APP001",
+    groupName: "ABC Manufacturing Pvt Ltd",
+    countryName: "India",
+    limit: "5,00,000",
+    disperse: "4,50,000",
+    loanStatus: "PENDING",
+    verifiedBy: "Credit Officer",
+    remarks: "Initial review completed",
+    AppNo: "APP001",
+    regionName: "North India",
+  },
+  {
+    date: "2025-11-15 / 2025-12-15",
+    applicationNo: "APP002",
+    groupName: "XYZ Auto Components",
+    countryName: "India",
+    limit: "12,50,000",
+    disperse: "10,00,000",
+    loanStatus: "APPROVED",
+    verifiedBy: "Rajesh Kumar",
+    remarks: "Documents verified, limit sanctioned",
+    AppNo: "APP002",
+    regionName: "South India",
+  },
+  {
+    date: "2025-12-10 / 2026-01-10",
+    applicationNo: "APP003",
+    groupName: "PQR Engineering Ltd",
+    countryName: "USA",
+    limit: "75,000",
+    disperse: "0",
+    loanStatus: "REJECTED",
+    verifiedBy: "Suresh Patel",
+    remarks: "Insufficient collateral",
+    AppNo: "APP003",
+    regionName: "North America",
+  },
+];
 
-const actions = ["edit","customerForm", "dispatch", "approval"];
-
-function MaterialMasterSearch(props) {
-  const { get, post, response, loading, error } = useFetch({ data: [] });
-  const [loadState,setLoadState] =useState(Math.random())
-  const [materials, setMaterials] = useState([]);
-  const [category,setCategory]=useState([{ value:"0", label: "All" }]);
-  const [uom,setUom]=useState([{ value: "", label: "Select" }]);
-  const [gstPercentage,setGstPercentage]=useState([{ value: "", label: "Select" }]);
-  const [selectedItems, setSelectedItems] = useState([]);
-  const [selectedChecks, setSelectedChecks] = useState(0);
-  const [excelItems, setExcelItems] = useState([]);
-  const [defaultValues, setDefaultValues] = useState({category:"0"});
-
-  const [showModal, selectedForm, selectedData] = useSelector((state) => [
-    state.modalProps.showModal,
-    state.modalProps.selectedForm,
-    state.modalProps.selectedData,
-  ]);
-
-  const [showAlert, alertMessage, alertVariant] = useSelector((state) => [
-    state.alertProps.showAlert,
-    state.alertProps.alertMessage,
-    state.alertProps.alertVariant,
-  ]);
-
+function MaterialMasterSearch() {
   const dispatch = useDispatch();
+  const showAlert = useSelector((state) => state.alertProps.showAlert);
 
-  const loadInitialMaterials = useCallback(async () => {
-    // const { ok } = response // BAD, DO NOT DO THIS
-    const initialMats = await get(api+"/material/materials");
-    const initialCategory = await get(api+"/materialCategory/loadOptions");
-    const initialUom = await get(api+"/uomMaster/loadOptions");
-    const initialGst = await get(api+"/gstMaster/loadOptions");
-    if (response.ok){
-      
-      setMaterials(initialMats);
-      setCategory([{ value:"0", label: 'Select All' },...initialCategory])
-      setUom([...uom,...initialUom])
-       if (Array.isArray(initialGst)) {
-        const gstpercent = [
-          { value: '', label: 'Select' },
-          ...initialGst.map(val => ({
-            value: val.label,
-            label: val.label,
-          })),
-        ];
-        setGstPercentage(gstpercent);
-      } else {
-        // Handle the case where initialGst is not an array
-        setGstPercentage([...gstPercentage])
-      }
-     
+  const [data, setData] = useState(STATIC_DATA);
+  const [filters, setFilters] = useState({});
+  const [anchorEl, setAnchorEl] = useState(null);
 
-    }
-  }, [get, response,loadState]);
+  // Slider state
+  const [activeView, setActiveView] = useState(null); // null | "ADD" | "UPLOAD"
+  const [selectedRow, setSelectedRow] = useState(null);
 
-  useEffect(() => { loadInitialMaterials() }, [loadInitialMaterials]) // componentDidMount
-
-  const  saveFuntion = async (material)=>{
-    const newMaterial = await post(api+'/material/create', material)
-    if (response.ok) {
-      if(material.materialId){
-        setMaterials(materials.map((mat) => mat.materialId === material.materialId ? material : mat))
-        dispatch(modalActions.hideModalHandler())
-        AlertHandler("Material Updated Successfully","success")
-      }else{
-        setMaterials([...materials, newMaterial])
-        dispatch(modalActions.hideModalHandler())
-        AlertHandler("Material Created Succesfully","success")
-      }
-    }else{
-      dispatch(modalActions.hideModalHandler())
-      AlertHandler("Material Details Failed To Save","danger")
-    }
-  }
-
-  const AlertHandler=(alertContent,alertType)=>{
+  /* ================= ALERT ================= */
+  const AlertHandler = (msg, type) => {
     dispatch(
-     alertActions.showAlertHandler({
-      showAlert : !showAlert, 
-      alertMessage : alertContent,
-      alertVariant : alertType
-    }
-     )
+      alertActions.showAlertHandler({
+        showAlert: !showAlert,
+        alertMessage: msg,
+        alertVariant: type,
+      })
     );
-  }
-  const showFormHandler = (item, action) => () => {
-    console.log(action);
-    if (action === "edit") {
-      dispatch(
-        modalActions.showModalHandler({
-          selectedData: { ...item },
-          selectedForm: (
-            <MaterialMasterForm
-              onCancel={()=>dispatch(modalActions.hideModalHandler())}
-              selectedItem={selectedData}
-              customerSave = {saveFuntion}
-              category={category}
-              uom={uom}
-              materials={materials}
-              gstPercentage={gstPercentage}
-            />
-          ),
-          showModal: true,
-        })
-      );
-    } else if (action === "customerForm") {
-      dispatch(
-        modalActions.showModalHandler({
-          selectedData: { ...item },
-          selectedForm: (
-            <MaterialMasterForm
-              onCancel={()=>dispatch(modalActions.hideModalHandler())}
-              selectedItem={{...item}}
-              customerSave = {saveFuntion}
-              category={category}
-              uom={uom}
-              gstPercentage={gstPercentage}
-              materials={materials}
-            />
-          ),
-          showModal: true,
-        })
-      );
-    }
   };
-  
-  function onSubmit(values) {
-    values.random = Math.random();
-    console.log(values);
-    searchDetails(values);
-  }
-
-  const searchDetails = async (values) => {
-    //  procMaps
-    if(values.clicked=="Search"){
-    const orderapi =  "/material/searchMaterials";
-    console.log(orderapi);
-    const returnObject = await post(api + orderapi, values);
-    console.log(returnObject);
-    if(returnObject.length>0){
-      setMaterials(returnObject);
-    }else{
-      setMaterials([])
+  useEffect(() => {
+    if (activeView) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
     }
-  }else if(values.clicked=="excel"){
-    const orderapi = selectedChecks>=1 ? `/material/selectedEexcelReport`:`/material/excelReportMaterial`;
- //   console.log(orderapi)
-    const returnObject = await post(api + orderapi,selectedChecks>=1 ? excelItems :values);
-    if (returnObject) {
-    
-   
-      const blob = await response.blob();
-      const now = new Date();
-      const formattedDate = `${String(now.getDate()).padStart(2, '0')}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getFullYear()).slice(-2)}_${String(now.getHours()).padStart(2, '0')}-${String(now.getMinutes()).padStart(2, '0')}-${String(now.getSeconds()).padStart(2, '0')}`;
 
-      // Generate the file name with the date
-      const fileName = `Material${formattedDate}.xlsx`;
-      console.log("genereatedfile",fileName)
-       saveAs(blob, fileName)
-    }
-  }/* else{
-    const orderapi = `/material/excelReport`;
-      console.log(orderapi)
-      const returnObject = await post(api + orderapi,values);
-      if(Number(returnObject.status)!=0){
-        console.log(returnObject)
-        window.open(`${downloadLink}excelDownloads/FY2023/StoresDownloads/${returnObject.fileLocation}`,'_blank', 'noreferrer')
-      }
-  } */
-  }
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [activeView]);
 
-  // const searchDetails = async (values) => {
-  //   //  procMaps
-  //   const orderapi =  "/material/searchMaterials";
-  //   console.log(orderapi);
-  //   const returnObject = await post(api + orderapi, values);
-  //   console.log(returnObject);
-  //   if(returnObject.length>0){
-  //     setMaterials(returnObject);
-  //   }else{
-  //     setMaterials([])
-  //   }
-    
-   
-  // };
 
+  /* ================= SAVE FUNCTION ================= */
+  const saveFunction = (row) => {
+    // Example: just log it
+    console.log("Saved row:", row);
+    AlertHandler("Saved successfully", "success");
+    setActiveView(null); // close slider after save
+    dispatch(moduleActions.setPopupOpen(false));
+  };
+
+  /* ================= FILTER TEMPLATE ================= */
   const template = {
     fields: [
+      { title: "Loan No", type: "text", name: "applicationNo" },
+      { title: "Customer Name", type: "text", name: "groupName" },
       {
-        title: "Material Name",
-        type: "text",
-        name: "materialName",
-        contains: "text",
-       inpprops:{}
-      },{
-        title: "Material Code",
-        type: "text",
-        name: "materialCode",
-        contains: "text",
-       inpprops:{}
-      },{
-        title: "Supplier Part NO",
-        type: "text",
-        name: "supplierPartNo",
-        contains: "text",
-       inpprops:{}
-      },{
-        title: "Material Category",
-        type: "searchSingleSelect",
-        name: "category",
-        contains: "searchSingleSelect",
-        options:category,
-        /* options : [
-          { value: "Select", label: "Select" },
-        { value: "Consumables", label: "Consumables" },
-        { value: "Raw_Materials", label: "Raw Materials" },
-        { value: "Quality", label: "Quality" },
-        { value: "Child_Part", label: "Child Part" },
-        { value: "Hr", label: "Hr" },
-        { value: "Packing", label: "Packing" },
-        { value: "NPD", label: "NPD" },
-        { value: "ToolRoom", label: "ToolRoom" },
-        { value: "Maintainence", label: "Maintainence" },
-        { value: "Print_And_Stationery", label: "Print And Stationery" },
-        { value: "Sand_Casting", label: "SandCasting" },
-        { value: "Stores", label: "Stores" },
-        { value: "Mr", label: "Mr" },
-        { value: "IT", label: "IT" },
-        { value: "Machine_Shop", label: "Machine Shop" },
-        { value: "Tool_Crib", label: "Tool Crib" },
-        { value: "NDT", label: "NDT" },
-        ], */
-       inpprops:{}
-      }
+        title: "Loan Country",
+        type: "select",
+        name: "countryName",
+        options: [
+          { value: "Individual", label: "Individual" },
+          { value: "Firm", label: "Firm" },
+          { value: "Company", label: "Company" },
+        ],
+      },
     ],
   };
 
-  const onCheckBoxEvent = (item, target) => {
-    if (target) {
-        setSelectedChecks(selectedChecks + 1);
-        setExcelItems((prevState) => [...prevState, item]);
-        console.log(excelItems);
-    } else {
-      setSelectedChecks(selectedChecks + 1);
-      setExcelItems(
-        excelItems.filter(function (obj) {
-          return obj.poId !== item.poId;
-        })
-      );
-      console.log(selectedItems);
-    }
+  const handleFilterClick = (event) => setAnchorEl(event.currentTarget);
+  const handleClose = () => setAnchorEl(null);
+
+  const handleFilterChange = (e) => {
+    const { name, value } = e.target;
+    setFilters((prev) => ({ ...prev, [name]: value }));
   };
-  
+
+  const handleApplyFilter = () => {
+    const filteredData = STATIC_DATA.filter((row) =>
+      Object.entries(filters).every(([key, value]) => {
+        if (!value) return true;
+        return row[key]?.toString().toLowerCase().includes(value.toLowerCase());
+      })
+    );
+    setData(filteredData);
+    handleClose();
+  };
+
+  const handleResetFilters = () => {
+    setFilters({});
+    setData([...STATIC_DATA]);
+    handleClose();
+  };
+
+  /* ================= SHOW FORM HANDLER ================= */
+  const showFormHandler = (row, action) => {
+    return () => {
+      setSelectedRow(row);
+
+      if (action === "Add") {
+        setActiveView("ADD");
+        dispatch(moduleActions.setPopupOpen(true));
+      }
+      else if (action === "Upload") {
+        setActiveView("UPLOAD");
+        dispatch(moduleActions.setPopupOpen(true));
+      }
+    };
+  };
+
+
+  /* ================= RENDER SLIDER CONTENT ================= */
+  const renderSliderContent = () => {
+    if (!activeView) return null;
+
+    if (activeView === "ADD") {
+      return (
+        <MaterialMasterForm
+          selectedItem={selectedRow}
+          saveFunction={saveFunction}
+          onCancel={() => {
+            setActiveView(null);
+            dispatch(moduleActions.setPopupOpen(false));
+          }}
+
+        />
+      );
+    }
+
+    if (activeView === "UPLOAD") {
+      return (
+        <UploadCategoryDocument
+          selectedItem={selectedRow}
+          onCancel={() => {
+            setActiveView(null);
+            dispatch(moduleActions.setPopupOpen(false));
+          }}
+
+        />
+      );
+    }
+
+    return null;
+  };
 
   return (
-    <div className={classes.container}>
-      <SearchCard
-        title="Materials Search"
-        buttonName="New Materials"
-        onHeaderClick={showFormHandler({}, "customerForm",[0,10,2])}
-        bottonShow={showModal}
+    <div className={classes.container} style={{ position: "relative" }}>
+      {/* ================= TABLE ================= */}
+      {!activeView && (
+        <div style={{ width: "95%", margin: "25px auto 0px auto" }}>
+          <NewTable
+            title="Loan Closure"
+            cols={MaterialMasterTable(showFormHandler)}
+            data={data}
+            striped
+            rows={25}
+            template={template}
+            filters={filters}
+            setFilters={setFilters}
+            handleFilterChange={handleFilterChange}
+            handleApplyFilter={handleApplyFilter}
+            handleResetFilters={handleResetFilters}
+            anchorEl={anchorEl}
+            handleFilterClick={handleFilterClick}
+            handleClose={handleClose}
+            filterColor={Object.values(filters).some((f) => f) ? "red" : "green"}
+          />
+        </div>
+      )}
+
+      {/* ================= SLIDER ================= */}
+      <div
+        className="sliderContainer hideScrollbar"
+        style={{
+          position: "fixed",
+          top: "25px",
+          right: activeView ? "40px" : "-100%",
+          width: "75%",
+          height: "100vh",
+          background: "#fff",
+          boxShadow: "-4px 0 12px rgba(0,0,0,0.15)",
+          transition: "right 0.35s ease-in-out",
+          zIndex: 1000,
+        }}
       >
-        <CreateForm
-          template={template}
-          rowwise={rowWiseFields}
-          defaultValues={defaultValues}
-          validate={validate}
-          onSubmit={onSubmit}
-          onCancel={props.onCancel}
-          buttonName=""
-          btButtons={
-            <Row className="col-12 d-flex justify-content-end">
-              <Button type="submit" name="Search" variant="primary" className={classes.btn}>
-                Search
-              </Button>
-              <Button  type="submit" name="excel" variant="secondary" className={classes.btn}>
-                Export Excel
-              </Button>
-              <Button variant="danger" className={classes.btn}>
-                Cancel
-              </Button>
-            </Row>
-          }
-        ></CreateForm>
-      </SearchCard>
-      <SimpleCard md={12}>
-        <Table
-          cols={MaterialsMasterTable(showFormHandler, actions)}
-          data={materials}
-          rows={10}
-         // includeCheck = {1}
-        
-          checkBoxEvent={onCheckBoxEvent}
-        />
-      </SimpleCard>
+        {renderSliderContent()}
+      </div>
+
+
     </div>
   );
 }
 
 export default MaterialMasterSearch;
-
-
-
-function validate(watchValues, errorMethods) {
-  let { errors, setError, clearErrors } = errorMethods;
-
-  // Firstname validation
-  if (watchValues["firstname"] === "Admin") {
-    if (!errors["firstname"]) {
-      setError("firstname", {
-        type: "manual",
-        message: "You cannot use this first name",
-      });
-    }
-  } else {
-    if (errors["firstname"] && errors["firstname"]["type"] === "manual") {
-      clearErrors("firstname");
-    }
-  }
-}

@@ -15,6 +15,7 @@ import useFetch, { Provider } from "use-http";
 import { useSelector, useDispatch } from "react-redux";
 import { modalActions } from "../../../store/modal-Slice";
 import { alertActions } from "../../../store/alert-slice";
+import  NewTable  from "../../../Components/NewTable/NewTable";
 const rowWiseFields = 4;
 const template = {
   fields: [
@@ -30,7 +31,7 @@ const template = {
       ],
     },
     {
-      title: "Process Name",
+      title: "Loan Name",
       type: "text",
       name: "tensile",
       contains: "text",
@@ -145,7 +146,7 @@ function ApprovalProcess(props) {
 
   return (
     <div className={classes.container}>
-      <SearchCard
+      {/* <SearchCard
         title="Approval Process Search"
         buttonName="New Approval"
         onHeaderClick={showFormHandler({}, "approvalForm", [0, 1, 2, 3, 4])}
@@ -166,7 +167,28 @@ function ApprovalProcess(props) {
             data={approvals}
             striped
           />
-      </SimpleCard>
+      </SimpleCard> */}
+
+      <NewTable
+                  cols={ProductTable(
+                    showFormHandler,
+                    actions
+                    
+                  )}
+                  data={data}
+                  striped
+                  
+                  rows={25}
+                  title="View Loan Demands"
+                  // showPlusCircle={true}
+                  // handleAddClick={showFormHandler({},"Add")}
+                  template={template}           
+                  rowwise={rowWiseFields}       
+                  validate={validate}           
+                  onSubmit={onSubmit}           
+                  onCancel={props.onCancel}     
+                  buttonName="Search"
+                />
     </div>
   );
 }

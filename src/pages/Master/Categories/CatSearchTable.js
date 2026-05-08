@@ -1,45 +1,104 @@
-import React from 'react';
-import * as FaIcons from 'react-icons/fa'
-import { ImCross } from "react-icons/im"
-import {AiOutlinePullRequest,AiOutlineReconciliation} from 'react-icons/ai'
+import React, { useState } from "react";
+import * as BsIcons from "react-icons/bs";
+import * as FaIcons from "react-icons/fa";
 
-// This is the table constant/settings which needed to render table elements
+const CatSearchTable = (showFormHandler) => {
+  const [openRow, setOpenRow] = useState(null);
 
-export const CatSearchTable = (showFormHandler,actions) => {
+  const toggleMenu = (appNo) => {
+    setOpenRow(openRow === appNo ? null : appNo);
+  };
+
   return [
     {
-      title: 'Category Name',
-      align:'center',
-      val:"categoryName",
-      render: rowData => {
-        return <span>{rowData.categoryName}</span>;
-      },
-    },{
-        title: 'Category Type',
-        align:'center',
-        val:"categoryType",
-        render: rowData => {
-          return <span>{rowData.categoryType}</span>;
-        },
-      },{
-        title: 'Order Number',
-        align:'center',
-        val:"orderNo",
-        render: rowData => {
-          return <span>{rowData.orderNo}</span>;
-        },
-      },{
-        title: 'Edit',
-        align:'center',
-        render: rowData => {
-          return (
-          <>{<FaIcons.FaEdit style={{cursor:"pointer"}} 
-            onClick={showFormHandler(rowData,actions[0])}></FaIcons.FaEdit>
-          }</>)
-        },
-      },
-]
+      title: "Application Number",
+      render: (row) => row.applicationNo,
+    },
+    {
+      title: "Customer Name",
+      render: (row) => row.customerName,
+    },
+    {
+      title: "Customer Type",
+      align: "center",
+      render: (row) => row.customerType,
+    },
+    {
+      title: "Sanction Amount",
+      align: "right",
+      render: (row) => ` ${Number(row.sanctionAmount).toLocaleString()}`,
+    },
+    // {
+    //   title: "Actions",
+    //   align: "center",
+    //   render: (row) => (
+    //     <div style={{ position: "relative" }}>
+    //       <BsIcons.BsThreeDotsVertical
+    //         style={{ cursor: "pointer" }}
+    //         onClick={() => toggleMenu(row.applicationNo)}
+    //       />
+
+    //       {openRow === row.applicationNo && (
+    //         <div
+    //           style={{
+    //             position: "absolute",
+    //             right: 0,
+    //             top: 22,
+    //             background: "#fff",
+    //             boxShadow: "0 4px 10px rgba(0,0,0,0.15)",
+    //             borderRadius: 6,
+    //             width: 160,
+    //             zIndex: 1000,
+    //           }}
+    //         >
+    //           {/* ADD */}
+    //           <div
+    //             style={menuItemStyle}
+    //             onClick={() => {
+    //               setOpenRow(null);
+    //               showFormHandler(row, "Add")();
+    //             }}
+    //           >
+    //             <FaIcons.FaPlus /> Add
+    //           </div>
+
+    //           {/* UPLOAD */}
+    //           {/* <div
+    //             style={menuItemStyle}
+    //             onClick={() => {
+    //               setOpenRow(null);
+    //               showFormHandler(row, "Upload")();
+    //             }}
+    //           >
+    //             <FaIcons.FaUpload /> Upload
+    //           </div> */}
+    //         </div>
+    //       )}
+    //     </div>
+    //   ),
+    // },
+    {
+    
+              title: 'Action',
+              align: 'center',
+              render: rowData => (
+                <FaIcons.FaUpload
+                  style={{ cursor: "pointer" }}
+                  onClick={showFormHandler(rowData, "Upload")}
+                />
+              ),
+            },
+  ];
 };
 
+const menuItemStyle = {
+  padding: "10px 12px",
+  display: "flex",
+  alignItems: "center",
+  gap: "10px",
+  cursor: "pointer",
+  fontSize: "14px",
+  borderBottom: "1px solid #f0f0f0",
+};
 
-export default CatSearchTable
+export default CatSearchTable;

@@ -3,6 +3,8 @@ import { Link,useHistory } from 'react-router-dom';
 import styled, { css, keyframes } from 'styled-components';
 import { Row } from 'react-bootstrap';
 import { ui } from '../Api';
+import { moduleActions } from '../store/module-slice';
+import { useDispatch } from 'react-redux';
 
 const hoverAnimation = keyframes`
   0% {
@@ -121,7 +123,7 @@ const SubMenu = ({ item, sidebarOpen }) => {
   const history = useHistory();
   const [subnav, setSubnav] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
-
+  const dispatch = useDispatch();
   const handleMouseEnter = () => {
     setIsHovered(true);
   };
@@ -155,6 +157,16 @@ const SubMenu = ({ item, sidebarOpen }) => {
     });
   }
 
+  const handleClick = () => {
+    // handlesetActivity(item);
+    if (item.subNav) {
+      showSubnav();
+    }
+
+      dispatch(moduleActions.selectModuleId({ activityId: item.activityId, activityTittle: item.title }))
+    
+  };
+
   return (
     <>
       <SidebarLink
@@ -162,7 +174,7 @@ const SubMenu = ({ item, sidebarOpen }) => {
         onMouseLeave={handleMouseLeave}
         isHovered={isHovered}
         to={item.path}
-        onClick={item.subNav && showSubnav}
+        onClick={handleClick}
       >
           <LinkContainer sidebarOpen={sidebarOpen}>
           <IconContainer sidebarOpen={sidebarOpen}>{item.icon}</IconContainer>

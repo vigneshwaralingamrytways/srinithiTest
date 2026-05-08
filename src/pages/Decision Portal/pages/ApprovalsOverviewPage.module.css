@@ -1,0 +1,371 @@
+.page {
+  padding: 36px 40px;
+  font-family: 'DM Sans', sans-serif;
+  max-width: 1100px;
+}
+
+.loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+}
+
+.spin {
+  width: 32px;
+  height: 32px;
+  border: 3px solid rgba(99,102,241,0.2);
+  border-top-color: #6366f1;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: block;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.header {
+  display: flex;
+  justify-content: space-between; /* pushes filter to right */
+  align-items: center;
+  margin-bottom: 16px;
+}
+.pageTitle {
+  font-size: 28px;
+  font-weight: 800;
+  color: #0a0a0f;
+  margin: 0 0 6px;
+  letter-spacing: -0.6px;
+  font-family: 'Syne', sans-serif;
+}
+
+.pageSubtitle {
+  font-size: 13px;
+  color: #9ca3af;
+  margin: 0;
+}
+
+.summaryRow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.sumCard {
+  background: #fff;
+  border: 1px solid #f0f0f8;
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sumIcon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.sumInfo {
+  display: flex;
+  flex-direction: column;
+}
+
+.sumNum {
+  font-size: 28px;
+  font-weight: 800;
+  color: #0a0a0f;
+  line-height: 1;
+  letter-spacing: -1px;
+}
+
+.sumLabel {
+  font-size: 12px;
+  color: #9ca3af;
+  margin-top: 3px;
+}
+
+.section {
+  background: #fff;
+  border: 1px solid #f0f0f8;
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.sectionTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0a0a0f;
+  margin: 0;
+  font-family: 'Syne', sans-serif;
+}
+
+.sectionBadge {
+  background: #fef3c7;
+  color: #d97706;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.approvalList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.approvalCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  border: 1.5px solid #f0f0f8;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+  gap: 20px;
+  background: #fafafa;
+}
+
+.approvalCard:hover {
+  border-color: #c7c5ff;
+  background: #f8f7ff;
+  box-shadow: 0 4px 16px rgba(99,102,241,0.1);
+}
+
+.acLeft {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+}
+
+.acUrgent {
+  width: 4px;
+  height: 36px;
+  background: linear-gradient(180deg, #f59e0b, #fde68a);
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.acTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0a0a0f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.acMeta {
+  font-size: 12px;
+  color: #9ca3af;
+  margin-top: 2px;
+}
+
+.acRight {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.progressWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.progressBar {
+  width: 100px;
+  height: 5px;
+  background: #f0f0f8;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, #6366f1, #0ea5e9);
+  border-radius: 10px;
+  transition: width 0.5s ease;
+}
+
+.progressLabel {
+  font-size: 10px;
+  color: #9ca3af;
+  font-weight: 600;
+}
+
+.acStatus {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.acArrow {
+  font-size: 16px;
+  color: #d1d5db;
+}
+
+.approvalCard:hover .acArrow { color: #6366f1; }
+
+/* TABLE */
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table thead th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  color: #9ca3af;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 0 16px 12px;
+  border-bottom: 1px solid #f0f0f8;
+}
+
+.tableRow td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #f9f9fc;
+  vertical-align: middle;
+}
+
+.tableRow:last-child td {
+  border-bottom: none;
+}
+
+.tableRow:hover td {
+  background: #fafafa;
+}
+
+.tTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0a0a0f;
+}
+
+.tMeta {
+  font-size: 11px;
+  color: #9ca3af;
+  margin-top: 2px;
+}
+
+.tStatus {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.approverAvatars {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.approverAvatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+  font-weight: 800;
+  color: #fff;
+  position: relative;
+  transition: opacity 0.2s;
+}
+
+.approvedTick {
+  position: absolute;
+  bottom: -3px;
+  right: -3px;
+  background: #10b981;
+  color: #fff;
+  font-size: 7px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #fff;
+}
+
+.tProgressWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tProgressBar {
+  width: 80px;
+  height: 5px;
+  background: #f0f0f8;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.tProgressFill {
+  height: 100%;
+  background: linear-gradient(90deg, #6366f1, #0ea5e9);
+  border-radius: 10px;
+}
+
+.tProgressPct {
+  font-size: 11px;
+  color: #9ca3af;
+  font-weight: 600;
+  min-width: 28px;
+}
+
+.viewBtn {
+  background: #f0f0ff;
+  color: #6366f1;
+  border: none;
+  border-radius: 7px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.viewBtn:hover { background: #e0e0ff; }
+
+@media (max-width: 800px) {
+  .summaryRow { grid-template-columns: 1fr; }
+  .page { padding: 24px 16px; }
+  .acRight { flex-direction: column; align-items: flex-end; gap: 8px; }
+}

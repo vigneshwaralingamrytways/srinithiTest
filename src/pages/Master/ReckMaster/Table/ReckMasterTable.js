@@ -1,68 +1,139 @@
 import React from 'react';
-import * as BsIcons from 'react-icons/bs'
-import * as FaIcons from 'react-icons/fa'
-import {AiOutlinePullRequest,AiOutlineReconciliation} from 'react-icons/ai'
-import {FaDailymotion} from 'react-icons/fa';
-import { format, differenceInDays } from 'date-fns';
+import * as FaIcons from 'react-icons/fa';
 
-
-export const ReckMasterTable = (showFormHandler,actions) => {
- 
-  
+const ReckMasterTable = (showFormHandler) => {
   return [
     {
-      title: 'Unit',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.unit}</span>;
-      },
+      title: 'Client Name / Voucher No',
+      align: 'left',
+      render: (row) => (
+        <div>
+          <div>{row.clientName}</div>
+          <small style={{ color: '#6b7280' }}>{row.voucherNo}</small>
+        </div>
+      ),
     },
     {
-      title: 'Location',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.location}</span>;
-      },
+      title: 'Date / Bank Ref No',
+      align: 'left',
+      render: (row) => (
+        <div>
+          <div>{row.date}</div>
+          <a
+            href="#"
+            style={linkStyle}
+            onClick={(e) => {
+              e.preventDefault();
+              showFormHandler(row, 'viewDocuments')();
+            }}
+          >
+            Bank Ref
+          </a>
+        </div>
+      ),
     },
     {
-      title: 'Rack Number',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.recknumber}</span>;
-      },
+      title: 'Received',
+      align: 'right',
+      render: (row) => row.received?.toFixed(2),
     },
-   
     {
-      title: 'Status',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.status}</span>;
-      },
+      title: 'Adjusted',
+      align: 'right',
+      render: (row) => row.adjusted?.toFixed(2),
     },
-    
     {
-        title: 'Available',
-        align:'left',
-        render: rowData => {
-          return <span>{rowData.available}</span>;
-        },
-      },
-      
-      {
-        title: 'Edit',
-        align:'center',
-        render: rowData => {
-          return <FaIcons.FaEdit style={{cursor:"pointer"}} onClick={showFormHandler(rowData,actions[1])}></FaIcons.FaEdit>
-        },
-      },
-      
-      
-    
-   
-   
-      
-    ];
-  };
-  
-  export default ReckMasterTable;
-  
+      title: 'Balance',
+      align: 'right',
+      render: (row) => row.balance?.toFixed(2),
+    },
+    {
+      title: 'TDS',
+      align: 'right',
+      render: (row) => row.tds?.toFixed(2),
+    },
+    {
+      title: 'Edit / Adjustment / Allocation',
+      align: 'center',
+      render: (row) => (
+        <div style={iconContainer}>
+          {/* <a
+            href="#"
+            title="Edit"
+            onClick={(e) => {
+              e.preventDefault();
+              showFormHandler(row, 'edit')();
+            }}
+          >
+            <FaIcons.FaEdit style={iconStyle} />
+          </a> */}
+
+          <a
+            href="#"
+            title="View"
+            onClick={(e) => {
+              e.preventDefault();
+              showFormHandler(row, 'viewDocuments')();
+            }}
+          >
+            <FaIcons.FaEye style={iconStyle} />
+          </a>
+
+          <a
+            href="#"
+            title="Allocation"
+            onClick={(e) => {
+              e.preventDefault();
+              showFormHandler(row, 'allocate')();
+            }}
+          >
+            <FaIcons.FaCreditCard style={iconStyle} />
+          </a>
+        </div>
+      ),
+    },
+    {
+      title: 'Execution Approval',
+      align: 'left',
+      render: (row) => (
+        <div>
+          <div style={{ fontWeight: 500 }}>
+            {row.approvalStatus || 'Pending'}
+          </div>
+
+          <a
+            href="#"
+            style={linkStyle}
+            onClick={(e) => {
+              e.preventDefault();
+              showFormHandler(row, 'approve')();
+            }}
+          >
+            {row.approvedBy || 'Approve'}
+          </a>
+        </div>
+      ),
+    },
+  ];
+};
+
+const iconContainer = {
+  display: 'flex',
+  gap: 14,
+  justifyContent: 'center',
+};
+
+const iconStyle = {
+  cursor: 'pointer',
+  color: '#374151',
+  fontSize: 16,
+};
+
+const linkStyle = {
+  color: '#2563eb',
+  textDecoration: 'none',
+  cursor: 'pointer',
+  fontSize: 13,
+};
+
+export default ReckMasterTable;

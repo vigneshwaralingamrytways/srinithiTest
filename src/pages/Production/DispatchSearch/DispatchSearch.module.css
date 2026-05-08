@@ -1,0 +1,40 @@
+/* DispatchSearch.module.css */
+.wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ================= TABLE ================= */
+.tableArea {
+  width: 100%;
+  transition: all 0.35s ease-in-out;
+}
+
+.tableHidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-10%);
+}
+
+/* ================= SLIDER ================= */
+
+.sliderArea {
+  position: fixed;
+  top: 10px;
+  right: -25px;
+  width: 80%;
+  height: 100%;
+  background: #fff;
+  box-shadow: -4px 0 10px rgba(0, 0, 0, 0.15);
+  transform: translateX(100%);
+  transition: transform 0.35s ease-in-out;
+  z-index: 1000;
+  overflow-y: auto;
+}
+
+/* When slider is open */
+.sliderOpen {
+  transform: translateX(calc(-50px)); /* slide in but keep 50px from edge */
+}

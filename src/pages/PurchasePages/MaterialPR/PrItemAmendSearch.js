@@ -18,8 +18,10 @@ import IndentApproval from "./IndentApproval";
 import ConfirmationBox from "../../../Components/ConfirmationBox";
 import AmendsVersionsIndent from "./PurchaseItems/AmendsVersionsIndent";
 import PrItemAmendTable from "./PrItemAmendTable";
-import { generateToken } from "../../../Components/generateToken";
 import ConfirmationBudgetBox from "../../../Components/ConfirmationBudgetBox";
+import NewTable from '../../../Components/NewTable/NewTable'
+import { generateToken } from "../../../Components/GenerateToken";
+
 const rowWiseFields = 4;
 
 
@@ -364,7 +366,7 @@ function PrItemAmendSearch(props) {
 
   return (
     <div className={classes.container}>
-      <SearchCard
+      {/* <SearchCard
         title="Material Item Amend Search"
         buttonName="New PR"
         onHeaderClick={showFormHandler({}, "productForm", [0, 1, 2, 3, 4])}
@@ -374,9 +376,9 @@ function PrItemAmendSearch(props) {
           template={template}
           rowwise={rowWiseFields}
           validate={validate}
-          onSubmit={onSubmit}
-        //   onCancel={onCancel}
-          defaultValues={defaultValues}
+          onSubmit={onSubmit} */}
+          {/* onCancel={onCancel} */}
+          {/* defaultValues={defaultValues}
           buttonName=""
           btButtons={
             <Row className="">
@@ -385,11 +387,11 @@ function PrItemAmendSearch(props) {
               < Col className="d-flex justify-content-end">
               <Button type="submit" name="Search" variant="primary" className={classes.btn}>
                 Search
-              </Button>
+              </Button> */}
              {/*  <Button  type="submit" name="excel" variant="secondary" className={classes.btn}>
                 Export Excel
               </Button> */}
-              <Button variant="danger" className={classes.btn}>
+              {/* <Button variant="danger" className={classes.btn}>
                 Cancel
               </Button>
               </Col>
@@ -406,7 +408,29 @@ function PrItemAmendSearch(props) {
             striped
           />
         
-      </SimpleCard>
+      </SimpleCard> */}
+
+
+      <NewTable
+        cols={PrItemAmendTable(
+          showFormHandler,
+          actions
+        )}
+        data={requests}
+        striped
+        rows={25}
+        title="Material Item Amend Search"
+        showPlusCircle={true}
+        handleAddClick={showFormHandler({}, "productForm", [0, 1, 2, 3, 4])}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        // onCancel={props.onCancel}
+        buttonName="Search"
+
+
+      />
     </div>
   );
 }

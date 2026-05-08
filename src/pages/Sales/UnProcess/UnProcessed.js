@@ -13,7 +13,8 @@ import { data } from './data';
 import UnProcessTable from './Table/UnProcessTable';
 import NewUnprocess from './NewUnprocess';
 import CreateForm from '../../../Components/Forms/CreateForm';
-
+import NewTable from "../../../Components/NewTable/NewTable";
+import { useHistory } from "react-router-dom";
 const rowWiseFields = 4;
 
 function UnProcessed(props) {
@@ -44,7 +45,7 @@ function UnProcessed(props) {
       })
     );
   };
-
+ const history = useHistory();
 
   const  customerSave = async (Customer)=>{
     const newCustomer = await post(api+'/ordNotStarted/create', Customer)
@@ -111,6 +112,10 @@ function UnProcessed(props) {
 
     ],
   };
+  const handleAddClick = () => {
+    // Navigate to next page - change path as needed
+    history.push('/your-next-page-path');
+  };
 
   const loadInitialUnProcess = useCallback(async () => {
     // const { ok } = response // BAD, DO NOT DO THIS
@@ -150,42 +155,30 @@ function UnProcessed(props) {
 
   return (
     <div className={classes.container}>
-     {/*  <SimpleCard
-      >
-        <NavCreateForm
-          AddbuttonName=""
-          //  onHeaderClick={showFormHandler({}, "Print")}
-          bottonShow={true}
-          template={template}
-          rowwise={rowWiseFields}
-          validate={validate}
-          onSubmit={onSubmit}
-          onCancel={props.onCancel}
-          buttonName="Search"
+     
 
-        ></NavCreateForm>
 
-      </SimpleCard> */}
-        <SearchCard
-        title="Orders Awaiting Deckle Matching "
-        buttonName=""
-        bottonShow={true}
-      >
-        <CreateForm
-          template={template}
-          rowwise={rowWiseFields}
-          validate={validate}
-          onSubmit={onSubmit}
-          onCancel={props.onCancel}
-          buttonName="Search" /> </SearchCard>
-
-      <SimpleCard md={12}>
-
-        <Table cols={UnProcessTable(showFormHandler, actions)}
-          data={data} striped
-          rows={10} />
-
-      </SimpleCard>
+      <NewTable
+            cols={UnProcessTable(
+              showFormHandler,
+              actions
+              
+            )}
+            data={data}
+            
+            striped
+            
+            rows={25}
+            title="Application - Firm"
+            showPlusCircle={true}
+            handleAddClick={handleAddClick}
+            // template={template}           
+            // rowwise={rowWiseFields}       
+            // validate={validate}           
+            // onSubmit={onSubmit}           
+            // onCancel={props.onCancel}     
+            // buttonName="Search"
+          />
     </div>
   );
 }

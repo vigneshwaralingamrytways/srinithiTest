@@ -12,6 +12,7 @@ import useFetch, { Provider } from "use-http";
 import NewSubLocation from "./NewSubLocation";
 import SubLocationTable from './Table/SubLocationTable';
 import { Row, Col,Button, Alert } from "react-bootstrap";
+import NewTable from "../../../Components/NewTable/NewTable";
 
 import {data} from "./Table/data";
 
@@ -131,7 +132,7 @@ function SubLocationSearch(props) {
   
   return (
     <div className={classes.container}>
-      <SearchCard
+      {/* <SearchCard
         title="Sub Location search"
         buttonName="Add Sub Location"
         onHeaderClick={showFormHandler({}, "Add")}
@@ -155,7 +156,29 @@ function SubLocationSearch(props) {
          data={data}  striped
                   rows={10} />
         
-  </SimpleCard> 
+  </SimpleCard>  */}
+
+   <NewTable
+        cols={SubLocationTable(
+          showFormHandler,
+          actions
+
+        )}
+        data={data}
+
+        striped
+
+        rows={25}
+        title="Sub Location search"
+        showPlusCircle={true}
+        handleAddClick={showFormHandler({}, "Add")}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        buttonName="Search"
+      />
     </div>
   );
 }

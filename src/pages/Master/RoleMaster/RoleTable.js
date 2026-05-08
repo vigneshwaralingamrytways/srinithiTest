@@ -1,29 +1,37 @@
-import React from 'react';
-import * as BsIcons from 'react-icons/bs'
-import * as FaIcons from 'react-icons/fa'
-import {AiOutlinePullRequest,AiOutlineReconciliation} from 'react-icons/ai'
+import * as FaIcons from "react-icons/fa";
 
-// This is the table constant/settings which needed to render table elements
+const RoleTable = (showFormHandler) => [
+  {
+    title: "Loan No",
+    align: "left",
+    render: (rowData) => <span>{rowData.applicationNo}</span>,
+  },
+  {
+    title: "Customer Name",
+    align: "left",
+    render: (rowData) => <span>{rowData.groupName}</span>,
+  },
+  {
+    title: "Loan Type",
+    align: "left",
+    render: (rowData) => <span>{rowData.countryName || ""}</span>,
+  },
+  {
+    title: "Sanc Amount",
+    align: "left",
+    render: (rowData) => <span>{rowData.limit}</span>,
+  },
+  {
+    title: "Action",
+    align: "center",
+    render: (rowData) => (
+      <FaIcons.FaEye
+        style={{ cursor: "pointer" }}
+        onClick={showFormHandler(rowData, "Upload")}
+        title="View / Upload"
+      />
+    ),
+  },
+];
 
-export const RoleTable = (showFormHandler,actions) => {
-  return [
-    {
-      title: 'Role Name',
-      align:'center',
-      render: rowData => {
-        return <span>{rowData.roleName}</span>;
-      
-      },
-    },
-      {
-        title: 'Edit',
-        align:'center',
-        render: rowData => {
-          return <FaIcons.FaEdit style={{cursor:"pointer"}} onClick={showFormHandler(rowData,actions[1])}></FaIcons.FaEdit>
-        },
-      }
-  ];
-};
-
-
-export default RoleTable
+export default RoleTable;

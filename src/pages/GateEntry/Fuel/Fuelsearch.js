@@ -5,11 +5,12 @@ import {
   } from '../../../Components/CommonImports/CommonImports'
 import Newfuel from './Popup/NewFuel';
 import FuelTable from './Table/FuelTable';
+import NewTable from "../../../Components/NewTable/NewTable"
 
 const rowWiseFields = 4;
 
 function Fuelsearch (props) {
-
+const [defaultValues, setdefaultValues] = useState(null);
   const [customer,setCustomer] = useState ([]);
   const [fuelGe, setFuelGe] = useState ([]);
   const [type, setType] = useState ([{ value: "", label: "Select" }]);
@@ -198,10 +199,37 @@ const { get, post, cache,response, loading, error } = useFetch({  });
     console.log(values);
    
   }
+
+  const searchDetails = async (values) => {};
+  const exportExcel = () => {
+    // const isAnyFieldFilled = filterFields?.some(field => {
+    //   console.log("file====>",field,defaultValues)
+    //   const val = defaultValues?.[field];
+    //   return val !== undefined || val !== null || val !== "" || val !== "0" || val !== "Select";
+    // });
+    const isAnyFieldFilled = defaultValues ?  Object.values(defaultValues).some(val => {
+      return (
+        val !== undefined ||
+        val !== null ||
+        val !== "" ||
+        val !== "0" ||
+        val !== "Select"
+      );
+    }) : false;
+
+
+    if (!isAnyFieldFilled) {
+      AlertHandler("Please fill all filter fields before exporting Excel.", "danger");
+      return;
+    }
+
+    // Call your existing searchDetails for excel export
+    searchDetails({ ...defaultValues, clicked: "excel" });
+  };
   
   return (
     <div className={classes.container} >
-        <SearchCard
+        {/* <SearchCard
         title="Fuel Search"
         buttonName="Fuel"
         onHeaderClick={showFormHandler({}, "Add")}
@@ -235,7 +263,33 @@ const { get, post, cache,response, loading, error } = useFetch({  });
           data={fuelGe} 
           striped
           rows={10} /> 
-      </SimpleCard>
+      </SimpleCard> */}
+
+       <NewTable
+        cols={FuelTable(
+          showFormHandler,
+          actions
+        )}
+        data={fuelGe}
+        // includeCheck = {1}
+          // checkBoxEvent={onCheckBoxEvent}
+        striped
+        rows={25}
+        title="Fuel Search"
+        showPlusCircle={true}
+        // defaultValues={defaultValues}
+        handleAddClick={showFormHandler({}, "Add")}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        buttonName="Search"
+        showExcelIcon={true}
+        handleExcelIcon={exportExcel}
+
+
+      />
     </div>
   );
 }

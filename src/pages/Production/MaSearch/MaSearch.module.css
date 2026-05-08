@@ -1,0 +1,77 @@
+.wrapper {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* TABLE */
+.tableArea {
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.25s ease;
+}
+
+.hideTable {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* SLIDER */
+.sliderArea {
+  position: absolute;
+  top: "10px";
+  right: 0;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  transform: translateX(100%);
+  transition: transform 0.3s ease-in-out;
+  z-index: 10;
+  overflow-y: auto;
+}
+
+.sliderArea.open {
+  transform: translateX(0);
+}
+.wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ================= TABLE ================= */
+.tableArea {
+  transition: all 0.35s ease-in-out;
+  width: 100%;
+}
+
+.tableHidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-10%);
+}
+
+/* ================= SLIDER ================= */
+.sliderArea {
+  position: fixed;
+  top: 10px;               /* vertical spacing */
+  right: 0;                /* keep anchored */
+  width: 80%;
+  height: 100vh;
+  background: #ffffff;
+  box-shadow: -4px 0 12px rgba(0, 0, 0, 0.15);
+  transform: translateX(100%);
+  transition: transform 0.35s ease-in-out;
+  z-index: 1000;
+  overflow-y: auto;
+  border-radius: 8px 0 0 8px;
+}
+
+/* ? Slider open state  MOVE RIGHT */
+.sliderOpen {
+  transform: translateX(-17px); /* ?? moves popup 40px right */
+}
+
+

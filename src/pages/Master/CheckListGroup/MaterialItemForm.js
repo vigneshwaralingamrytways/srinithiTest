@@ -11,7 +11,7 @@ import MaterialItemTable from './Table/MaterialItemTable';
 
 
 
-const rowWiseFields = 2;
+const rowWiseFields = 3;
 
 
 function MaterialItemForm(props) {
@@ -131,8 +131,8 @@ function MaterialItemForm(props) {
     fields: [
     
       {
-        title: "Check List Name",
-        type: "select",
+        title: "Document Name",
+        type: "text",
         name: "checkListId",
         contains: "Select",
         options :checkLists,
@@ -140,17 +140,33 @@ function MaterialItemForm(props) {
             md:8
 
         }
-      },{
-        title: "Order No",
-        type: "text",
-        name: "orderNo",
-        contains: "text",
-      //  validationProps: "projectDescribtion is required",
-        inpprops: {
-            md:4
+      }, {
+        title: 'Type',
+        type: 'select',
+        name: 'userType',
+        contains: 'Select',
+        validationProps: "Please Select Type",
+        options: [
+          { value: '', label: 'Select' },
+          { value: 'Internal', label: 'Internal' },
           
-        },
-    },
+        
+        ]
+      },
+       {
+        title: 'Status',
+        type: 'select',
+        name: 'userType',
+        contains: 'Select',
+        validationProps: "Please Select Type",
+        options: [
+          { value: '', label: 'Select' },
+          { value: 'Active', label: 'Active' },
+          { value: 'Inactive', label: 'Inactive' },
+          
+        
+        ]
+      },
    {
     type: "hidden",
      name: "checkListGroupId",

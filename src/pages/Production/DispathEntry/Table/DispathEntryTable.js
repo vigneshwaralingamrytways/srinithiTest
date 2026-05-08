@@ -1,101 +1,80 @@
-import React from 'react';
-import * as BsIcons from 'react-icons/bs'
-import * as FaIcons from 'react-icons/fa'
-import {AiOutlinePullRequest,AiOutlineReconciliation} from 'react-icons/ai'
-import {FaDailymotion} from 'react-icons/fa';
-import { format, differenceInDays } from 'date-fns';
+// DispathEntryTable.js
+import { FaPlusCircle, FaEdit, FaCheckCircle } from "react-icons/fa";
 
-// This is the table constant/settings which needed to render table elements
-
-export const DispathEntryTable = (showFormHandler,actions) => {
- 
-  
+export default function DispathEntryTable(showFormHandler, actions) {
   return [
     {
-      title: 'Unit',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.unit}</span>;
-      },
-    },
-   
-    {
-      title: 'Order Number',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.ordernumber}</span>;
-      },
+      title: "Applicant Type",
+      align: "left",
+      render: (rowData) => rowData.storeName
     },
     {
-      title: 'Dealer Name',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.dealername}</span>;
-      },
+      title: "Description",
+      align: "left",
+      render: (rowData) => rowData.storeType
     },
     {
-      title: 'Product',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.product}</span>;
-      },
-    },
-    {
-      title: 'GSM',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.gsm}</span>;
-      },
-    },
-    {
-      title: 'Size A',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.sizea}</span>;
-      },
-    },{
-      title: 'Size B',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.sizeb}</span>;
-      },
-    },
-    {
-      title: 'Order Qty',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.orderqty}</span>;
-      },
-    },
-    {
-      title: 'machine Qty',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.machineqty}</span>;
-      },
+      title: "Status",
+      align: "left",
+      render: (rowData) => rowData.storeStatus
     },
 
-    {
-      title: 'FG Stock Qty',
-      align:'center',
-      val:"mcqty",
-      render: rowData => { 
-        return   ( 
-           <span onClick={showFormHandler(rowData,actions[0])} style={{ marginLeft: '5px',
-        color:"blue",cursor:"pointer" }}
-          >{rowData.mcqty}</span>)
+    // Add Button Column
+    // {
+    //   title: "Add",
+    //   align: "center",
+    //   render: (rowData) =>
+    //     actions.includes("Add") && (
+    //       <FaPlusCircle
+    //         size={20}
+    //         color="#28a745"
+    //         style={{ cursor: "pointer" }}
+    //         onClick={showFormHandler(rowData, "Add")}
+    //       />
+    //     )
+    // },
 
-     } }, 
-    
-   
-      
-     
-      
-    
-   
-   
-    ];
-  };
-  
-  export default DispathEntryTable;
-  
+    // Edit Button Column
+    // {
+    //   title: "Edit",
+    //   align: "center",
+    //   render: (rowData) =>
+    //     actions.includes("edit") && (
+    //       <FaEdit
+    //         size={20}
+    //         color="#007bff"
+    //         style={{ cursor: "pointer" }}
+    //         onClick={showFormHandler(rowData, "edit")}
+    //       />
+    //     )
+    // },
+
+    // Approval Icon Column
+    {
+      title: "Checklist",
+      align: "center",
+      render: (rowData) =>
+        actions.includes("approval") && (
+          <FaCheckCircle
+            size={20}
+            color="#89be6bff"
+            style={{ cursor: "pointer" }}
+            onClick={showFormHandler(rowData, "approval")}
+          />
+        )
+    },
+    {
+      title: "Internal Checklist",
+      align: "center",
+      render: (rowData) =>
+        actions.includes("approval") && (
+          <FaCheckCircle
+            size={20}
+            color="#ffc107"
+            style={{ cursor: "pointer" }}
+            onClick={showFormHandler(rowData, "internal")}
+          />
+        )
+    }
+  ];
+}

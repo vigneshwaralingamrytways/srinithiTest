@@ -13,13 +13,17 @@ import BudgetAmountStatus from './Popup/BudgetAmountStatus';
 import UtilizedIndent from '../DashBoard/Popup/UtilizedIndent';
 import IndentPipeMap from './Popup/IndentPipeMap';
 import Spinner from '../../../Components/loader/Spinner';
-import { generateToken } from '../../../Components/generateToken';
+import NewTable from "../../../Components/NewTable/NewTable";
+import { generateToken } from '../../../Components/GenerateToken';
+
 
 const rowWiseFields = 4;
 
 function BudgetAmountSearch(props) {
 
-    const roleId = localStorage.getItem("roleId")
+    // const roleId = localStorage.getItem("roleId")
+
+    const activityId = useSelector((state) => state.sideBar.activityId);
     const [data, setData] = useState([]);
     const [data1, setData1] = useState([]);
     const [defValues,setDefValues]=useState({})
@@ -54,26 +58,33 @@ function BudgetAmountSearch(props) {
     };
 
     const loadInitialData = useCallback(async () => {
+
+        const isOverAll = [103,105].includes(activityId) ? 1 : 0;
+
          const initialData = await post(api + `/budgetAmount/getAllBudgetAmounts`, { "id": Math.random() })
 
         const loginedUserId = localStorage.getItem("userId")
         
         // const initialLoadData = await post(api + `/budgetAmount/search`, {"userId":loginedUserId, "id": generateToken() })
-        if (response.ok)
+        if (initialData){
             setData1([...initialData])
-
-         const initialLoadData = await post(api + `/budgetAmount/getAllCurrentFinancialYearBudgetAmounts`, { "userId":loginedUserId,"id": Math.random() })
-        if (response.ok)
+        }
+         const initialLoadData = await post(api + `/budgetAmount/getAllCurrentFinancialYearBudgetAmounts`, { "userId":loginedUserId,"isOverAll":isOverAll, "id": generateToken() })
+        if (initialLoadData){
             setData([...initialLoadData])
+        }
+            
 
         const loadedUnits = await post(api + "/unitmaster/loadOptionsUnitDto", { "id": Math.random() });
-        if (response.ok)
+        if (loadedUnits){
             setUnits([...units, ...loadedUnits])
-    }, []);
+        }
+            
+    }, [activityId, post, get, response]);
 
     useEffect(() => {
         loadInitialData();
-    }, []);
+    }, [loadInitialData]);
 
     const isValid = (value) => {
         const { financialYear, budgetId, unit, budgetMonth } = value;
@@ -413,6 +424,26 @@ function BudgetAmountSearch(props) {
         ],
     };
 
+
+//     const exportExcel = () => {
+//   // Check if fromDate and toDate are selected, adjust based on the required filter fields
+//   if (!defValues.fromDate || !defValues.toDate) {
+//     AlertHandler("Please select both From Date and To Date to export Excel.", "danger");
+//     return;
+//   }
+  
+//   const values = {
+//     fromDate: defValues.fromDate || "",
+//     toDate: defValues.toDate || "",
+//     customerId: defValues.customerId || "0",
+//     productId: defValues.productId || "0",
+//     proSubCat: defValues.proSubCat || "0",
+//     processId: defValues.processId || "",
+//     clicked: "excel",
+//     random: Math.random() // prevents cache issues
+//   };
+//    searchDetails(values);
+// };
     const ValidateValues = async (units) => {
         if (units) {
             const unit = units
@@ -451,27 +482,29 @@ function BudgetAmountSearch(props) {
         }
     }
 
+//     const exportExcel = (formValues) => {
+//   const isAnyFieldFilled = filterFields.some(field => {
+//     const val = formValues[field];
+//     return val !== undefined || val !== null || val !== "" || val !== "0" || val !== "Select";
+//   });
+
+//   if (!isAnyFieldFilled) {
+//     AlertHandler("Please fill all filter fields before exporting Excel.", "danger");
+//     return;
+//   }
+
+//   // Call your existing searchDetails for excel export
+//   searchDetails({ ...formValues, clicked: "excel" });
+// };
+
+
     const onSubmit = async (values) => {
         setWaiting(true);
+        const isOverAll = [103,105].includes(activityId) ? 1 : 0;
         const loginedUser = localStorage.getItem("userId")
-        if (values.clicked == "Search") {
-            
-            const obj = await post(api + `/budgetAmount/search`, {...values, userId:loginedUser});
-            if (obj.length > 0) {
-                setWaiting(false);
-                setData(obj)
-                // setDefValues({budgetId:""})
-            }
-            else {
-                setWaiting(false);
-                setData([])
-                // setDefValues({budgetId:""})
-            }
-        } else if (values.clicked == "excel") {
-            
-                
-                // const obj = await post(api + `/budgetAmount/downloadDataInExcelFormat`, data)
-                const obj = await post(api + `/budgetAmount/downloadBudgetExcel`, {...values, userId:loginedUser})
+        if (values.clicked == "excel") {
+            //  const obj = await post(api + `/budgetAmount/downloadDataInExcelFormat`, data)
+                const obj = await post(api + `/budgetAmount/downloadBudgetExcel`, {...values, userId:loginedUser, "isOverAll":isOverAll})
                 if (response.ok) {
                     setWaiting(false);
                     const blob = await response.blob();
@@ -486,38 +519,84 @@ function BudgetAmountSearch(props) {
                     setWaiting(false);
                 }
             
-        }else if (values.clicked == "prexcel") {
+        } else  {
             
-                // const obj = await post(api + `/budgetAmount/downloadDataInExcelFormat`, data)
-                // const obj = await post(api + `/materialPr/downloadPurchaseRequestsExcel`, values)
-                const obj = await post(api + `/matrialPrItems/downloadPurchaseRequestsExcel`, {...values,"verifiedBudgetMonth":values.budgetMonth,"verifiedFinancialYear":values.financialYear,userId:loginedUser})
-               console.log(" obj ====>", obj)
-                if (response.ok) {
-                    setWaiting(false);
-                    const blob = await response.blob();
-                    // const fileName = "BudgetIndentExcelData.xlsx";
-                    const now = new Date();
-                    const formattedDate = `${String(now.getDate()).padStart(2, '0')}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getFullYear()).slice(-2)}_${String(now.getHours()).padStart(2, '0')}-${String(now.getMinutes()).padStart(2, '0')}-${String(now.getSeconds()).padStart(2, '0')}`;
+const obj = await post(api + `/budgetAmount/search`, {...values, userId:loginedUser, "isOverAll":isOverAll});
+            if (obj.length > 0) {
+                setWaiting(false);
+                setData(obj)
+                // setDefValues({budgetId:""})
+            }
+            else {
+                setWaiting(false);
+                setData([])
+                // setDefValues({budgetId:""})
+                setDefValues(values)
+            }
 
-                    // Generate the file name with the date
-                    const fileName = `BudgetIndentExcelData${formattedDate}.xlsx`;
-                    saveAs(blob, fileName)
-                }else{
-                    setWaiting(false);
-                }
+                
+                
+            
+        }
+    //     else if (values.clicked == "prexcel") {
+            
+    //             // const obj = await post(api + `/budgetAmount/downloadDataInExcelFormat`, data)
+    //             // const obj = await post(api + `/materialPr/downloadPurchaseRequestsExcel`, values)
+    //             const obj = await post(api + `/matrialPrItems/downloadPurchaseRequestsExcel`, {...values,"verifiedBudgetMonth":values.budgetMonth,"verifiedFinancialYear":values.financialYear,userId:loginedUser})
+    //            console.log(" obj ====>", obj)
+    //             if (response.ok) {
+    //                 setWaiting(false);
+    //                 const blob = await response.blob();
+    //                 // const fileName = "BudgetIndentExcelData.xlsx";
+    //                 const now = new Date();
+    //                 const formattedDate = `${String(now.getDate()).padStart(2, '0')}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getFullYear()).slice(-2)}_${String(now.getHours()).padStart(2, '0')}-${String(now.getMinutes()).padStart(2, '0')}-${String(now.getSeconds()).padStart(2, '0')}`;
+
+    //                 // Generate the file name with the date
+    //                 const fileName = `BudgetIndentExcelData${formattedDate}.xlsx`;
+    //                 saveAs(blob, fileName)
+    //             }else{
+    //                 setWaiting(false);
+    //             }
                 
             
         
-    }
+    // }
 
 }
+
+
+const exportExcel = () => {
+    // const isAnyFieldFilled = filterFields?.some(field => {
+    //   console.log("file====>",field,defaultValues)
+    //   const val = defaultValues?.[field];
+    //   return val !== undefined || val !== null || val !== "" || val !== "0" || val !== "Select";
+    // });
+    const isAnyFieldFilled = defValues ?  Object.values(defValues).some(val => {
+      return (
+        val !== undefined ||
+        val !== null ||
+        val !== "" ||
+        val !== "0" ||
+        val !== "Select"
+      );
+    }) : false;
+
+
+    if (!isAnyFieldFilled) {
+      AlertHandler("Please fill all filter fields before exporting Excel.", "danger");
+      return;
+    }
+
+    // Call your existing searchDetails for excel export
+    onSubmit({ ...defValues, clicked: "excel" });
+  };
 
     return (
         <div className={classes.container} >
             {waiting && <Spinner />}
-            <SearchCard
-                title="Budget Amount"
-                // buttonName={["1", "5", "10"].includes(roleId) ? "Add" : ""}
+            {/* <SearchCard
+                title="Budget Amount" */}
+                {/* buttonName={["1", "5", "10"].includes(roleId) ? "Add" : ""}
                 buttonName={["1"].includes(roleId) ? "Add" : ""}
                 onHeaderClick={showFormHandler({}, "Add")}
                 bottonShow={showModal}
@@ -544,22 +623,50 @@ function BudgetAmountSearch(props) {
                             </Button>
                         {    ["1"].includes(roleId) &&   <Button onClick={() => excelTemplateDownload()} variant="danger" className={classes.btn} >
                                 Excel Template
-                            </Button> }
+                            </Button> } */}
                             {/* <Button onClick={props?.onCancel} variant="danger" className={classes.btn}>
                                 Cancel
                             </Button> */}
-                        </Row>
+                        {/* </Row>
                     }
                 />
-            </SearchCard>
+            </SearchCard> */}
 
-            <SimpleCard md={12}>
+            {/* <SimpleCard md={12}>
                 <Table cols={BudgetAmountTable(showFormHandler, roleId)}
                     data={data}
                     rows={10}
                     striped
                 />
-            </SimpleCard>
+            </SimpleCard> */}
+
+              <NewTable
+        cols={BudgetAmountTable(
+          showFormHandler, activityId
+          
+
+        )}
+        data={data}
+
+        striped
+
+        rows={25}
+        title="Budget Amount"
+        showPlusCircle={true}
+        handleAddClick={showFormHandler({}, "Add")}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        buttonName="Search"
+        showExcelIcon={true}
+        showprExcelIcon={true}
+        handleExcelIcon={excelTemplateDownload}
+        handlePrExcelIcon={exportExcel}
+      />
+
+
         </div>
     );
 }

@@ -7,7 +7,7 @@ import { classes } from '../../../Components/CommonImports/CommonImports';
 
 // This is the table constant/settings which needed to render table elements
 
-export const ProductTable = (showFormHandler,actions,departmentId) => {
+export const ProductTable = (showFormHandler,actions,activityId) => {
   return [
       {
       title: 'Budget Name',
@@ -70,7 +70,7 @@ export const ProductTable = (showFormHandler,actions,departmentId) => {
       render: rowData => {
         return <span>{rowData.priority}</span>;
       },
-    },{
+    },...([165].includes(activityId) ?[{
       title: 'View Items',
       align:'center',
       render: rowData => {
@@ -80,7 +80,7 @@ export const ProductTable = (showFormHandler,actions,departmentId) => {
     
            </>)
       },
-    },{
+    },] : []),{
       title: 'Print PR',
       align:'center',
       render: rowData => {
@@ -91,14 +91,14 @@ export const ProductTable = (showFormHandler,actions,departmentId) => {
         }</>)
       },
     },
-    {
+    ...([165].includes(activityId) ?[ {
       title: 'Upload Docs',
       align:'center',
       render: rowData => { 
         return  (
         <>{ <span>  <FaIcons.FaUpload style={{cursor:"pointer"}} onClick={showFormHandler(rowData,"upload")}></FaIcons.FaUpload>
         </span> }</>)
-     } }, {
+     } }] : []),...([163].includes(activityId) ?[  {
       title: 'Status',
       align:'center',
       render: rowData => {
@@ -113,8 +113,23 @@ export const ProductTable = (showFormHandler,actions,departmentId) => {
       }
            </>)
       },
-    },
-      {
+    },] : [{
+      title: 'Status',
+      align:'center',
+      render: rowData => {
+        return (
+          <>   {["newScreen"].includes(`${rowData.status}`) ?
+            
+            <span><span style={{cursor:"pointer",color:"blue"}} onClick={showFormHandler(rowData,actions[2])}>{`${rowData.status} `}</span> <br></br>{`on ${rowData.latestApprovalDate.split("-")[2]+"-"+rowData.latestApprovalDate.split("-")[1]+"-"+rowData.latestApprovalDate.split("-")[0]}`}</span> :
+            <>{rowData.status}
+            <br></br>
+            
+             {`on ${rowData.latestApprovalDate.split("-")[2]+"-"+rowData.latestApprovalDate.split("-")[1]+"-"+rowData.latestApprovalDate.split("-")[0]}`}</>
+      }
+           </>)
+      },
+    }]),
+    ,...([165].includes(activityId) ?[  {
         title: 'Edit',
         align:'center',
         render: rowData => {
@@ -155,7 +170,7 @@ export const ProductTable = (showFormHandler,actions,departmentId) => {
           <ImCross style={{cursor:"pointer",color:"red"}} onClick={showFormHandler(rowData,"cancelForm")}></ImCross> 
           }</>
          },
-      },
+      },] : []),
   ];
 };
 

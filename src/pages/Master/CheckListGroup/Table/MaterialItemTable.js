@@ -10,14 +10,14 @@ export const MaterialItemTable= (showFormHandler,actions) => {
   return [
    
     {
-        title: 'Check List Name',
+        title: 'Dcoument Name',
         align:'center',
         //val:"vehicel number",
         render: rowData => { 
           return <span>{rowData.checkList.checkListName}</span>;
   
        } },{
-        title: 'Check List Desc',
+        title: 'Document Desc',
         align:'center',
         //val:"vehicel number",
         render: rowData => { 
@@ -25,13 +25,12 @@ export const MaterialItemTable= (showFormHandler,actions) => {
   
        } },
 {
-        title: 'Order No',
-        align:'center',
-        //val:"vehicel number",
-        render: rowData => { 
-          return <span>{rowData.orderNo}</span>;
-  
-       } },
+      title: ' Status',
+      align:'center',
+      render: rowData => {
+        return <span>{rowData.userType}</span>;
+      },
+    },
        {
         title: 'Edit',
         align:'center',

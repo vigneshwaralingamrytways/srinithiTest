@@ -1,0 +1,2 @@
+"use strict";(self.webpackChunkcosting=self.webpackChunkcosting||[]).push([[2127],{2127:(t,a,r)=>{r.d(a,{mqA:()=>e});var c=r(66688);function e(t){return(0,c.k5)({tag:"svg",attr:{fill:"currentColor",viewBox:"0 0 16 16"},child:[{tag:"path",attr:{d:"M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"}}]})(t)}}}]);
+//# sourceMappingURL=2127.df9c00d3.chunk.js.map

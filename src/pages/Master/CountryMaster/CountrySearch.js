@@ -7,7 +7,7 @@ import {
 } from '../../../Components/CommonImports/CommonImports'
 import AddCountry from './AddCountry';
 import CountrySearchTable from './Table/CountrySearchTable';
-
+import NewTable from "../../../Components/NewTable/NewTable";
 
 
 
@@ -202,7 +202,7 @@ function CountrySearch(props) {
       searchDetails(values);
   }
   const searchDetails = async (values) => {
-    if (values.clicked == "Search") {
+    // if (values.clicked == "Search") {
       const orderapi = "/country/searchCountry";
       const returnObject = await post(api + orderapi, values);
       if (returnObject.length > 0) {
@@ -210,7 +210,7 @@ function CountrySearch(props) {
       } else {
         setData([])
       }
-    }
+    // }
 
   };
 
@@ -218,7 +218,7 @@ function CountrySearch(props) {
   return (
     <div className={classes.container} >
 
-      <SearchCard
+      {/* <SearchCard
         title="Search Country - Prototype (H)"
         buttonName="Add"
         onHeaderClick={showFormHandler({}, "Add")}
@@ -245,7 +245,33 @@ function CountrySearch(props) {
           data={data}
           striped
           rows={10} />
-      </SimpleCard>
+      </SimpleCard> */}
+
+      <NewTable
+        cols={CountrySearchTable(
+          showFormHandler,
+          actions
+        )}
+        data={data}
+        // includeCheck = {1}
+          // checkBoxEvent={onCheckBoxEvent}
+        striped
+        rows={25}
+        title="Search Country - Prototype (H)"
+        showPlusCircle={true}
+        // defaultValues={defaultValues}
+        handleAddClick={showFormHandler({}, "Add")}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        buttonName="Search"
+        showExcelIcon={true}
+        handleExcelIcon={handleExcelDownload}
+
+
+      />
     </div>
   );
 }

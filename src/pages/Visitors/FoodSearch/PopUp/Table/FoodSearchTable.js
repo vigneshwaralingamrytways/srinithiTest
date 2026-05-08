@@ -2,61 +2,54 @@ import React, { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import * as FaIcons from 'react-icons/fa'
 
-const FoodSearchTable = (showFormHandler,actions) => {
+const FoodSearchTable = (showFormHandler, actions) => {
   return [
     {
       title: 'Visitor Name',
       align: 'left',
-      val:"name",
+      val: "visitorName",
       render: rowData => {
-        return <span>{rowData.name}</span>; 
+        return <span>{rowData.visitorName}</span>;
       },
     },
     {
       title: 'Department',
       align: 'left',
-      val:"department",
+      val: "department",
       render: rowData => {
-        return <span>{rowData.department}</span>; 
+        return <span>{rowData.department}</span>;
       },
     },
-    
-    
     {
-      title: 'Host Name',
+      title: 'Created By',
       align: 'left',
-      val:"hostname",
+      val: "createBy",
       render: rowData => {
-        return <span>{rowData.hostname}</span>; 
+        return <span>{rowData.createBy}</span>;
       },
     },
-    
     {
       title: 'Number Of Person',
       align: 'center',
-      val:"numberofperson",
-      render: rowData => { 
-        return <span>{rowData.numberofperson}</span>; 
+      val: "noOfPersons",
+      render: rowData => {
+        return <span>{rowData.noOfPersons}</span>;
       },
       renderTotal: (data) => {
-        const totalQty = data.reduce((total, item) => total + item.numberofperson, 0);
+        const totalQty = data.reduce((total, item) => total + item.noOfPersons, 0);
         return <span>{totalQty}</span>;
       },
-    
+
     },
-   
-    
     {
       title: 'Status',
-      align:'center',
+      align: 'center',
       render: rowData => {
-        return  <FaIcons.FaAddressCard style={{cursor:"pointer"}} onClick={showFormHandler(rowData,"taken")}></FaIcons.FaAddressCard>
-        
+        return <FaIcons.FaAddressCard style={{ cursor: "pointer" }} onClick={showFormHandler(rowData, "taken")}></FaIcons.FaAddressCard>
+
       },
     },
-   
-    
-     ];
+  ];
 };
 
 

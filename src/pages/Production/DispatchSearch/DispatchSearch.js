@@ -1,240 +1,128 @@
-import React, { useState, useEffect,useCallback } from 'react';
+import React, { useState } from 'react';
 import {
-  SearchCard,SimpleCard,CreateForm,Table,alertActions,modalActions,useSelector,useDispatch,api,downloadLink,useFetch,Provider,classes,Row, Button, ApprovalForm, UploadForm
-  } from '../../../Components/CommonImports/CommonImports'
+  CreateForm,
+  ApprovalForm,
+  UploadForm,
+  NewTable,
+  classes
+} from '../../../Components/CommonImports/CommonImports';
 
 import Dispathpopup from './Popup/Dispathpopup';
-import DispatchSearchTable from './Table/DispatchSearchTable';
 import DispathslipForm from './Popup/DispathslipForm';
+import DispatchSearchTable from './Table/DispatchSearchTable';
+import styles from "./DispatchSearch.module.css";
+import { useDispatch } from "react-redux";
+import { moduleActions } from "../../../store/module-slice"; 
 
-const rowWiseFields = 4;
+function DispatchSearch() {
 
-function DispatchSearch(props) {
- 
-  
-  const [selectedItems, setSelectedItems] = useState([]);
-  const [selectedChecks, setSelectedChecks] = useState(0);
-    const [data, setData] = useState([ 
-      {
-        "unit": "PM 1",
-        "dispatchDate": "2024-04-19",
-        "dispatchNumber": "DS001",
-        "dealarname": "ABC Transport",
-        "approval":"Created",
-        "remarks": "Fragile items, handle with care"
-      },
-      {
-        "unit": "PM 2",
-        "dispatchDate": "2023-05-20",
-        "dispatchNumber": "DS0388",
-        "dealarname": "XYZ Transport",
-        "approval":"Approved",
-        "remarks": "Handle with caution"
-      },
-      {
-        "unit": "PM 3",
-        "dispatchDate": "2024-01-20",
-        "dispatchNumber": "DS0039",
-        "dealarname": "A1 Transport",
-        "approval":"Cancelled",
-        "remarks": "Handle with caution"
-      },
-      ]);
+  /* ================= STATE ================= */
+  const [slider, setSlider] = useState({
+    open: false,
+    action: null,
+    item: null
+  });
 
-  const { get, post, response, loading, error } = useFetch({ data: [] });
-    const [showAlert, alertMessage, alertVariant] = useSelector((state) => [
-    state.alertProps.showAlert,
-    state.alertProps.alertMessage,
-    state.alertProps.alertVariant,
-  ]);
-
-  const [showModal, selectedForm, selectedData,modalWidth,modalLeft] = useSelector((state) => [
-    state.modalProps.showModal,
-    state.modalProps.selectedForm,
-    state.modalProps.selectedData,
-    state.modalProps.modalWidth,
-    state.modalProps.modalLeft,
-  ]);
-
-  const dispatch = useDispatch();
-  const AlertHandler = (alertContent, alertType) => {
-    dispatch(
-      alertActions.showAlertHandler({
-        showAlert: !showAlert,
-        alertMessage: alertContent,
-        alertVariant: alertType,
-      })
-    );
-  };
-  
-  const template = {
-
-    fields: [
-       
-      {
-        title: "Unit Name",
-        type: "text",
-        name: "paymentAmount",
-        contains: "text",
-        inpprops: {},
+  /* ================= STATIC DATA ================= */
+  const [data] = useState([
+    {
+      unit: "PM 1",
+      dispatchDate: "2024-04-19",
+      dispatchNumber: "DS001",
+      clientName: "Sreshta Premium Developers Pvt Ltd",
+      clientCode: "SPD001",
+      panNo: "ABCDE1234F",
+      status: "Active",
+      remarks: "Fragile items, handle with care"
     },
     {
-      title: "Dispatch Date",
-      type: "date",
-      name: "fromDate",
-      contains: "date",
-      inpprops: {
-          format: "dd/mm/yy",
-      },
-  },
-  {
-    title: "Dispatch No",
-    type: "text",
-    name: "paymentAmount",
-    contains: "text",
-    inpprops: {},
-},
+      unit: "PM 2",
+      dispatchDate: "2023-05-20",
+      dispatchNumber: "DS0388",
+      clientName: "XYZ Infrastructure Ltd",
+      clientCode: "XYZ009",
+      panNo: "PQRSX5678K",
+      status: "InActive",
+      remarks: "Handle with caution"
+    }
+  ]);
+  const dispatch = useDispatch();
 
-    {
-      title: "Vehicle Number",
-      type: "text",
-      name: "paymentAmount",
-      contains: "text",
-      inpprops: {},
-  },
+  /* ================= ACTIONS ================= */
+  const actions = ["DispatchSlip", "Add", "edit", "approval", "upload"];
 
-    ],
+  const showFormHandler = (row, action) => () => {
+    setSlider({
+      open: true,
+      action,
+      item: row
+    });
+    dispatch(moduleActions.setPopupOpen(true)); 
   };
 
-  const actions = ["DispatchSlip","Add","edit","approval","upload"];
-  const showFormHandler = (item, action) => () => {
-    console.log(action);
-  
-    if (action == "Add") {
-      dispatch(
-        modalActions.showModalHandler({
-       selectedData: { ...item },
-     
-     
-          selectedForm: (
-            <Dispathpopup
-              onCancel={() => dispatch(modalActions.hideModalHandler())}
-              selectedItems={[...selectedItems]}
-            />
-          ),
-          showModal: true,
-        })
-      );
-    }  
-    if (action == "edit") {
-      dispatch(
-        modalActions.showModalHandler({
-         selectedData: { ...item },
-       
-     
-          selectedForm: (
-            <Dispathpopup
-              onCancel={() => dispatch(modalActions.hideModalHandler())}
-              selectedItems={[...selectedItems]}
-      
-            />
-          ),
-          showModal: true,
-        })
-      );
-    } 
-    if (action == "DispatchSlip") {
-      dispatch(
-        modalActions.showModalHandler({
-         selectedData: { ...item },
-     
-          selectedForm: (
-            <DispathslipForm
-              onCancel={() => dispatch(modalActions.hideModalHandler())}
-              selectedItems={[...selectedItems]}
-       
-            />
-          ),
-          showModal: true,
-        })
-      );
-    }   
-    if (action == "approval") {
-      dispatch(
-        modalActions.showModalHandler({
-         selectedData: { ...item },
-    
-     
-          selectedForm: (
-            <ApprovalForm
-              onCancel={() => dispatch(modalActions.hideModalHandler())}
-              selectedItems={[...selectedItems]}
-          
-            />
-          ),
-          showModal: true,
-        })
-      );
-    }   
-    if (action == "upload") {
-      dispatch(
-        modalActions.showModalHandler({
-         selectedData: { ...item },
-      
-     
-          selectedForm: (
-            <UploadForm
-              onCancel={() => dispatch(modalActions.hideModalHandler())}
-              selectedItems={[...selectedItems]}
-         
-            />
-          ),
-          showModal: true,
-        })
-      );
-    }   
+  const closeSlider = () => {
+    setSlider({
+      open: false,
+      action: null,
+      item: null
+    });
+     dispatch(moduleActions.setPopupOpen(false));
   };
 
-  const checkBoxEvent = (rowData, checked) => {
-    
+  /* ================= SLIDER CONTENT ================= */
+  const renderSliderContent = () => {
+    switch (slider.action) {
+      case "Add":
+      case "edit":
+        return <Dispathpopup onCancel={closeSlider} selectedItems={[slider.item]} />;
+
+      case "DispatchSlip":
+        return <DispathslipForm onCancel={closeSlider} selectedItems={[slider.item]} />;
+
+      case "approval":
+        return <ApprovalForm onCancel={closeSlider} selectedItems={[slider.item]} />;
+
+      case "upload":
+        return <UploadForm onCancel={closeSlider} selectedItems={[slider.item]} />;
+
+      default:
+        return null;
+    }
   };
-  function validate(watchValues, errorMethods) {
-    let { errors, setError, clearErrors } = errorMethods;
 
-  }
-
-  function onSubmit(values) {
-    console.log(values);
-   
-    
-  }
- 
   return (
     <div className={classes.container}>
-     <SearchCard
-        title="Dispatch Search"
-        buttonName="Dispatch Entry"
-        onHeaderClick={showFormHandler({}, "Add")}
-        bottonShow={showModal}
-      >
-        <CreateForm
-          template={template}
-          rowwise={rowWiseFields}
-          validate={validate}
-          onSubmit={onSubmit}
-          onCancel={props.onCancel}
-          buttonName="Search" /> </SearchCard>
+      <div className={styles.wrapper}>
 
+        {/* ================= TABLE ================= */}
+        <div
+          className={`${styles.tableArea} ${
+            slider.open ? styles.tableHidden : ""
+          }`}
+        >
+          <div style={{ width: '98%', margin: '25px auto 0 auto' }}> 
+          <NewTable
+            cols={DispatchSearchTable(showFormHandler, actions)}
+            data={data}
+            striped
+            rows={25}
+            title="Client Search"
+            showPlusCircle
+            handleAddClick={showFormHandler({}, "Add")}
+          />
+          </div>
+        </div>
 
+        {/* ================= SLIDER ================= */}
+        <div
+          className={`${styles.sliderArea} ${
+            slider.open ? styles.sliderOpen : ""
+          }`}
+        >
+          {renderSliderContent()}
+        </div>
 
-   <SimpleCard md={12}>
- 
-               <Table cols={DispatchSearchTable(showFormHandler, actions)} 
-          data={data} 
-           striped
-                  rows={10} />
-        
-  </SimpleCard> 
+      </div>
     </div>
   );
 }

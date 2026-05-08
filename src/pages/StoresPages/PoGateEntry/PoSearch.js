@@ -15,6 +15,7 @@ import GrnEntry from "../../PurchasePages/PoSearch/GrnEntry/GrnEntry";
 import ServiceGrnEntry from "../../PurchasePages/PoSearch/GrnEntry/ServicePoEntry";
 import OrderTable from "./PoTable";
 import AddGrn from "../../PurchasePages/PoSearch/GrnEntry/AddGrn";
+import NewTable from "../../../Components/NewTable/NewTable";
 
 //making sure the content reloads from db
 
@@ -206,7 +207,7 @@ function POSearch(props) {
   };
   const searchDetails = async (values) => {
     //  procMaps
-    if(values.clicked=="Search"){
+    // if(values.clicked=="Search"){
     const orderapi =  "/poMaster/search";
     console.log(orderapi);
     const returnObject = await post(api + orderapi, values);
@@ -216,7 +217,7 @@ function POSearch(props) {
     }else{
       setPo([])
     }
-  }
+  // }
 }
   function onSubmit(values) {
     console.log(values);
@@ -231,7 +232,7 @@ function POSearch(props) {
 
   return (
     <div className={classes.container}>
-      <SearchCard
+      {/* <SearchCard
         title="Purchase Order Search"
         onHeaderClick={showFormHandler({}, "add", [0, 1, 2, 3, 4])}
         bottonShow={true}
@@ -252,7 +253,30 @@ function POSearch(props) {
           rows={10}
           filterFields={filterFields}
         />}
-      </SimpleCard>
+      </SimpleCard> */}
+
+
+       <NewTable
+        cols={OrderTable(
+          showFormHandler,
+          actions
+
+        )}
+        data={po}
+
+        striped
+
+        rows={25}
+        title="Purchase Order Search"
+        // showPlusCircle={true}
+        // handleAddClick={showFormHandler({}, "add", [0, 1, 2, 3, 4])}
+        template={template}
+        rowwise={rowWiseFields}
+        validate={validate}
+        onSubmit={onSubmit}
+        onCancel={props.onCancel}
+        buttonName="Search"
+      />
     </div>
   );
 }

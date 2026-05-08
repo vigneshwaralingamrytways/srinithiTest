@@ -8,30 +8,30 @@ import {AiOutlinePullRequest,AiOutlineReconciliation} from 'react-icons/ai'
 export const CustomerTable = (showFormHandler,actions) => {
   return [
     {
-      title: 'User Name',
+      title: 'Emp Name',
       align:'left',
       render: rowData => {
         return <span>{rowData.userName}</span>;
       
       },
     }, {
-      title: 'Full Name',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.personName}</span>;
-      
-      },
-    },{
-      title: 'Phone No',
+      title: 'Mobile No',
       align:'left',
       render: rowData => {
         return <span>{rowData.phoneNo}</span>;
       },
     }, {
-      title: 'Customer Email',
+      title: ' Email',
       align:'left',
       render: rowData => {
         return <span>{rowData.email}</span>;
+      },
+    },
+    {
+      title: ' Status',
+      align:'center',
+      render: rowData => {
+        return <span>{rowData.userType}</span>;
       },
     },
     {
@@ -39,18 +39,6 @@ export const CustomerTable = (showFormHandler,actions) => {
       align:'left',
       render: rowData => {
         return <span style={{cursor:"pointer",color:"blue"}} onClick={showFormHandler(rowData,actions[2])}>{rowData.department ? rowData.department.departmentName : ""}</span>;
-      },
-    },{
-      title: 'Role',
-      align:'left',
-      render: rowData => {
-        return <span>{rowData.role ? rowData.role.roleName : ""}</span>;
-      },
-    },{
-      title: 'Unit Names',
-      align:'center',
-      render: rowData => {
-        return <span>{rowData.machineName}</span>;
       },
     },
       {

@@ -1,6 +1,5 @@
 import React, { useState, useRef } from "react";
 import PropTypes from "prop-types";
-import { Table as BootstrapTable } from "react-bootstrap";
 import classes from "./table.module.css";
 import { Col, Row } from "react-bootstrap";
 import { IconContext } from "react-icons/lib";
@@ -11,17 +10,17 @@ import TableBody from "@mui/material/TableBody";
 import TableCell, { tableCellClasses } from "@mui/material/TableCell";
 import TableContainer from "@mui/material/TableContainer";
 import TableFooter from "@mui/material/TableFooter";
+import { useEffect } from "react";
 import TablePagination from "@mui/material/TablePagination";
 import TableRow from "@mui/material/TableRow";
 import { CheckBox } from "@mui/icons-material";
 import Paper from "@mui/material/Paper";
-import SortOutlinedIcon from '@mui/icons-material/SortOutlined';
-import LastPageIcon from "@mui/icons-material/LastPage";
 import TableHead from "@mui/material/TableHead";
 import { styled } from "@mui/material/styles";
+import SearchBox from "../../NewComponent/SearchBox";
 import * as FaIcons from 'react-icons/fa';
-import { useMediaQuery } from "@mui/material";
-import { format } from 'date-fns';
+import { getAppBarUtilityClass, TextField, useMediaQuery } from "@mui/material";
+import { color } from "faker/lib/locales/az/commerce";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
@@ -29,75 +28,50 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
     color: theme.palette.common.white,
     border: "1px solid #2f62ed",
     fontSize: "1rem"
-
   },
   [`&.${tableCellClasses.body}`]: {
-
     "&:odd)": {
-      backgroundColor: 'white', // Set the background color for odd rows
+      backgroundColor: 'white',
       borderBottom: ".2px solid #B1BFC3",
     },
     "&:even)": {
-      backgroundColor: '#beeaf7', // Set the background color for even rows
+      backgroundColor: '#beeaf7',
       borderBottom: ".2px solid #B1BFC3",
     },
     border: "1px solid #dedede",
     fontSize: "1rem"
-
   },
 }));
 
-
-
-/* const StyledTableRow = styled(TableRow)(({ theme }) => ({
+const StyledTableRow = styled(TableRow)(({ theme }) => ({
   "&:nth-of-type(odd)": {
-    backgroundColor: 'white', // Set the background color for odd rows
+    backgroundColor: 'white',
     borderBottom: ".2px solid #B1BFC3",
   },
   "&:nth-of-type(even)": {
-    backgroundColor: '#e3e9f4', // Set the background color for even rows
+    backgroundColor: '#e3e9f4',
     borderBottom: ".2px solid #B1BFC3",
   },
-  // hide last border
   "&:last-child td, &:last-child th": {
     border: 0,
     border: "1px solid ##d9e4fc",
   },
 }));
- */
-
-const StyledTableRow = styled(TableRow, {
-  shouldForwardProp: (prop) => prop !== 'highlight',
-})(({ theme, highlight }) => ({
-  backgroundColor: highlight ? '#ffeaa7' : undefined, // Highlight background if needed
-  "&:nth-of-type(odd)": {
-    backgroundColor: highlight ? '#ffeaa7' : 'white',
-  },
-  "&:nth-of-type(even)": {
-    backgroundColor: highlight ? '#ffeaa7' : '#e3e9f4',
-  },
-  borderBottom: ".2px solid #B1BFC3",
-  "&:last-child td, &:last-child th": {
-    border: 0,
-    border: "1px solid #d9e4fc",
-  },
-}));
 
 const StyledPaper = styled(Paper)(({ fullscreen }) => ({
   borderRadius: "1rem 1rem 0 0",
-  transition: 'box-shadow 0.3s ease-in-out', // Add transition for a smooth effect
+  transition: 'box-shadow 0.3s ease-in-out',
   boxShadow: 'rgba(0, 0, 0, 0.24) 0px 3px 8px',
-  position: fullscreen ? "fixed" : "relative", // Fix the position when fullscreen is toggled
+  position: fullscreen ? "fixed" : "relative",
   top: fullscreen ? "0" : "auto",
   width: fullscreen ? "91%" : "auto",
   maxWidth: '100%',
-
   '&:hover': {
     boxShadow: 'rgba(0, 0, 0, 0.35) 0px 5px 15px',
-
   },
 }));
-const StyledCompressIcon = styled(FaIcons.FaCompress)({
+
+const StyledCompressIcon = styled(FaIcons.FaCompress)(({
   fontSize: "20px",
   color: "#848785 !important",
   transition: "transform 0.2s",
@@ -105,9 +79,9 @@ const StyledCompressIcon = styled(FaIcons.FaCompress)({
   "&:hover": {
     transform: "scale(1.2)",
   },
-});
+}));
 
-const StyledExpandIcon = styled(FaIcons.FaExpand)({
+const StyledExpandIcon = styled(FaIcons.FaExpand)(({
   fontSize: "20px",
   color: "#848785 !important",
   transition: "transform 0.2s",
@@ -115,8 +89,19 @@ const StyledExpandIcon = styled(FaIcons.FaExpand)({
   "&:hover": {
     transform: "scale(1.2)",
   },
-});
+}));
 
+const HoverableTextField = styled(TextField)(({
+  '& .MuiInputBase-root': {
+    height: '26px',
+    outline: 'none !important',
+    border: 'none !important',
+    paddingBottom: '0px',
+    marginBottom: '0px',
+    borderRadius: '0px',
+  },
+  '&:hover .MuiInputBase-root': {},
+}));
 
 const Table = ({
   cols,
@@ -127,10 +112,12 @@ const Table = ({
   className,
   includeCheck,
   checkBoxEvent,
-  value, onChange, styles, filterFields, onSort, //fetchPaginatedData, // sortedColumn, 
+  value, onChange, styles, filterFields, onSort,
   totalElements,
-  sortOrder,
-  hideSNo, approvalDate
+  sortOrder, onRowClick,
+  selectedProductName,
+  hideSNo, approvalDate,
+  onBack, showBack, title
 }) => {
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(rows ? rows : 10);
@@ -142,12 +129,10 @@ const Table = ({
   const handleChangeRowsPerPage = (event) => {
     setRowsPerPage(+event.target.value);
     setPage(0);
-    //   fetchPaginatedData (+event.target.value,0);
   };
+
   const handleChangePage = (event, newPage) => {
     setPage(newPage);
-    // fetchPaginatedData (rowsPerPage,newPage);
-    console.log("rolees", rowsPerPage)
   };
 
   const handleToggleFullscreen = () => {
@@ -166,23 +151,15 @@ const Table = ({
   const [searchBoxesVisibility, setSearchBoxesVisibility] = useState({});
   const [filteredData, setFilteredData] = useState([]);
 
-  // Function to toggle the visibility of the search box for a specific column
   const toggleSearchBox = (colVal) => {
     setSearchBoxesVisibility((prevVisibility) => ({
       ...prevVisibility,
       [colVal]: !prevVisibility[colVal],
     }));
   };
-  /*   // Function to toggle the visibility of the search box for a specific column
-    const toggleSearchBox = (colVal) => {
-      setActiveSearchColumn((prev) => (prev === colVal ? "" : colVal));
-    }; */
 
-
-  // Function to handle sorting on Table Header 
   const requestSort = (key) => {
     setSortedColumn(key);
-    console.log("key", key)
     let direction = 'ascending';
     if (sortConfig && sortConfig.key === key && sortConfig.direction === 'ascending') {
       direction = 'descending';
@@ -190,37 +167,6 @@ const Table = ({
     setSortConfig({ key, direction });
   };
 
-  /*
-  const getClassNamesFor = (name) => {
-    if (!sortConfig) {
-      return;
-    }
-    return sortConfig.key === name ? sortConfig.direction : undefined;
-  }; */
-
-
-
-
-  // Capitalize For Table Data
-  /*
-  const capitalizedData = data.map((item) =>
-    Object.fromEntries(
-      Object.entries(item).map(([key, value]) => [
-        key,
-        typeof value === 'string'
-          ? value
-              .toLowerCase()
-              .split(' ')
-              .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-              .join(' ')
-          : value,
-      ])
-    )
-  );
-  
-  */
-
-  // Function to sort the products based on the current sorting configuration
   const sortedProducts = [...data].sort((a, b) => {
     if (sortConfig !== null) {
       if (a[sortConfig.key] < b[sortConfig.key]) {
@@ -233,10 +179,8 @@ const Table = ({
     return 0;
   });
 
-
   const filteredDataRef = useRef([]);
-/* 
-  // Function to filter data based on search queries
+
   const filterData = (sortedProducts, searchQuery, cols, colSearchQuery) => {
     let currentData = sortedProducts;
 
@@ -250,7 +194,6 @@ const Table = ({
       let globalFound = true;
       let columnFound = true;
 
-      // Check global search query
       if (query) {
         globalFound = cols.some((col) => {
           const fieldValue = col?.render?.(item)?.props?.children?.toString().toLowerCase();
@@ -258,7 +201,6 @@ const Table = ({
         });
       }
 
-      // Check column-specific search queries
       if (Object.keys(colSearchQuery).length > 0) {
         columnFound = Object.entries(colSearchQuery).every(([colVal, colQuery]) => {
           const colToSearch = cols.find((col) => col.val === colVal);
@@ -271,140 +213,13 @@ const Table = ({
     });
 
     filteredDataRef.current = filteredResult;
-
     return filteredResult;
   };
- */
 
-  // Utility function to get a value from a nested object using dot notation
-const getNestedValue = (obj, path) => {
-  return path.split('.').reduce((value, key) => {
-    return value && value[key] !== undefined ? value[key] : null;
-  }, obj);
-};
-/*
-// Function to filter data based on search queries
-const filterData = (sortedProducts, searchQuery, cols, colSearchQuery) => {
-  let currentData = sortedProducts;
-
-  // Return all data if no columns, global search query, or column-specific search query is present
-  if (!cols || !cols.length || (!searchQuery && !Object.values(colSearchQuery).some(query => query))) {
-    return currentData;
-  }
-
-  // Global search query
-  const query = searchQuery ? searchQuery.toLowerCase() : '';
-
-  // Filter results based on global and column-specific search queries
-  const filteredResult = currentData.filter((item) => {
-    let globalFound = true;
-    let columnFound = true;
-
-    // Check global search query
-    if (query) {
-      globalFound = cols.some((col) => {
-        const fieldValue = getFieldValue(item, col);
-        return fieldValue.includes(query);
-      });
-    }
-/
-    // Check global search query
-    if (query) {
-      globalFound = cols.some((col) => {
-        const fieldValue = col?.render?.(item)?.props?.children?.toString().toLowerCase();
-        return fieldValue && fieldValue.includes(query);
-      });
-    } /
-
-    // Check column-specific search queries
-    if (Object.keys(colSearchQuery).length > 0) {
-      columnFound = Object.entries(colSearchQuery).every(([colVal, colQuery]) => {
-        const fieldValue = getFieldValue(item, cols.find(col => col.val === colVal));
-        return fieldValue.includes(colQuery.toLowerCase());
-      });
-    }
-
-    return globalFound && columnFound;
-  }); */
-  const filterData = (sortedProducts, searchQuery, cols, colSearchQuery) => {
-    let currentData = sortedProducts;
-  
-    // Return all data if no columns, global search query, or column-specific search query is present
-    if (!cols || !cols.length || (!searchQuery && !Object.values(colSearchQuery).some(query => query))) {
-      return currentData;
-    }
-  
-    // Global search query
-    const query = searchQuery ? searchQuery.toLowerCase() : '';
-  
-    // Filter results based on global and column-specific search queries
-    const filteredResult = currentData.filter((item) => {
-      let globalFound = true;
-      let columnFound = true;
-  
-      // Check global search query
-      if (query) {
-        // Search across all fields if `val` is not specified
-        globalFound = Object.values(item).some((fieldValue) => {
-          if (fieldValue !== null && fieldValue !== undefined) {
-            return fieldValue.toString().toLowerCase().includes(query);
-          }
-          return false;
-        });
-  
-        // Also search in specific columns defined by `cols`
-        if (!globalFound) {
-          globalFound = cols.some((col) => {
-            const fieldValue = getFieldValue(item, col);
-            return fieldValue.includes(query);
-          });
-        }
-      }
-  
-      // Check column-specific search queries
-      if (Object.keys(colSearchQuery).length > 0) {
-        columnFound = Object.entries(colSearchQuery).every(([colVal, colQuery]) => {
-          const fieldValue = getFieldValue(item, cols.find(col => col.val === colVal));
-          return fieldValue.includes(colQuery.toLowerCase());
-        });
-      }
-  
-      return globalFound && columnFound;
-    });
-  
-    filteredDataRef.current = filteredResult;
-  
-    return filteredResult;
-  };
-  
-
-// Helper function to retrieve field value, considering nested objects and TooltipWrapper components
-const getFieldValue = (item, col) => {
-  let fieldValue = '';
-
-  // Handle TooltipWrapper components or nested objects
-  if (col && col.val) {
-    const rawValue = getNestedValue(item, col.val);
-
-    // Handle TooltipWrapper - extract text directly if TooltipWrapper is used
-    if (rawValue && typeof rawValue === 'object' && rawValue.props && rawValue.props.text) {
-      fieldValue = rawValue.props.text;
-    } else if (rawValue !== null && rawValue !== undefined) {
-      // If rawValue is not TooltipWrapper, use its string value
-      fieldValue = rawValue.toString();
-    }
-  }
-
-  // Return lowercase string for comparison in search
-  return fieldValue.toLowerCase();
-};
-
-
-
-  // Update the search query state based on user input
   const handleSearchInputChange = (query) => {
     setSearchQuery(query);
   };
+
   const handleSearchcolumn = (query, colVal) => {
     setColSearchQuery((prevSearchQuery) => ({
       ...prevSearchQuery,
@@ -413,55 +228,62 @@ const getFieldValue = (item, col) => {
     setColVal(colVal);
   };
 
-
-  const filteredOrders = filterData(sortedProducts, searchQuery, cols, colSearchQuery, colVal);
+  const filteredOrders = filterData(sortedProducts, searchQuery, cols, colSearchQuery);
 
   const isMobile = useMediaQuery('(max-width:600px)');
   const [selectAll, setSelectAll] = useState(false);
   const [selectedItems, setSelectedItems] = useState([]);
 
-/* 
-  useEffect(() => {
-    // Create a Set for fast lookup of highlighted items
-    const highlightedItemsSet = new Set(
-      data.filter((d) => d.highlight).map((d) => d)
-    );
-  
-    // Filter out selectedItems that are now highlighted
-    const newSelectedItems = selectedItems.filter(item => !highlightedItemsSet.has(item));
-  
-    // If any items were removed, update state and call checkBoxEvent
-    if (newSelectedItems.length !== selectedItems.length) {
-      const removedItems = selectedItems.filter(item => highlightedItemsSet.has(item));
-      removedItems.forEach(item => checkBoxEvent(item, false));
-      setSelectedItems(newSelectedItems);
-    }
-  }, [data]);
- */  
-  
-  // Event handler for individual checkbox in table body
-  const handleCheckboxChange = (item, isChecked) => {
-    const itemIndex = selectedItems.indexOf(item);
-    const newSelectedItems = [...selectedItems];
-
-    if (isChecked && itemIndex === -1) {
-        newSelectedItems.push(item);
-    } else if (!isChecked && itemIndex !== -1) {
-        newSelectedItems.splice(itemIndex, 1);
-    }
-    setSelectedItems(newSelectedItems);
-    checkBoxEvent(item, isChecked);
-};
-
   return (
-    <IconContext.Provider style={{margin:"0rem"}} value={{ color: "#6495ED" }}>
-
+    <IconContext.Provider style={{ margin: "0rem" }} value={{ color: "#6495ED" }}>
       <StyledPaper fullscreen={fullscreen}>
-      <Row style={{ display: "flex", justifyContent: "center", flexWrap: "wrap", alignItems: "center", minHeight: "2.5rem",margin:"0rem" }}>
-         <Col xs={12} md={2} style={{ display: "flex", paddingLeft: "20px", alignItems: "center", }}>
-         {rows && data.length > 0 && (<div style={{ width: "35px" }} onClick={handleToggleFullscreen}>
-              {fullscreen ? <StyledCompressIcon /> : <StyledExpandIcon />}
-            </div>)}
+        <Row style={{ 
+          display: "flex", 
+          justifyContent: "center", 
+          flexWrap: "wrap", 
+          alignItems: "center", 
+          minHeight: "2.5rem", 
+          margin: "0rem", 
+          gap: '6px' 
+        }}>
+          
+          {/* LEFT COLUMN - Search & Controls */}
+          <Col xs={12} md={4} style={{ 
+            display: "flex", 
+            paddingLeft: "20px", 
+            alignItems: "center", 
+            gap: '6px' 
+          }}>
+            {/* BACK BUTTON - Only show if onBack prop exists */}
+            {showBack && (
+              <button
+                className="btn btn-sm p-1 shadow-sm"
+                style={{
+                  width: '36px',
+                  height: '36px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginRight: '2px',
+                  borderRadius: '20%',
+                  backgroundColor: '#0f3a5fff',
+                  color: '#fff',
+                  border: 'none',
+                  transition: 'all 0.2s ease', 
+                  gap: '5px',
+                }}
+                onClick={onBack}
+              >
+                <FaIcons.FaArrowLeft size={14} />
+              </button>
+            )}
+
+            {rows && data.length > 0 && (
+              <div style={{ width: "35px", gap: '5px' }} onClick={handleToggleFullscreen}>
+                {fullscreen ? <StyledCompressIcon /> : <StyledExpandIcon />}
+              </div>
+            )}
+            
             <div className={classes.searchWrapper}>
               <label htmlFor="searchleft" className={classes.searchLabel}>
                 <input
@@ -477,122 +299,124 @@ const getFieldValue = (item, col) => {
                 </span>
               </label>
             </div>
-
           </Col>
-          {approvalDate && (  <Col xs={12} md={4} style={{ display: "flex", justifyContent: "center", alignItems: "center", }}>
-          {approvalDate && !isNaN(Date.parse(approvalDate)) && (
-  <div>{format(new Date(approvalDate), 'dd-MM-yyyy')}</div>
-)}
-          </Col> )}
-        {/*   <Col xs={12} md={4}> */}
-        <Col>
-            {rows && (
-              <TablePagination
-                stickyHeader
-                sx={{
-                  padding: "0px",
-                  margin: "0px",
-                  ".MuiTablePagination-selectLabel": { margin: "0px" },
-                  ".MuiTablePagination-displayedRows": { margin: "0px" },
+
+          {/* CENTER TITLE - Only render when title exists */}
+          {title && (
+            <Col
+              xs={10}
+              md={4}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                paddingLeft: "8px",
+                paddingRight: "8px",
+              }}
+            >
+              <span
+                style={{
+                  fontSize: "1.2rem",
+                  color: "#010d11ff",
+                  fontWeight: 700,
+                  letterSpacing: "0.05em",
+                  textTransform: "uppercase",
+                  textAlign: "center",
+                  whiteSpace: "nowrap",     
+                  overflow: "hidden",       
+                  maxWidth: "100%",         
                 }}
-                rowsPerPageOptions={rowsOptions}
-                component="div"
-                count={totalElements ? totalElements : data.length}
-                rowsPerPage={rowsPerPage}
-                SelectProps={{
-                  inputProps: {
-                    'aria-label': 'rows per page'
-                  },
-                  native: true,
-                }}
-                page={page}
-                onRowsPerPageChange={handleChangeRowsPerPage}
-                onPageChange={handleChangePage}
-                labelRowsPerPage={isMobile ? "" : "rows per page"}
-                className={classes.pagination}
-              />
-            )}
+              >
+                {title}
+              </span>
+            </Col>
+          )}
+
+          {/* RIGHT COLUMN - Pagination */}
+          <Col style={{ display: 'flex', justifyContent: 'flex-end', paddingRight: '10px' }}>
+            {<TablePagination stickyHeader sx={{
+              padding: '0px', margin: '0px',
+              '.MuiTablePagination-selectLabel': { margin: '0px' },
+              '.MuiTablePagination-displayedRows': { margin: '0px' },
+            }}
+              rowsPerPageOptions={rowsOptions}
+              component="div"
+              count={data.length}
+              rowsPerPage={rowsPerPage}
+              SelectProps={{
+                inputProps: {
+                  'aria-label': 'rows per page'
+                },
+                native: true,
+              }}
+              page={page}
+              onPageChange={handleChangePage}
+              onRowsPerPageChange={handleChangeRowsPerPage}
+              labelRowsPerPage={isMobile ? "" : "rows per page"}
+              className={classes.pagination}
+            />}
           </Col>
         </Row>
 
-
         <TableContainer
           style={{
-            maxHeight: "500px", // Adjust the height as needed
-            maxWidth: "100%", // Set the maximum width to 200px
+            maxHeight: "500px",
+            maxWidth: "100%",
             overflowY: "auto",
             overflowX: "auto",
           }}
-
         >
-
-
-          <div >
-            <MUITable stickyHeader className={`table table-bordered table-striped`}>
-              <TableHead>                <StyledTableRow>
-                {includeCheck && <StyledTableCell align={alignCenter}>
-                  {/* {<input type="checkbox"
-                    checked={selectAll}
-                    onChange={handleSelectAll} />} */}</StyledTableCell>}
-                {!hideSNo && (<StyledTableCell align={alignCenter}>S.No</StyledTableCell>)}
-                {cols.map((headerItem, index) => (
-                  <StyledTableCell key={index} align={alignCenter}
-                  >
-
-
-                    <span style={{ padding: "1px", cursor: "pointer" }} onClick={() => requestSort(headerItem.val)}>
-                      {headerItem.title} </span>
-                    {sortedColumn === headerItem.val && headerItem.val && (
-                      <span>{sortConfig.direction === 'ascending' ? <FaIcons.FaSortUp /> : <FaIcons.FaSortDown />}</span>
-                    )}
-                    {headerItem.val && (
-                      <FaIcons.FaSearch
-                        style={{ cursor: "pointer" }}
-                        onClick={() => toggleSearchBox(headerItem.val)}
-                      />
-                    )}
-                    {searchBoxesVisibility[headerItem.val] && (
-                      <input
-                        className={classes.extandcolumn}
-                        type="text"
-                        placeholder={`Search ${headerItem.title}...`}
-                        onChange={(e) =>
-                          handleSearchcolumn(e.target.value, headerItem.val)
-                        }
-                      />
-                    )}
-                  </StyledTableCell>
-                ))}
-              </StyledTableRow>
+          <div>
+            <MUITable stickyHeader className={`table table-bordered table-striped `}>
+              <TableHead>
+                <StyledTableRow>
+                  {includeCheck && <StyledTableCell align={alignCenter}>{<input type="checkbox" />}</StyledTableCell>}
+                  <StyledTableCell align={alignCenter}>S.No</StyledTableCell>
+                  {cols.map((headerItem, index) => (
+                    <StyledTableCell key={index} align={alignCenter}>
+                      <span style={{ padding: "1px", cursor: "pointer" }} onClick={() => requestSort(headerItem.val)}>
+                        {headerItem.title} 
+                      </span>
+                      {sortedColumn === headerItem.val && headerItem.val && (
+                        <span>{sortConfig.direction === 'ascending' ? <FaIcons.FaSortUp /> : <FaIcons.FaSortDown />}</span>
+                      )}
+                      {headerItem.val && (
+                        <FaIcons.FaSearch
+                          style={{ cursor: "pointer" }}
+                          onClick={() => toggleSearchBox(headerItem.val)}
+                        />
+                      )}
+                      {searchBoxesVisibility[headerItem.val] && (
+                        <input
+                          className={classes.extandcolumn}
+                          type="text"
+                          placeholder={`Search ${headerItem.title}...`}
+                          onChange={(e) =>
+                            handleSearchcolumn(e.target.value, headerItem.val)
+                          }
+                        />
+                      )}
+                    </StyledTableCell>
+                  ))}
+                </StyledTableRow>
               </TableHead>
               {filteredOrders && (
-                <TableBody >
+                <TableBody>
                   {filteredOrders
                     .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
                     .map((item, index) => (
-                      <StyledTableRow
-                     
-                      highlight={!!item.highlight}
-
-                    
-                     key={index++}
-
-                      /* style ={ index % 2? { backgroundColor : "#fdffe0" }:
-                      { backgroundColor : "yellow" }} */>
-                        {includeCheck && (
-                           <StyledTableCell align={alignCenter}>
-                          {!item.highlight && (
-                          <input
-                            type="checkbox"
-                            checked={selectedItems.includes(item)}
-                            onChange={(e) => handleCheckboxChange(item, e.target.checked)}
-                          />)}</StyledTableCell>
-                          )}
-                        {!hideSNo && (<StyledTableCell style={{ textAlign: "center" }}>
-                          {page * rowsPerPage + index + 1}</StyledTableCell>)}
+                      <StyledTableRow key={index++} onClick={() => onRowClick?.(item)}
+                        style={{ cursor: 'pointer' }}>
+                        {includeCheck && <StyledTableCell align={alignCenter}>
+                          {<input type="checkbox" onClick={e => { 
+                            e.stopPropagation();
+                            checkBoxEvent(item, e.target.checked) 
+                          }} />}
+                        </StyledTableCell>}
+                        <StyledTableCell>{page * rowsPerPage + index + 1}</StyledTableCell>
                         {cols.map((col, key) => (
                           <StyledTableCell
-                            key={key}
+                            key={key + index++}
                             align={col.align}
                             className={col.hover && classes.hoverclass}
                           >
@@ -600,7 +424,6 @@ const getFieldValue = (item, col) => {
                           </StyledTableCell>
                         ))}
                       </StyledTableRow>
-
                     ))}
                   {cols.some((col) => col.renderTotal) && (
                     <StyledTableRow>
@@ -609,7 +432,7 @@ const getFieldValue = (item, col) => {
                         <StyledTableCell
                           key={key}
                           align={col.align}
-                          style={col.renderTotal ? { backgroundColor: "#D3D3D3", textAlign: "center" } : { textAlign: "center" }}
+                          style={col.renderTotal ? { backgroundColor: "#D3D3D3", textAlign: "right" } : { textAlign: "center" }}
                         >
                           {col.renderTotal && col.renderTotal(filteredOrders)}
                         </StyledTableCell>
@@ -618,12 +441,10 @@ const getFieldValue = (item, col) => {
                   )}
                 </TableBody>
               )}
-            </MUITable> </div>
-
+            </MUITable>
+          </div>
         </TableContainer>
       </StyledPaper>
-
-
     </IconContext.Provider>
   );
 };
@@ -634,14 +455,17 @@ Table.propTypes = {
   bordered: PropTypes.bool,
   hoverable: PropTypes.bool,
   striped: PropTypes.bool,
-  isDark: PropTypes.bool,
+  isDark: PropTypes.bool, showBack: PropTypes.bool,
+  onBack: PropTypes.func, title: PropTypes.string, onRowClick: PropTypes.func,
+  selectedProductName: PropTypes.string, selectedItem: PropTypes.object,
 };
 
 Table.defaultProps = {
   bordered: true,
   hoverable: false,
   striped: false,
-  isDark: false,
+  isDark: false, includeCheck: false,
+  showBack: false,
 };
 
 export default Table;

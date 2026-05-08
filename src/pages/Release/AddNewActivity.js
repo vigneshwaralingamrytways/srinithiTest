@@ -10,7 +10,8 @@ import {
     api,
     modalActions
 } from '../../Components/CommonImports/CommonImports';
-import { generateToken } from '../../Components/generateToken';
+import { generateToken } from '../../Components/GenerateToken';
+
 
 
 

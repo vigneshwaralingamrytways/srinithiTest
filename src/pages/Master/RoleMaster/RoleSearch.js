@@ -1,222 +1,156 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import SearchCard from '../../../UI/cards/SearchCard';
-import NavCreateForm from '../../../Components/Forms/NavCreateForm';
-import Table from '../../../Components/tables/Table';
-import SimpleCard from '../../../UI/cards/SimpleCard';
-import classes from '../Master.module.css';
-import { useSelector, useDispatch } from "react-redux";
-import { alertActions } from '../../../store/alert-slice';
-import { modalActions } from '../../../store/modal-Slice';
-import api, { downloadLink } from '../../../Api';
-import useFetch, { Provider } from "use-http";
-import { Col, Row } from "react-bootstrap";
-import { Face } from '@mui/icons-material';
-import NewRole from './NewRole';
+import React, { useState } from 'react';
+import {
+  NewTable,
+  alertActions,
+  useSelector,
+  useDispatch,
+  classes,
+  Button
+} from '../../../Components/CommonImports/CommonImports';
+import { moduleActions } from "../../../store/module-slice";
+import AddCategories from './AddCategories';
+import UploadCategoryDocument from './DisbursementSignedPopup';
 import RoleTable from './RoleTable';
-import CreateForm from '../../../Components/Forms/CreateForm';
 
+/* ================= STATIC DATA ================= */
+const STATIC_DATA = [
+  {
+    applicationNo: "APP001",
+    groupName: "ABC Manufacturing Pvt Ltd",
+    countryName: "Individual",
+  },
+  {
+    applicationNo: "APP002",
+    groupName: "XYZ Auto Components",
+    countryName: "Firm",
+  },
+];
 
-const rowWiseFields = 4;
-
-function RoleSearch(props) {
-
-
-  const { get, post, response, loading, error } = useFetch({ data: [] });
- 
-  const [roleName, setRoleName] = useState([]);
-  
-  const loadInitialCustomers = useCallback(async () => {
-    // const { ok } = response // BAD, DO NOT DO THIS
-    const initialRols = await get(api+"/roles/roles");
-   
-    if (response.ok) setRoleName(initialRols);
-    
-    console.log(initialRols)
-  }, [get, response]);
-
-  useEffect(() => { loadInitialCustomers() }, [loadInitialCustomers]) // componentDidMount
-
-  const  roleSave = async (Role)=>{
-    const newRole = await post(api+'/roles/create', Role)
-    if (response.ok) {
-      if(Role.roleId){
-        setRoleName(roleName.map((rol) => rol.roleId === Role.roleId ? Role : rol))
-        dispatch(modalActions.hideModalHandler())
-        AlertHandler("Role Updated Successfully","success")
-      }else{
-        setRoleName([...roleName, newRole])
-        dispatch(modalActions.hideModalHandler())
-        AlertHandler("Role Created Succesfully","success")
-      }
-    }else{
-      dispatch(modalActions.hideModalHandler())
-      AlertHandler("Role Details Failed To Save","danger")
-    }
-  }
-  const [showAlert, alertMessage, alertVariant] = useSelector((state) => [
-    state.alertProps.showAlert,
-    state.alertProps.alertMessage,
-    state.alertProps.alertVariant,
-  ]);
-
-  const [showModal, selectedForm, selectedData, modalWidth, modalLeft] = useSelector((state) => [
-    state.modalProps.showModal,
-    state.modalProps.selectedForm,
-    state.modalProps.selectedData,
-    state.modalProps.modalWidth,
-    state.modalProps.modalLeft,
-  ]);
-
+function RoleSearch() {
   const dispatch = useDispatch();
-  const AlertHandler = (alertContent, alertType) => {
+  const showAlert = useSelector((state) => state.alertProps.showAlert);
+
+  const [data] = useState(STATIC_DATA);
+
+  /* ================= SLIDER STATE ================= */
+  const [showSlider, setShowSlider] = useState(false);
+  const [sliderContent, setSliderContent] = useState(null);
+
+  /* ================= ALERT ================= */
+  const AlertHandler = (msg, type) => {
     dispatch(
       alertActions.showAlertHandler({
         showAlert: !showAlert,
-        alertMessage: alertContent,
-        alertVariant: alertType,
+        alertMessage: msg,
+        alertVariant: type,
       })
     );
   };
 
-
-  const actions = ["Add","Edit"];
+  /* ================= ACTION HANDLER ================= */
   const showFormHandler = (item, action) => () => {
-    console.log(action);
-     if (action === "Add") {
-        dispatch(
-          modalActions.showModalHandler({
-            selectedData: { ...item },
-             modalWidth: '24%',
-             modalLeft: '38%',
- 
-            selectedForm: (
-              <NewRole
-                onCancel={()=>dispatch(modalActions.hideModalHandler())}
-                selectedItem={{...item}}
-              roleSave = {roleSave}
-              />
-            ),
-            showModal: true,
-          })
-        );
-      }
-     else if (action === "Edit") {
-        dispatch(
-          modalActions.showModalHandler({
-            selectedData: { ...item },
-            modalWidth: '24%',
-            modalLeft: '38%',
 
-            selectedForm: (
-              <NewRole
-                onCancel={()=>dispatch(modalActions.hideModalHandler())}
-                selectedItem={{...item}}
-              roleSave = {roleSave}
-              />
-            ),
-            showModal: true,
-          })
-        );
-      }
-    };
-    
-
-  const template = {
-//    heading: "Role Search",
-    fields: [
-      {   
-        
-        
-        title: "Role Name",
-        type: "text",
-        name: "roleName",
-        contains: "text",
-        inpprops: {},
-    },
-    ],
-  };
-
-  const searchTemplate = {
-    heading: "search",
-    fields: [
-     
-    ],
-  };
-  function validate(watchValues, errorMethods) {
-    let { errors, setError, clearErrors } = errorMethods;
-   
+    if (action === "Add") {
+      setSliderContent(
+        <AddCategories
+          selectedItem={item}
+          saveFunction={() => {
+            AlertHandler("Saved Successfully", "success");
+            setShowSlider(false);
+            dispatch(moduleActions.setPopupOpen(false));
+          }}
+          onCancel={() => {
+            setShowSlider(false);
+            dispatch(moduleActions.setPopupOpen(false));
+          }}
 
 
-  }
-  const searchDetails = async (values) => {
-    console.log("values",values)
-    if(values.clicked=="Search"){
-      const orderapi = "/roles/searchRole";
-
-    const returnObject = await post(api + orderapi, values);
-    
-        if(returnObject.length>0){
-          console.log("returnObject",returnObject)
-      setRoleName(returnObject);
-    }else{
-      setRoleName([])
+        />
+      );
+      setShowSlider(true);
+      dispatch(moduleActions.setPopupOpen(true));
     }
-  }
-}
 
+    if (action === "Upload") {
+      setSliderContent(
+        <UploadCategoryDocument
+          selectedItem={item}
+          onCancel={() => {
+            setShowSlider(false);
+            dispatch(moduleActions.setPopupOpen(false));
+          }}
 
-  function onSubmit(values) {
-    console.log(values);
-    
-    searchDetails(values);
-  }
-  
-  
-  
+        />
+      );
+      setShowSlider(true);
+      dispatch(moduleActions.setPopupOpen(true));
+    }
+  };
+
+  /* ================= RENDER ================= */
   return (
-    <div className={classes.container} >
-    {/*   <SimpleCard
+    <div className={classes.container}>
+
+      {/* ================= TABLE ================= */}
+      <div style={{
+
+        width: '98%',
+        height: '100vh',
+        margin: '25px  auto'
+      }}
       >
-        <NavCreateForm
-          AddbuttonName="Add"
-            onHeaderClick={showFormHandler({}, "Add")}
-          bottonShow={showModal}
-          template={template}
-          rowwise={rowWiseFields}
-          //watchFields={["region"]}
-          validate={validate}
-          onSubmit={onSubmit}
-          onCancel={props.onCancel}
-          buttonName="Submit"
+        {!showSlider && (
+          <NewTable
+            title="Loan Disbursement"
+            cols={RoleTable(showFormHandler)}
+            data={data}
+            rows={10}
+            striped
+          />
 
-        ></NavCreateForm>
+        )}
+      </div>
 
-      </SimpleCard> */}
-        <SearchCard
-        title="Role Search"
-        buttonName="Add"
-        onHeaderClick={showFormHandler({}, "Add")}
-        bottonShow={showModal}
-      >
-        <CreateForm
-          template={template}
-          rowwise={rowWiseFields}
-          validate={validate}
-          onSubmit={onSubmit}
-          onCancel={props.onCancel}
-          buttonName="Search" /> </SearchCard>
+      {/* ================= SLIDER ================= */}
+      {showSlider && (
+        <div
+          style={{
+            position: 'fixed',
+            top: 0,
+            right: 0,
+            width: '82%',
+            height: '100vh',
+            background: '#fff',
+            zIndex: 3000,
+            animation: 'slideIn 0.35s ease-out',
+            overflowY: 'auto',
+          }}
+        >
 
 
-      <SimpleCard md={12}>
-   
-<Table cols={RoleTable(showFormHandler, actions)}
-          data={roleName} striped
-          rows={10} /> 
-      </SimpleCard>
+          {/* Content */}
+          <div style={{ padding: '20px' }}>
+            {sliderContent}
+          </div>
+        </div>
+      )}
+
+      {/* ================= SLIDE ANIMATION ================= */}
+      <style>
+        {`
+          @keyframes slideIn {
+            from {
+              transform: translateX(100%);
+            }
+            to {
+              transform: translateX(0);
+            }
+          }
+        `}
+      </style>
+
     </div>
   );
 }
 
 export default RoleSearch;
-
-

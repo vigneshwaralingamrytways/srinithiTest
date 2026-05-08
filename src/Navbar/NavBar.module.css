@@ -19,34 +19,42 @@
   
   
    .searchcontainertitle {
-     width: 100%;
-     background-color: #c4f10e;
-     display: flex;
-     justify-content: space-between;
-     align-items: center; 
-     align-content: center;
-     min-height: 3.5rem;
-     border-radius: 1rem;
-       background: #f3f2f261;
-     box-shadow: rgba(50, 50, 93, 0.25) 0px 50px 100px -20px, rgba(0, 0, 0, 0.3) 0px 30px 60px -30px, rgba(10, 37, 64, 0.35) 0px -2px 6px 0px inset;
-     transition: background-color 0.3s ease-in-out, box-shadow 0.3s ease-in-out; /* Add transition for a smooth effect */
-     background-color: whitesmoke;
-    }
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 3.5rem;
+  border-radius: 1rem;
+
+  /* NEW UNIQUE BACKGROUND */
+  background: linear-gradient(
+    135deg,
+    #fff1eb 0%,
+    #ffd6c9 50%,
+    #ffe0d1 100%
+  );
+
+  box-shadow:
+    rgba(242, 132, 130, 0.35) 0px 12px 30px -10px,
+    rgba(255, 183, 3, 0.25) 0px 6px 16px -6px;
+
+  transition: all 0.3s ease-in-out;
+}
+
    
    .searchcontainertitle:hover {
-     background-color: rgb(255, 255, 255);
-     box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;  }
-   
-    
-    .title{
-     display: flex;
-     align-items: center;
-     font-size: .9rem;
-     padding-left: 1rem;
-      font-weight: 750;
-     
-      
-  }
+  background: linear-gradient(
+    135deg,
+    #ffe0d1 0%,
+    #ffd0c0 50%,
+    #ffcab0 100%
+  );
+
+  box-shadow:
+    rgba(242, 132, 130, 0.45) 0px 8px 20px,
+    rgba(255, 183, 3, 0.35) 0px 4px 12px;
+}
+
   
   .heading{margin:0px}
   .lebels{
@@ -80,14 +88,16 @@
   
   
   
-  .uiconBg{
-   display: flex;
-   justify-content: center;
-   align-items: center;
-   height: 30px;
-   width: 30px;
-   border-radius: 90%;
-  }
+  .uiconBg {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 30px;
+  width: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffb703, #f28482);
+}
+
   .uicon {
    background-color: #efe4b0;
    border: 0;

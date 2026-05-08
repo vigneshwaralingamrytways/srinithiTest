@@ -10,7 +10,7 @@ import useFetch, { Provider } from "use-http";
 import Popupcard from '../../../UI/cards/Popupcard';
 
 
-const rowWiseFields = 1;
+const rowWiseFields = 2;
 
 function NewRole(props) {
 
@@ -52,8 +52,19 @@ function NewRole(props) {
    
   const template = {
     fields: [
+      
       {
-        title: "Role Name",
+        title: "Date of Disbursment", //  "arrivedTime": "2024-05-20T12:46:00.000Z"
+        type: "datepicker",
+        name: "arivedTime",
+        contains: "datetime-local",
+        inpprops: {
+          minlength: 4,
+          maxlength: 80,
+        },
+      },
+      {
+        title: "Disbursment Amt",
         type: "text",
         name: "roleName",
         contains: "text",
@@ -63,34 +74,26 @@ function NewRole(props) {
         },
       },
       {
-        title: "arivedTime", //  "arrivedTime": "2024-05-20T12:46:00.000Z"
-        type: "datepicker",
-        name: "arivedTime",
-        contains: "datetime-local",
+        title: "URT No",
+        type: "text",
+        name: "roleName",
+        contains: "text",
         inpprops: {
           minlength: 4,
           maxlength: 80,
         },
       },
-  /*    {
-        title: "Estimated Start Date",
-        type: "datepicker",
-        name: "fromDate",
-        contains: "date",
-        inpprops: {
-            format: "dd/mm/yy",
-        },
-    },
-     {
-        title: "time", //  "arrivedTime": "2024-05-20T12:46:00.000Z"
-        type: "datepicker",
-        name: "receivedTime",
-        contains: "time",
+      {
+        title: "Disbursment Type",
+        type: "text",
+        name: "roleName",
+        contains: "text",
         inpprops: {
           minlength: 4,
           maxlength: 80,
         },
-      }, */
+      },
+
       {
         type: "hidden",
         name: "roleId",

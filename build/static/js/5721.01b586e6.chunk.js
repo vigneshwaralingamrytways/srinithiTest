@@ -1,2 +1,0 @@
-"use strict";(self.webpackChunkcosting=self.webpackChunkcosting||[]).push([[4998,5721,7216],{72315:(s,e,n)=>{n.d(e,{A:()=>l});n(65043);const c="Spinner_spinneroverlay__9QRbl",a="Spinner_loader__VI0-B";var i=n(70579);const l=()=>(0,i.jsx)("div",{className:c,children:(0,i.jsx)("div",{className:a})})}}]);
-//# sourceMappingURL=5721.01b586e6.chunk.js.map

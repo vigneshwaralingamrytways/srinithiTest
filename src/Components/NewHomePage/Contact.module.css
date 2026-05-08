@@ -1,0 +1,452 @@
+/* =========================
+   GLOBAL PAGE
+========================= */
+.page {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  box-sizing: border-box;
+  font-family: "Inter", "Poppins", "Segoe UI", Arial, sans-serif;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: #fff3e0;
+
+  background: radial-gradient(
+    circle at 20% 20%,
+    #1a120b 0%,
+    #140e09 35%,
+    #0e0b08 70%,
+    #0a0705 100%
+  );
+
+  overflow-x: hidden;
+}
+
+/* =========================
+   HEADER INFO
+========================= */
+.headerInfo {
+  position: absolute;
+  /* top: 16px; */
+  right: 18px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 12px;
+  /* border-radius: 10px; */
+
+  background: linear-gradient(
+    180deg,
+    rgba(255, 179, 71, 0.06),
+    rgba(0, 0, 0, 0.35)
+  );
+
+  /* border: 1px solid rgba(245, 158, 11, 0.25); */
+  backdrop-filter: blur(6px);
+}
+
+/* =========================
+   COMPANY INFO
+========================= */
+.companySection {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.companyName {
+  font-weight: 600;
+  font-size: 1.15rem;
+  color: #fbbf24;
+  letter-spacing: 0.3px;
+}
+
+.userInfo {
+  font-size: 0.97rem;
+  color: #ffe6c7;
+  opacity: 0.9;
+}
+
+/* =========================
+   USER ICON
+========================= */
+.userIcon {
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: linear-gradient(135deg, #f59e0b, #e63946);
+  color: #1a120b;
+  cursor: pointer;
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.userIcon:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(230, 57, 70, 0.45);
+}
+
+/* =========================
+   LOGOUT
+========================= */
+.logoutWrapper {
+  position: absolute;
+  bottom: 40px;
+  right: 60px;
+  z-index: 150;
+}
+
+.logoutDropdown {
+  position: absolute;
+  bottom: 39px;
+  right: -56px;
+  min-width: 190px;
+  padding: 8px 0;
+  border-radius: 10px;
+
+  background: rgba(12, 8, 6, 0.95);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  box-shadow: 0 10px 30px rgba(245, 158, 11, 0.15);
+
+  animation: fadeIn 0.22s ease-in-out;
+}
+
+.dropdownItem {
+  padding: 10px 18px;
+  font-size: 0.95rem;
+  color: #ffe6c7;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.dropdownItem:hover {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+}
+
+/* =========================
+   MAIN WRAPPER
+========================= */
+.wrapper {
+  display: flex;
+  justify-content: center;   /* ? centers horizontally */
+  align-items: flex-start;
+  gap: 20px;
+
+  width: 100%;
+  max-width: 1200px;
+  margin: 15px auto;           
+
+  padding: 80px 20px;       /* mobile safe padding */
+  box-sizing: border-box;
+}
+
+
+/* =========================
+   LEFT CONTAINER
+========================= */
+.container {
+  flex: 1;
+  min-width: 300px;
+  max-width: 550px;
+  padding: 20px;
+  border-radius: 20px;
+
+  background: linear-gradient(
+    180deg,
+    rgba(20, 14, 9, 0.85),
+    rgba(10, 7, 5, 0.92)
+  );
+
+  border: 1px solid rgba(245, 158, 11, 0.18);
+  box-shadow: 0 10px 30px rgba(245, 158, 11, 0.08);
+
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+/* =========================
+   HEADINGS
+========================= */
+.heading {
+  text-align: center;
+  font-family: "Poppins", sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #fbbf24;
+  margin-bottom: 20px;
+}
+
+/* =========================
+   TABLE
+========================= */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.row {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  transition: background 0.28s, transform 0.18s;
+}
+
+.row:hover {
+  background: rgba(245, 158, 11, 0.08);
+  transform: translateX(3px);
+}
+
+/* =========================
+   AVATAR
+========================= */
+.avatarCell {
+  width: 60px;
+  padding: 12px;
+}
+
+.avatar {
+  width: 35px;
+  height: 35px;
+  border-radius: 8px;
+  padding: 7px 5px;
+
+  background: linear-gradient(135deg, #f59e0b, #e63946);
+  color: #1a120b;
+
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.4);
+}
+
+/* =========================
+   TABLE TEXT
+========================= */
+.nameCell {
+  padding: 12px;
+  font-size: 0.97rem;
+  color: #fff1dc;
+  font-weight: 500;
+}
+
+.subText {
+  font-size: 0.85rem;
+  color: rgba(255, 230, 199, 0.65);
+}
+
+/* =========================
+   ICON BUTTONS
+========================= */
+.actions {
+  text-align: right;
+  padding: 12px;
+}
+
+.iconBtn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #ffd7a0;
+  transition: color 0.18s, transform 0.18s;
+}
+
+.iconBtn:hover {
+  color: #f59e0b;
+  transform: scale(1.15);
+}
+
+/* =========================
+   RIGHT SUBMENU
+========================= */
+.submenu {
+  flex: 0.8;
+  min-width: 360px;
+  max-width: 360px;
+  padding: 20px;
+  border-radius: 20px;
+
+  background: linear-gradient(
+    180deg,
+    rgba(22, 14, 9, 0.85),
+    rgba(12, 8, 6, 0.92)
+  );
+
+  border: 1px solid rgba(245, 158, 11, 0.18);
+  box-shadow: 0 10px 26px rgba(245, 158, 11, 0.08);
+
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+/* =========================
+   SUBMENU TITLE
+========================= */
+.submenu h3 {
+  font-family: "Poppins", sans-serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #fbbf24;
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+/* =========================
+   BUTTON GROUP
+========================= */
+.buttonGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.actionBtn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  color: #fff3e0;
+  font-size: 0.96rem;
+  cursor: pointer;
+
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  transition: background 0.22s, transform 0.16s, box-shadow 0.16s;
+}
+
+.actionBtn:hover {
+  background: rgba(245, 158, 11, 0.15);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(245, 158, 11, 0.18);
+}
+
+/* =========================
+   SCROLLBAR HIDE
+========================= */
+.container::-webkit-scrollbar,
+.submenu::-webkit-scrollbar {
+  display: none;
+}
+
+.container,
+.submenu {
+  scrollbar-width: none;
+}
+
+/* =========================
+   ANIMATION
+========================= */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1); 
+  }
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+  @media (max-width: 768px) {
+  .wrapper {
+    flex-direction: column;
+    align-items: stretch;
+    
+  }
+
+
+
+  .container,
+  .submenu {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .submenu {
+    margin-top: 18px;
+  }
+
+  .logoutWrapper {
+    right: 20px;
+    bottom: 24px;
+  }
+}
+/* =========================
+   MOBILE FUNCTION PANEL FIX
+   (NO DESIGN CHANGES)
+========================= */
+@media (max-width: 768px) {
+
+  html,
+  body {
+    overflow: hidden;
+    height: 100%;
+  }
+
+  .page {
+    overflow: hidden;
+  }
+  .headerInfo,
+  .companyName {
+    margin-top: 0;
+  }
+  /* Process list stays as base layer */
+  .container {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Function / submenu becomes slide panel */
+  .submenu {
+    position: fixed;
+    top: 0;
+    right: 0;
+
+    width: 100%;
+    height: 100vh;
+    max-height: 100vh;
+
+    margin: 0;
+
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+
+    z-index: 1000;
+    background: inherit; /* keeps exact same design */
+  }
+
+  /* ACTIVE STATE  apply this class when process is clicked */
+  .submenu.active {
+    transform: translateX(0);
+  }
+
+}
+@media (max-width: 768px) {
+  .submenu {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 100vh;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+    z-index: 1000;
+  }
+
+  .active {
+    transform: translateX(0);
+  }
+}
